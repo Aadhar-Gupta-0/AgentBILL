@@ -33,6 +33,7 @@ Open the printed **Session** URL and wait for the pending payment. The first bro
 - `npm run demo` uses the same protocol fixture and sends your terminal decision through the SDK's native approval event. The terminal prints the server-calculated proposal. The browser shows the actual proposed call.
 - `npm run e2e` automates decisions only in the isolated synthetic test harness. The official TrueForge runtime and TypeScript SDK are pinned to 0.189.0.
 - **Live model** · copy .env.example to .env in this directory. Set MODEL_BASE_URL to the approved OpenAI-compatible HTTPS API root including any required version prefix, MODEL_ID to the organizer's model ID and MODEL_API_KEY to the issued credential. Run `npm run live:ui -- eval/cases/02-mixed.json`. Use `npm start` for interactive terminal approval. This route has no fallback to the fixture. Confirm organizer routing and usage metering before judging. A non-compatible gateway requires a different provider configuration.
+- **Model parameters** · every run, terminal or desk, sends temperature 0 by default (`defaultParams()` in src/forge.ts, applied inside `run()`). MODEL_PARAMS, a JSON object such as `{"maxTokens":2048}`, overrides or adds keys; `{"temperature":null}` removes temperature. Some models reject temperature, so the lead's live smoke must confirm the chosen MODEL_ID accepts it before judging. The start-up banner and each run record show the parameters actually sent.
 
 ## Input card
 

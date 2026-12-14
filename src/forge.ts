@@ -54,9 +54,26 @@ export type ModelConfig = {
   url: string;
   key: string;
   id: string;
-  /** Optional provider call parameters, forwarded by TrueForge (e.g. maxTokens, temperature). */
-  params?: TrueForgeApi.ModelParams;
+  /**
+   * Caller's provider parameters (MODEL_PARAMS), applied over defaultParams() by run().
+   * A key set to null removes it, e.g. {"temperature":null} for a model that rejects it.
+   */
+  params?: Record<string, unknown> | null;
 };
+
+/**
+ * Provider parameters every run starts from, whichever path calls run() (CLI main.ts or the
+ * desk's forge-runner). Temperature 0 keeps the same evidence on the same tool path.
+ * Some models reject temperature: the live smoke must confirm the chosen MODEL_ID accepts it.
+ */
+export const defaultParams = (): TrueForgeApi.ModelParams => ({ temperature: 0 });
+
+/** defaultParams() overridden by the caller's params; null values drop the key. */
+export function effectiveParams(extra?: Record<string, unknown> | null): TrueForgeApi.ModelParams {
+  const merged: Record<string, unknown> = { ...defaultParams(), ...(extra ?? {}) };
+  for (const k of Object.keys(merged)) if (merged[k] === null) delete merged[k];
+  return merged as TrueForgeApi.ModelParams;
+}
 export type Decide = ((id: string) => Promise<"allow" | "deny">) | null;
 
 /** One tool call as TrueForge reported it: identity from model.message, completion from tool.response. */
@@ -136,6 +153,7 @@ export async function run(
   onEvent?: (event: RunEvent) => void,
 ) {
   const t0 = Date.now();
+  const params = effectiveParams(model.params);
   const emit = (e: RunEvent) => {
     try {
       onEvent?.(e);
@@ -163,8 +181,8 @@ export async function run(
       name,
       description: `AgentBill ${a.x.invoice}: investigate one synthetic commission invoice; one approval-gated mock payment`,
       manifest: {
-        model: model.params
-          ? { type: "fixed", name: fqn, params: model.params }
+        model: Object.keys(params).length
+          ? { type: "fixed", name: fqn, params }
           : { type: "fixed", name: fqn },
         instructions,
         config: {
@@ -412,6 +430,7 @@ export async function run(
         url,
         turn,
         promptVersion,
+        params,
         calls: [...calls.values()],
         usage,
         timing,

@@ -10,6 +10,8 @@ import { TrueForge } from "@truefoundry/trueforge-sdk";
 import { runtime } from "../src/runtime.ts";
 import {
   run,
+  defaultParams,
+  effectiveParams,
   instructions,
   promptVersion,
   type RunEvent,
@@ -58,10 +60,14 @@ const playbook =
 /** OpenAI-compatible streaming endpoint driven by the current plan. */
 async function scripted() {
   let plan: Plan = playbook();
+  // Provider parameters of every model request as TrueForge sent them (messages/tools omitted).
+  const requests: Record<string, unknown>[] = [];
   const server: Server = createServer(async (req, res) => {
     let body = "";
     for await (const b of req) body += b;
     const data = JSON.parse(body);
+    const { messages: _m, tools: _t, ...sent } = data;
+    requests.push(sent);
     const msgs: any[] = data.messages ?? [];
     const tools: string[] = (data.tools ?? []).map((t: any) => t.function.name);
     const toolCalls = msgs.flatMap((m) => m.tool_calls ?? []);
@@ -128,6 +134,7 @@ async function scripted() {
   return {
     server,
     url: "http://127.0.0.1:" + addr.port + "/v1",
+    requests,
     use(p: Plan) {
       plan = p;
     },
@@ -530,4 +537,45 @@ test("repair round: skipped adjustment detail is recovered in one step and the r
   assert.equal(r.receipt?.amount, 7500);
   assert.ok(r.usage.modelCalls <= 8, "batched reads keep model calls low: " + r.usage.modelCalls);
   a.db.close();
+});
+
+test("effectiveParams: temperature 0 by default, caller keys override, null drops a key", () => {
+  assert.deepEqual(defaultParams(), { temperature: 0 });
+  assert.deepEqual(effectiveParams(undefined), { temperature: 0 });
+  assert.deepEqual(effectiveParams({ maxTokens: 900 }), { temperature: 0, maxTokens: 900 });
+  assert.deepEqual(effectiveParams({ temperature: 0.3 }), { temperature: 0.3 });
+  assert.deepEqual(effectiveParams({ temperature: null }), {});
+});
+
+test("desk path: forge-runner's call (native approval, no MODEL_PARAMS) sends temperature 0", async () => {
+  // src/runs/forge-runner.ts (ab/integration) calls run(client, audit, {url, key, id, params}, null,
+  // baseUrl, onEvent) with params undefined when MODEL_PARAMS is unset: nativeRun is that call.
+  fake.requests.length = 0;
+  const { a, r } = await nativeRun("02-mixed", playbook(), "allow", 0);
+  assert.equal(r.receipt?.amount, 7500);
+  assert.deepEqual(r.params, { temperature: 0 });
+  assert.ok(fake.requests.length >= 3, "model requests seen: " + fake.requests.length);
+  for (const sent of fake.requests) assert.equal(sent.temperature, 0, JSON.stringify(sent));
+  a.db.close();
+});
+
+test("MODEL_PARAMS overrides the default on the wire; null removes temperature", async () => {
+  const runWith = async (params: Record<string, unknown>) => {
+    fake.use(playbook());
+    fake.requests.length = 0;
+    const a = audit("01-clean");
+    const r = await run(rt.client, a, { ...model(), params }, async () => "deny", rt.baseUrl);
+    a.db.close();
+    return { r, sent: [...fake.requests] };
+  };
+  const tuned = await runWith({ temperature: 0.3, maxTokens: 900 });
+  assert.deepEqual(tuned.r.params, { temperature: 0.3, maxTokens: 900 });
+  for (const s of tuned.sent) {
+    assert.equal(s.temperature, 0.3);
+    assert.ok(Object.entries(s).some(([k, v]) => /max.*tokens/i.test(k) && v === 900), JSON.stringify(s));
+  }
+  const bare = await runWith({ temperature: null });
+  assert.deepEqual(bare.r.params, {});
+  assert.ok(bare.sent.length > 0);
+  for (const s of bare.sent) assert.equal("temperature" in s, false, JSON.stringify(s));
 });
