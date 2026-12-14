@@ -47,3 +47,7 @@ Standalone TrueForge is a trusted single-user service. Do not expose these ports
 A new run deliberately starts a fresh invoice scope. Replay protection applies within a run. Reloading the browser during a pause works while the process lives. Restart recovery, the custom UI, independent live model benchmarking and cross-run duplicate prevention remain outside this milestone. Approval expires after 15 minutes. A fresh run requires a fresh decision.
 
 [TrueForge configuration](https://github.com/truefoundry/trueforge/blob/main/docs/create-agent/overview.mdx) · [SDK usage](https://github.com/truefoundry/trueforge/blob/main/docs/api/use-agent.mdx)
+
+## Orchestration and scoring
+
+See [CONTEXT.md](CONTEXT.md) for team assignments, the current handoff and proposed interfaces. Run `npm run score` for the 42 bundled cases. To check an additional approved directory with expected.json and cases/, run `npm run score -- <directory>`. The scorer exercises the product compiler and verifies the proposal and empty ledger without calling a model. A passed score is separate from a live TrueForge result. The compiler now includes source facts, a draft and a two-repair limit. The dashboard and the two-case service remain planned.

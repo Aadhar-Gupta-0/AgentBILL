@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { isDeepStrictEqual } from "node:util";
 import { solve, refsOf, early, distinct, type Invoice } from "./policy.ts";
+import { explain, type Explanation } from "./evidence.ts";
 import { z } from "zod";
 
 export const payment = z.strictObject({
@@ -35,6 +36,9 @@ export class Audit {
   review?: Payment;
   last?: ReturnType<typeof solve>;
   expires = 0;
+  explanation?: Explanation;
+  repairs = 0;
+  incomplete = false;
   constructor(x: Invoice, path = ":memory:") {
     this.x = structuredClone(x);
     this.db = new DatabaseSync(path);
@@ -126,9 +130,16 @@ export class Audit {
     }
   }
   compile() {
+    if (this.incomplete) return { status: "INCOMPLETE", execution_ceiling: 0 };
     const x = this.x,
       need = (...keys: string[]) => keys.filter((k) => !this.observed.has(k));
-    const missing = (keys: string[]) => ({ needs_evidence: keys });
+    const missing = (keys: string[]) => {
+      if (++this.repairs > 2) {
+        this.incomplete = true;
+        return { status: "INCOMPLETE", execution_ceiling: 0 };
+      }
+      return { status: "NEEDS_EVIDENCE", needs_evidence: keys };
+    };
     if (need("read_invoice").length) return missing(["read_invoice"]);
     if (!early(x)) {
       const base = need("read_history", "read_terms");
@@ -162,6 +173,7 @@ export class Audit {
     }
     const projection = solve(x);
     this.last = projection;
+    this.explanation = explain(x, projection);
     const gap =
       projection.stop === "BANK_GAP"
         ? refsOf(x).reduce((n, r) => {
@@ -185,11 +197,18 @@ export class Audit {
     return {
       projection,
       gap,
+      status: projection.stop ? "STOP" : projection.action,
+      execution_ceiling: projection.action === "REVIEW" ? projection.due : 0,
+      evidence: this.explanation,
       payment: projection.action === "REVIEW" ? this.review : undefined,
     };
   }
   post(args: Payment) {
-    if (!this.review || !isDeepStrictEqual(this.review, args))
+    if (
+      !this.review ||
+      this.incomplete ||
+      !isDeepStrictEqual(this.review, args)
+    )
       throw Error("BLOCKED");
     this.db.exec("BEGIN IMMEDIATE");
     try {
