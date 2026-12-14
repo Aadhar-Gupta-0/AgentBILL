@@ -88,7 +88,6 @@ test("every cited fact is the original value at its original pointer, for all bu
       for (const i of e.items) {
         assert.ok(i.formula.length > 0, f);
         for (const fact of i.facts) {
-          if (fact.pointer === "/proofs") continue;
           assert.deepEqual(
             resolve(input, fact.pointer),
             fact.value,
@@ -289,10 +288,9 @@ test("a missing proof cites its containing record and an early stop cites only i
   assert.equal(miss.res.status, "STOP");
   const item = miss.e.items.find((i) => i.label === "PROOF")!;
   assert.ok(item.facts.some((f) => f.pointer.startsWith("/claims/")));
-  assert.ok(
-    item.facts.some((f) => f.pointer.startsWith("/proofs")),
-    "cites the proofs record",
-  );
+  // No proof row exists, so nothing under /proofs can be cited truthfully.
+  assert.ok(item.facts.every((f) => f.pointer.startsWith("/claims/")));
+  assert.match(item.formula, /No matching record in \/proofs/);
   const hist = compiled(file("25-unknown-history"));
   assert.deepEqual(
     hist.e.items.flatMap((i) => i.facts.map((f) => f.pointer)),
@@ -351,4 +349,50 @@ test("D5: the draft carries one invoice-level credit line and sums to the disput
       d.every((r) => (r.reason === "CREDIT") === (r.ref === "(invoice)")),
     );
   }
+});
+
+test("D15: every fact pointer exists in the input and holds exactly its value, on all 42 cases", () => {
+  // Strict RFC 6901 lookup: each segment must be an own key or array index.
+  const strict = (doc: unknown, pointer: string) => {
+    assert.ok(pointer.startsWith("/"), "not a JSON pointer: " + pointer);
+    let v: any = doc;
+    for (const raw of pointer.slice(1).split("/")) {
+      const k = raw.replaceAll("~1", "/").replaceAll("~0", "~");
+      assert.ok(
+        v !== null && typeof v === "object" && Object.hasOwn(v, k),
+        pointer + " does not resolve",
+      );
+      v = v[k];
+    }
+    return v;
+  };
+  const files = readdirSync("eval/cases");
+  assert.equal(files.length, 42);
+  let loaded = 0,
+    rejected = 0,
+    facts = 0;
+  for (const f of files) {
+    let x: Invoice;
+    try {
+      x = load("eval/cases/" + f);
+    } catch {
+      rejected++; // FORMAT: no evidence is ever produced
+      continue;
+    }
+    loaded++;
+    // Both the pure helper and what a completed audit actually serves.
+    for (const e of [explain(x, solve(x)), compiled(x).e])
+      for (const i of e.items)
+        for (const fact of i.facts) {
+          const got = strict(x, fact.pointer);
+          assert.ok(
+            got === null || typeof got !== "object",
+            f + " " + fact.pointer + " cites a container",
+          );
+          assert.strictEqual(got, fact.value, f + " " + fact.pointer);
+          facts++;
+        }
+  }
+  assert.equal(loaded + rejected, 42);
+  assert.ok(loaded >= 35 && facts > 1000);
 });

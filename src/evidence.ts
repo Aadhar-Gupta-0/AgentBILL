@@ -115,8 +115,9 @@ export function explain(x: Invoice, p: ReturnType<typeof solve>): Explanation {
                   pointer: "/proofs/" + i + "/" + k,
                   value: b[k],
                 }))
-              : // Cite the containing record when no proof row matches.
-                [{ pointer: "/proofs", value: null }]),
+              : // No proof row exists, so there is nothing truthful to cite
+                // under /proofs. The claim facts and the formula carry it.
+                []),
           ],
         );
         break;
