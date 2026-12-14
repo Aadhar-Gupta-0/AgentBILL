@@ -10,6 +10,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import type { AddressInfo } from "node:net";
 import { createApp } from "../src/server.ts";
 import { Runs } from "../src/runs/store.ts";
+import { safeLoad, safeParse } from "../src/runs/intake.ts";
 import { refsOf } from "../src/policy.ts";
 import type { Audit } from "../src/audit.ts";
 import type { RunEvent, Runner, Snapshot } from "../src/runs/types.ts";
@@ -553,4 +554,39 @@ test("too many active investigations are refused without starting one", async ()
   const r = await s.call("POST", "/api/runs", raw("01-clean"));
   assert.equal(r.status, 429);
   assert.equal(c.audits.length, 2);
+});
+
+test("D2: the safe loaders never throw and locate FORMAT faults", () => {
+  const ok = safeLoad("eval/cases/02-mixed.json");
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.invoice?.claims.length, 5);
+  assert.deepEqual(safeParse(raw("02-mixed")).invoice, ok.invoice);
+  const base = JSON.parse(raw("01-clean").toString());
+  const text = JSON.stringify(base);
+  const cases: [Uint8Array | string, string][] = [
+    [" ".repeat(32769), ""],
+    [Buffer.from([0x7b, 0x22, 0xff, 0x22, 0x3a, 0x31, 0x7d]), ""],
+    ["{", ""],
+    ["null", ""],
+    [text.replace('"rate":10', '"rate":10,"rate":10'), "/rate"],
+    [text.replace('"rate":10', '"rate":10.0'), "/rate"],
+    [text.replace('"rate":10', '"rate":31'), "/rate"],
+    [text.replace('"rate":10', '"rate":"10"'), "/rate"],
+    [text.replace('"settled":50000', '"settled":-1'), "/proofs/0/settled"],
+    [text.replace('"settled":50000', '"settled":true'), "/proofs/0/settled"],
+    [text.replace('"2026-12-05"', '"2026-02-30"'), "/proofs/0/received"],
+    [JSON.stringify({ ...base, bank_net: undefined }), "/bank_net"],
+    [JSON.stringify({ ...base, claims: [] }), "/claims"],
+    [text.replace('"note":""', '"note":"","x":1'), "/claims/0/x"],
+  ];
+  for (const [body, pointer] of cases)
+    assert.deepEqual(
+      safeParse(typeof body === "string" ? Buffer.from(body) : body),
+      { error: "FORMAT", pointer },
+      String(body).slice(0, 60),
+    );
+  for (const path of ["eval/cases/no-such-file.json", "eval/cases", ""])
+    assert.deepEqual(safeLoad(path), { error: "FORMAT", pointer: "" });
+  for (const f of ["32-invalid-rate", "33-bad-date", "34-negative"])
+    assert.equal(safeLoad("eval/cases/" + f + ".json").error, "FORMAT", f);
 });

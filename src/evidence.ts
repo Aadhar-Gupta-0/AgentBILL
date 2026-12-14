@@ -12,6 +12,9 @@ export type Explanation = {
   draft: { ref: string; questioned: number; reason: string }[];
   nextStep: string;
 };
+// Draft ref for the invoice-level credit line. Parentheses and lower case
+// cannot occur in a real reference token.
+export const INVOICE_LEVEL = "(invoice)";
 const remedy: Record<string, string> = {
   FORMAT: "Correct the input structure and resubmit.",
   KEYS: "Resolve the duplicate line ID or proof reference.",
@@ -198,6 +201,14 @@ export function explain(x: Invoice, p: ReturnType<typeof solve>): Explanation {
     due = p.due!,
     dispute = p.dispute!;
   const questioned = result.draft.reduce((n, d) => n + d.questioned, 0);
+  // One invoice-level credit line, never allocated to a reference. It is
+  // capped so the unsent draft always sums to the disputed amount.
+  if (x.credited && questioned)
+    result.draft.push({
+      ref: INVOICE_LEVEL,
+      questioned: -Math.min(x.credited, questioned),
+      reason: "CREDIT",
+    });
   item(
     null,
     "Reported recoveries",

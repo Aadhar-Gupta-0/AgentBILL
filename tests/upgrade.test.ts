@@ -37,7 +37,7 @@ test("original pointers survive reordered proofs and unsent draft reconciles", (
   const e = a.explanation!;
   assert.equal(e.bankGap, 0);
   assert.equal(
-    e.draft.reduce((n, d) => n + d.questioned, 0) - a.x.credited!,
+    e.draft.reduce((n, d) => n + d.questioned, 0),
     5500,
   );
   assert.equal(a.review?.amount, 6500);

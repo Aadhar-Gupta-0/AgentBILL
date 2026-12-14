@@ -1,4 +1,12 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  fstatSync,
+  mkdtempSync,
+  openSync,
+  readSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { visit } from "jsonc-parser";
@@ -100,5 +108,46 @@ export function intake(bytes: Uint8Array): Invoice {
     throw new FormatError(locate(bytes, err));
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+export type Loaded =
+  | { invoice: Invoice; error?: undefined }
+  | { error: "FORMAT"; pointer: string; invoice?: undefined };
+// Non-throwing loaders. Every rejection (size, UTF-8, malformed JSON,
+// duplicate keys, non-integer numbers, missing or extra keys, token, date
+// and range violations) comes back as { error: "FORMAT", pointer }. The
+// pointer is "" when the fault has no single location.
+export function safeParse(bytes: Uint8Array): Loaded {
+  try {
+    return { invoice: intake(bytes) };
+  } catch (err) {
+    return {
+      error: "FORMAT",
+      pointer: err instanceof FormatError ? err.pointer : "",
+    };
+  }
+}
+// For CLI callers such as src/main.ts. An unreadable or oversized file is
+// reported as FORMAT with an empty pointer and at most LIMIT + 1 bytes are
+// ever read.
+export function safeLoad(path: string): Loaded {
+  let fd: number | undefined;
+  try {
+    fd = openSync(path, "r");
+    if (!fstatSync(fd).isFile()) return { error: "FORMAT", pointer: "" };
+    const buf = Buffer.alloc(LIMIT + 1);
+    let n = 0;
+    for (;;) {
+      const got = readSync(fd, buf, n, buf.length - n, null);
+      if (!got) break;
+      n += got;
+      if (n > LIMIT) return { error: "FORMAT", pointer: "" };
+    }
+    return safeParse(buf.subarray(0, n));
+  } catch {
+    return { error: "FORMAT", pointer: "" };
+  } finally {
+    if (fd !== undefined) closeSync(fd);
   }
 }

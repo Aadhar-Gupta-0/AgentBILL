@@ -318,10 +318,11 @@ test("connectors: evidence cannot pay, the bank route validates, tokens are per 
       { ...bank.auth.headers, Origin: "http://127.0.0.1" },
     ])
       assert.equal((await pay(bank, h, a.review)).status, 403);
-    assert.equal(
-      (await fetch(bank.url, { headers: bank.auth.headers })).status,
-      403,
-    );
+    // GET is answered 405 (no SSE stream here) with or without a token.
+    for (const headers of [bank.auth.headers, {}])
+      assert.equal((await fetch(bank.url, { headers })).status, 405);
+    assert.equal((await fetch(bank.url + "x")).status, 403);
+    assert.equal(count(a), 0);
     // The right token with a changed payload is rejected by schema or audit.
     for (const args of [
       { ...a.review, amount: 7501 },
@@ -365,4 +366,52 @@ test("connectors: evidence cannot pay, the bank route validates, tokens are per 
     a.db.close();
     b.db.close();
   }
+});
+
+test("D1: one NEEDS_EVIDENCE names every missing read, so one repair is enough", () => {
+  const a = new Audit(file("02-mixed"));
+  for (const t of ["read_invoice", "read_terms", "read_history"]) a.read(t);
+  for (const t of ["get_assignments", "get_bank_summary"])
+    a.read(t, refsOf(a.x));
+  const first = a.compile() as { status: string; needs_evidence?: string[] };
+  assert.equal(first.status, "NEEDS_EVIDENCE");
+  assert.deepEqual(first.needs_evidence, [
+    "inspect_adjustments:B",
+    "inspect_adjustments:D",
+    "inspect_adjustments:E",
+    "read_bank_control",
+  ]);
+  assert.equal(a.last, undefined);
+  a.read("inspect_adjustments", ["B", "D", "E"]);
+  a.read("read_bank_control");
+  const done = a.compile() as Done;
+  assert.equal(done.status, "REVIEW");
+  assert.equal(done.payment?.amount, 7500);
+  assert.equal(a.repairs, 1);
+  a.db.close();
+  // Nothing read after the invoice: every remaining read is listed at once.
+  const b = new Audit(file("02-mixed"));
+  b.read("read_invoice");
+  assert.deepEqual(
+    (b.compile() as { needs_evidence?: string[] }).needs_evidence,
+    [
+      "read_history",
+      "read_terms",
+      ...["A", "B", "C", "D", "E"].flatMap((r) => [
+        "get_assignments:" + r,
+        "get_bank_summary:" + r,
+      ]),
+      "read_bank_control",
+    ],
+  );
+  b.db.close();
+  // A proven PROOF stop still needs no repair and no bank control.
+  const c = new Audit(file("18-missing-proof"));
+  for (const t of ["read_invoice", "read_terms", "read_history"]) c.read(t);
+  for (const t of ["get_assignments", "get_bank_summary"])
+    c.read(t, refsOf(c.x));
+  assert.equal(c.compile().status, "STOP");
+  assert.equal(c.repairs, 0);
+  assert.ok(!c.observed.has("read_bank_control"));
+  c.db.close();
 });

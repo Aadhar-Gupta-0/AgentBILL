@@ -112,7 +112,7 @@ test("every cited fact is the original value at its original pointer, for all bu
           );
         assert.equal(e.bankGap, 0, f);
         const questioned = e.draft.reduce((n, d) => n + d.questioned, 0);
-        assert.equal(Math.max(0, questioned - input.credited!), p.dispute, f);
+        assert.equal(questioned, p.dispute, f);
         assert.equal(input.paid! + p.due! + p.dispute!, p.net_bill, f);
         assert.equal(total(e, "Amount due"), p.due, f);
         assert.equal(total(e, "Earned commission"), p.earned, f);
@@ -177,6 +177,7 @@ test("case 03 earns a repeated reference once and keeps both line IDs", () => {
   assert.equal(total(e, "Discrepancy"), 3000);
   assert.deepEqual(e.draft, [
     { ref: "A", questioned: 5000, reason: "REPEAT + FULL" },
+    { ref: "(invoice)", questioned: -2000, reason: "CREDIT" },
   ]);
   const a = e.items.filter((i) => i.ref === "A");
   assert.equal(a.length, 1);
@@ -228,11 +229,10 @@ test("case 40 keeps the verified due and a zero ceiling; case 42 reconciles", ()
   );
   assert.equal(res.execution_ceiling, 6500);
   // The credit stays at invoice level: draft rows are gross and unallocated.
-  assert.equal(
-    e.draft.reduce((n, d) => n + d.questioned, 0),
-    7500,
+  assert.deepEqual(
+    e.draft.filter((d) => d.reason !== "CREDIT"),
+    compiled(file("02-mixed")).e.draft,
   );
-  assert.deepEqual(e.draft, compiled(file("02-mixed")).e.draft);
 });
 
 test("shuffling rows moves pointers with the data and changes no total", () => {
@@ -309,4 +309,46 @@ test("product code never reads the expected answers", () => {
       !/expected\.json|team\/samples/.test(readFileSync("src/" + f, "utf8")),
       f,
     );
+});
+
+test("D5: the draft carries one invoice-level credit line and sums to the dispute", () => {
+  const { e, res } = compiled(file("42-credit-and-paid"));
+  const credit = e.draft.filter((d) => d.reason === "CREDIT");
+  assert.deepEqual(credit, [
+    { ref: "(invoice)", questioned: -2000, reason: "CREDIT" },
+  ]);
+  const gross = e.draft
+    .filter((d) => d.reason !== "CREDIT")
+    .reduce((n, d) => n + d.questioned, 0);
+  assert.equal(gross, 7500);
+  assert.equal(
+    e.draft.reduce((n, d) => n + d.questioned, 0),
+    5500,
+  );
+  assert.equal((res.projection as { dispute: number }).dispute, 5500);
+  // No credit, no credit line.
+  assert.ok(
+    !compiled(file("02-mixed")).e.draft.some((d) => d.reason === "CREDIT"),
+  );
+  // The draft always sums to the dispute and the credit stays unallocated.
+  for (const f of readdirSync("eval/cases")) {
+    let x: Invoice;
+    try {
+      x = load("eval/cases/" + f);
+    } catch {
+      continue;
+    }
+    const p = solve(x);
+    if (p.stop) continue;
+    const d = explain(x, p).draft;
+    assert.equal(
+      d.reduce((n, r) => n + r.questioned, 0),
+      p.dispute,
+      f,
+    );
+    assert.ok(d.filter((r) => r.reason === "CREDIT").length <= 1, f);
+    assert.ok(
+      d.every((r) => (r.reason === "CREDIT") === (r.ref === "(invoice)")),
+    );
+  }
 });
