@@ -1,0 +1,500 @@
+// Runtime regression tests: real local TrueForge server + SDK, scripted OpenAI-compatible
+// model (a protocol fixture, NOT model reasoning). Each scenario scripts a misbehaving or
+// well-behaved model and checks events, approvals and the mock ledger.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer, type Server } from "node:http";
+import { randomUUID } from "node:crypto";
+import { setTimeout as wait } from "node:timers/promises";
+import { TrueForge } from "@truefoundry/trueforge-sdk";
+import { runtime } from "../src/runtime.ts";
+import {
+  run,
+  instructions,
+  promptVersion,
+  type RunEvent,
+} from "../src/forge.ts";
+import { Audit, write } from "../src/audit.ts";
+import { load } from "../src/policy.ts";
+
+type Call = { name: string; args?: unknown };
+type View = {
+  called: string[];
+  result: (name: string) => any;
+  count: (name: string) => number;
+};
+type Plan = (v: View) => Call[] | string;
+
+/** Playbook-following script with hooks for misbehaviour. */
+const playbook =
+  (opts: { pay?: (p: any) => Call[]; afterPay?: (v: View) => Call[] | undefined } = {}): Plan =>
+  (v) => {
+    const inv = v.result("read_invoice");
+    const refs = inv ? [...new Set(inv.claims.map((c: any) => c.ref))] : [];
+    const flagged = (v.result("get_bank_summary")?.records ?? [])
+      .filter((r: any) => r.has_adjustments)
+      .map((r: any) => r.ref);
+    const order: Call[] = [
+      { name: "read_invoice" },
+      { name: "read_terms" },
+      { name: "read_history" },
+      { name: "get_assignments", args: { refs } },
+      { name: "get_bank_summary", args: { refs } },
+      ...(flagged.length ? [{ name: "inspect_adjustments", args: { refs: flagged } }] : []),
+      { name: "read_bank_control" },
+      { name: "compile_review" },
+    ];
+    const next = order.find((c) => !v.called.includes(c.name));
+    if (next) return [next];
+    const payment = v.result("compile_review")?.payment;
+    if (!payment) return "Scripted fixture finished without payment.";
+    if (!v.count(write)) return opts.pay ? opts.pay(payment) : [{ name: write, args: payment }];
+    const extra = opts.afterPay?.(v);
+    if (extra) return extra;
+    if (!v.count("get_receipt")) return [{ name: "get_receipt" }];
+    return "Scripted fixture finished.";
+  };
+
+/** OpenAI-compatible streaming endpoint driven by the current plan. */
+async function scripted() {
+  let plan: Plan = playbook();
+  const server: Server = createServer(async (req, res) => {
+    let body = "";
+    for await (const b of req) body += b;
+    const data = JSON.parse(body);
+    const msgs: any[] = data.messages ?? [];
+    const tools: string[] = (data.tools ?? []).map((t: any) => t.function.name);
+    const toolCalls = msgs.flatMap((m) => m.tool_calls ?? []);
+    const base = (n: string) => n.replace(/^.*?__/, "");
+    const view: View = {
+      called: toolCalls.map((c) => base(c.function.name)),
+      count: (n) => toolCalls.filter((c) => base(c.function.name) === n).length,
+      result(n) {
+        const call = [...toolCalls].reverse().find((c) => base(c.function.name) === n);
+        const content = call && msgs.find((m) => m.tool_call_id === call.id)?.content;
+        if (!content) return;
+        let value: any;
+        try {
+          value = JSON.parse(typeof content === "string" ? content : JSON.stringify(content));
+        } catch {
+          return;
+        }
+        for (let i = 0; i < 4; i++) {
+          if (Array.isArray(value)) value = value[0];
+          else if (value?.text) value = JSON.parse(value.text);
+          else if (value?.content) value = value.content;
+          else break;
+        }
+        return value;
+      },
+    };
+    const step = plan(view);
+    const id = "chatcmpl-" + randomUUID();
+    const chunk = (delta: unknown, finish: string | null) =>
+      "data: " +
+      JSON.stringify({
+        id,
+        created: Math.floor(Date.now() / 1000),
+        model: data.model,
+        object: "chat.completion.chunk",
+        choices: [{ index: 0, delta, finish_reason: finish }],
+      }) +
+      "\n\n";
+    const delta =
+      typeof step === "string"
+        ? { role: "assistant", content: step }
+        : {
+            role: "assistant",
+            tool_calls: step.map((c, index) => ({
+              index,
+              id: "call_" + randomUUID(),
+              type: "function",
+              function: {
+                name: tools.find((t) => base(t) === c.name) ?? c.name,
+                arguments: JSON.stringify(c.args ?? {}),
+              },
+            })),
+          };
+    res.writeHead(200, { "Content-Type": "text/event-stream" });
+    res.end(
+      chunk(delta, null) +
+        chunk({}, typeof step === "string" ? "stop" : "tool_calls") +
+        "data: [DONE]\n\n",
+    );
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const addr = server.address();
+  if (!addr || typeof addr === "string") throw Error("listen");
+  return {
+    server,
+    url: "http://127.0.0.1:" + addr.port + "/v1",
+    use(p: Plan) {
+      plan = p;
+    },
+  };
+}
+
+let rt: Awaited<ReturnType<typeof runtime>>;
+let fake: Awaited<ReturnType<typeof scripted>>;
+const model = () => ({ url: fake.url, key: "fixture", id: "fixture" });
+const audit = (file: string) => new Audit(load("eval/cases/" + file + ".json"));
+
+before(async () => {
+  rt = await runtime(true);
+  fake = await scripted();
+});
+after(() => {
+  rt.close();
+  fake.server.closeAllConnections();
+  fake.server.close();
+});
+
+async function go(
+  file: string,
+  plan: Plan,
+  decide: ((id: string) => Promise<"allow" | "deny">) | null,
+  client: TrueForge = rt.client,
+) {
+  fake.use(plan);
+  const a = audit(file);
+  const seen: RunEvent[] = [];
+  const r = await run(client, a, model(), decide, rt.baseUrl, (e) => seen.push(e));
+  return { a, r, seen };
+}
+
+test("callback reports session, pending, allow and terminal in order (02 mixed)", async () => {
+  fake.use(playbook());
+  const a = audit("02-mixed");
+  const seen: RunEvent[] = [];
+  let asked = 0;
+  const r = await run(
+    rt.client,
+    a,
+    model(),
+    async (id) => {
+      asked++;
+      assert.equal(a.receipt(), null, "no debit before approval");
+      assert.equal(id, r_pending(seen), "decide receives the pending call ID");
+      return "allow";
+    },
+    rt.baseUrl,
+    (e) => seen.push(e),
+  );
+  assert.deepEqual(
+    seen.map((e) => e.kind),
+    ["session", "pending", "decision", "terminal"],
+  );
+  assert.deepEqual(seen[0], { kind: "session", url: rt.baseUrl + "/sessions/" + r.session });
+  assert.deepEqual(seen[1], { kind: "pending", callId: r.pending });
+  assert.deepEqual(seen[2], { kind: "decision", choice: "allow" });
+  assert.deepEqual(seen[3], { kind: "terminal", status: "done" });
+  assert.equal(asked, 1);
+  assert.equal(r.receipt?.amount, 7500);
+  assert.ok(!JSON.stringify(seen).includes("fixture"), "no model credential in events");
+  const pay = r.calls.find((c) => c.id === r.pending)!;
+  assert.equal(pay.tool, write);
+  assert.match(pay.server!, /^ab-bank-/);
+  assert.deepEqual(pay.args, { ...a.review });
+  assert.deepEqual(
+    r.calls.find((c) => c.tool === "inspect_adjustments")?.args,
+    { refs: ["B", "D", "E"] },
+  );
+  assert.ok(r.calls.every((c) => c.ms !== null && c.bytes! > 0));
+  assert.equal(r.promptVersion, promptVersion);
+  assert.ok(r.timing.toApprovalMs !== null && r.timing.activeMs <= r.timing.totalMs);
+  assert.deepEqual(r.guarded, []);
+  a.db.close();
+});
+function r_pending(seen: RunEvent[]) {
+  const p = seen.find((e) => e.kind === "pending");
+  return p && p.kind === "pending" ? p.callId : "";
+}
+
+test("deny leaves zero debit and a retried payment is refused without a second prompt (01 clean)", async () => {
+  let asked = 0;
+  const { a, r, seen } = await go(
+    "01-clean",
+    playbook({
+      afterPay: (v) => (v.count(write) < 2 ? [{ name: write, args: v.result("compile_review").payment }] : undefined),
+    }),
+    async () => {
+      asked++;
+      return "deny";
+    },
+  );
+  assert.equal(asked, 1, "human asked once");
+  assert.equal(r.receipt, null);
+  assert.equal(r.choice, "deny");
+  assert.deepEqual(
+    seen.map((e) => e.kind),
+    ["session", "pending", "decision", "terminal"],
+  );
+  assert.deepEqual(seen.at(-1), { kind: "terminal", status: "DENIED" });
+  assert.equal(r.guarded.length, 1);
+  assert.match(r.guarded[0].reason, /repeat request/);
+  assert.equal(r.status, "DENIED");
+  a.db.close();
+});
+
+test("a payment whose arguments differ from the compiled review never reaches the human", async () => {
+  let asked = 0;
+  const { a, r, seen } = await go(
+    "01-clean",
+    playbook({ pay: (p) => [{ name: write, args: { ...p, amount: p.amount + 1 } }] }),
+    async () => {
+      asked++;
+      return "allow";
+    },
+  );
+  assert.equal(asked, 0);
+  assert.equal(r.receipt, null);
+  assert.ok(!seen.some((e) => e.kind === "pending" || e.kind === "decision"));
+  assert.match(r.guarded[0].reason, /differ/);
+  assert.equal(seen.at(-1)?.kind, "terminal");
+  a.db.close();
+});
+
+test("two payment calls in one model step: one prompt, one receipt", async () => {
+  let asked = 0;
+  const { a, r } = await go(
+    "02-mixed",
+    playbook({ pay: (p) => [{ name: write, args: p }, { name: write, args: p }] }),
+    async () => {
+      asked++;
+      return "allow";
+    },
+  );
+  assert.equal(asked, 1);
+  assert.equal(r.receipt?.amount, 7500);
+  assert.equal(r.guarded.length, 1);
+  assert.match(r.guarded[0].reason, /second concurrent/);
+  const rows = a.db.prepare("SELECT COUNT(*) AS n FROM receipts").get() as { n: number };
+  assert.equal(rows.n, 1);
+  a.db.close();
+});
+
+test("HOLD and BANK_GAP produce no payment request (40, 37)", async () => {
+  for (const file of ["40-no-split-mixed", "37-bank-short"]) {
+    const { a, r, seen } = await go(file, playbook(), async () => {
+      throw Error("must not ask");
+    });
+    assert.deepEqual(seen.map((e) => e.kind), ["session", "terminal"]);
+    assert.equal(r.pending, "");
+    assert.equal(r.receipt, null);
+    a.db.close();
+  }
+});
+
+test("a dropped event stream resumes the same turn from the cursor without a duplicate debit", async () => {
+  let cut = false;
+  const lossy: typeof fetch = async (input, init) => {
+    const res = await fetch(input, init);
+    if (cut || !res.headers.get("content-type")?.includes("text/event-stream") || !res.body)
+      return res;
+    cut = true;
+    const reader = res.body.getReader();
+    let events = 0;
+    const body = new ReadableStream<Uint8Array>({
+      async pull(ctl) {
+        const { done, value } = await reader.read();
+        if (done) return ctl.close();
+        const text = new TextDecoder().decode(value);
+        const parts = text.split("\n\n");
+        let keep = "";
+        for (let i = 0; i < parts.length - 1; i++) {
+          keep += parts[i] + "\n\n";
+          if (++events >= 6) {
+            ctl.enqueue(new TextEncoder().encode(keep));
+            void reader.cancel();
+            return ctl.close();
+          }
+        }
+        ctl.enqueue(new TextEncoder().encode(keep + parts.at(-1)));
+      },
+    });
+    return new Response(body, { status: res.status, headers: res.headers });
+  };
+  const client = new TrueForge({ baseUrl: rt.baseUrl, fetch: lossy });
+  let asked = 0;
+  const { a, r, seen } = await go(
+    "02-mixed",
+    playbook(),
+    async () => {
+      asked++;
+      return "allow";
+    },
+    client,
+  );
+  assert.ok(cut, "stream was truncated");
+  assert.equal(asked, 1);
+  assert.equal(r.status, "done");
+  assert.equal(r.receipt?.amount, 7500);
+  assert.equal(seen.filter((e) => e.kind === "pending").length, 1);
+  assert.equal(r.events.filter((e) => e === "tool.approval_required").length, 1);
+  console.log("reconnects after truncation:", r.reconnects);
+  a.db.close();
+});
+
+test("concurrent runs with the same invoice ID share one provider and keep separate receipts", async () => {
+  fake.use(playbook());
+  const before = (await rt.client.settings.modelProviders.list()).data.filter((p) =>
+    JSON.stringify(p).includes(fake.url),
+  ).length;
+  const [x, y] = [audit("01-clean"), audit("01-clean")];
+  const allow = async () => "allow" as const;
+  const [rx, ry] = await Promise.all([
+    run(rt.client, x, model(), allow, rt.baseUrl),
+    run(rt.client, y, model(), allow, rt.baseUrl),
+  ]);
+  const providers = (await rt.client.settings.modelProviders.list()).data.filter((p) =>
+    JSON.stringify(p).includes(fake.url),
+  ).length;
+  assert.equal(providers, Math.max(before, 1), "provider registered once per client");
+  assert.notEqual(rx.session, ry.session);
+  assert.equal(rx.receipt?.amount, 5000);
+  assert.equal(ry.receipt?.amount, 5000);
+  assert.notEqual(rx.receipt?.id, ry.receipt?.id);
+  x.db.close();
+  y.db.close();
+});
+
+test("a failure inside the run still emits one terminal event", async () => {
+  const { a } = { a: audit("01-clean") };
+  fake.use(playbook());
+  const seen: RunEvent[] = [];
+  await assert.rejects(
+    run(rt.client, a, model(), async () => {
+      await wait(10);
+      throw Error("operator closed");
+    }, rt.baseUrl, (e) => seen.push(e)),
+    /operator closed/,
+  );
+  assert.deepEqual(seen.at(-1), { kind: "terminal", status: "failed" });
+  assert.equal(seen.filter((e) => e.kind === "terminal").length, 1);
+  assert.equal(a.receipt(), null);
+  const first = seen[0];
+  assert.equal(first.kind, "session");
+  const sid = first.kind === "session" ? first.url.split("/").at(-1)! : "";
+  const states: string[] = [];
+  for await (const t of await rt.client.sessions.listTurns(sid)) states.push(t.state.status);
+  assert.deepEqual(states, ["cancelled"], "no approval left pending after a failed run");
+  a.db.close();
+});
+
+test("saved instructions contain no case names, refs or expected answers", () => {
+  for (const banned of [/\b\d{2}-[a-z]/, /INV\d/, /7,?500|5,?000|6,?500/, /\b[A-E], [A-E]\b/])
+    assert.doesNotMatch(instructions, banned);
+  assert.match(promptVersion, /^[0-9a-f]{12}$/);
+});
+
+/** Native mode (decide = null), as the server uses it: a person answers in the TrueForge UI.
+ *  The UI click is simulated with the same SDK approval event the UI sends. */
+async function nativeRun(file: string, plan: Plan, answer: "allow" | "deny", delayMs: number) {
+  fake.use(plan);
+  const a = audit(file);
+  const seen: RunEvent[] = [];
+  let sid = "";
+  const r = await run(rt.client, a, model(), null, rt.baseUrl, (e) => {
+    seen.push(e);
+    if (e.kind === "session") sid = e.url.split("/").at(-1)!;
+    if (e.kind === "pending")
+      void (async () => {
+        await wait(delayMs);
+        assert.equal(a.receipt(), null, "no debit while waiting for the person");
+        let turn = "";
+        for await (const t of await rt.client.sessions.listTurns(sid)) turn = t.id;
+        const ev = (await rt.client.sessions.listTurnEvents(sid, turn)) as AsyncIterable<any>;
+        let threadId = "main";
+        for await (const x of ev) if (x.type === "tool.approval_required") threadId = x.threadId;
+        await rt.client.sessions.createTurnEvents(sid, turn, {
+          events: [
+            {
+              type: "user.tool_approval",
+              threadId,
+              toolCallId: e.callId,
+              approval: { status: answer },
+            },
+          ],
+        });
+      })();
+  });
+  return { a, r, seen };
+}
+
+test("native approval: run waits for the person, then one receipt (02 mixed)", async () => {
+  const { a, r, seen } = await nativeRun("02-mixed", playbook(), "allow", 400);
+  assert.deepEqual(seen.map((e) => e.kind), ["session", "pending", "decision", "terminal"]);
+  assert.deepEqual(seen[2], { kind: "decision", choice: "allow" });
+  assert.equal(r.receipt?.amount, 7500);
+  assert.ok(r.timing.humanWaitMs >= 350, "human wait measured separately");
+  a.db.close();
+});
+
+test("native denial: retried payment is denied by the guard, no second prompt (01 clean)", async () => {
+  const { a, r, seen } = await nativeRun(
+    "01-clean",
+    playbook({
+      afterPay: (v) => (v.count(write) < 2 ? [{ name: write, args: v.result("compile_review").payment }] : undefined),
+    }),
+    "deny",
+    50,
+  );
+  assert.equal(seen.filter((e) => e.kind === "pending").length, 1);
+  assert.deepEqual(seen[2], { kind: "decision", choice: "deny" });
+  assert.equal(r.receipt, null);
+  assert.match(r.guarded[0]?.reason ?? "", /repeat request/);
+  assert.deepEqual(seen.at(-1), { kind: "terminal", status: "DENIED" });
+  assert.equal(r.status, "DENIED");
+  a.db.close();
+});
+
+test("a stream that cannot be resumed ends INCOMPLETE after 3 resubscribes, without throwing", async () => {
+  let streams = 0;
+  const dead: typeof fetch = async (input, init) => {
+    const res = await fetch(input, init);
+    if (!res.headers.get("content-type")?.includes("text/event-stream") || !res.body) return res;
+    const n = streams++;
+    const reader = res.body.getReader();
+    let events = 0;
+    const body = new ReadableStream<Uint8Array>({
+      async pull(ctl) {
+        // First stream: pass 3 events, later streams: nothing.
+        if (n > 0) {
+          void reader.cancel();
+          return ctl.close();
+        }
+        const { done, value } = await reader.read();
+        if (done) return ctl.close();
+        const parts = new TextDecoder().decode(value).split("\n\n");
+        let keep = "";
+        for (let i = 0; i < parts.length - 1; i++) {
+          keep += parts[i] + "\n\n";
+          if (++events >= 3) {
+            ctl.enqueue(new TextEncoder().encode(keep));
+            void reader.cancel();
+            return ctl.close();
+          }
+        }
+        ctl.enqueue(new TextEncoder().encode(keep + parts.at(-1)));
+      },
+    });
+    return new Response(body, { status: res.status, headers: res.headers });
+  };
+  const client = new TrueForge({ baseUrl: rt.baseUrl, fetch: dead, maxRetries: 0 });
+  const { a, r, seen } = await go("02-mixed", playbook(), async () => "allow", client);
+  assert.equal(r.status, "INCOMPLETE");
+  assert.deepEqual(seen.at(-1), { kind: "terminal", status: "INCOMPLETE" });
+  assert.equal(seen.filter((e) => e.kind === "terminal").length, 1);
+  assert.equal(r.reconnects, 3);
+  assert.equal(r.receipt, null, "no payment without an observed approval");
+  const states: string[] = [];
+  for await (const t of await rt.client.sessions.listTurns(r.session)) states.push(t.state.status);
+  assert.deepEqual(states, ["cancelled"]);
+  a.db.close();
+});
+
+test("result carries the final assistant text for the citation check", async () => {
+  const { a, r } = await go("01-clean", playbook(), async () => "deny");
+  assert.equal(r.output, "Scripted fixture finished.");
+  a.db.close();
+});

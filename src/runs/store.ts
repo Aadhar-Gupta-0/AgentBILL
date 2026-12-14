@@ -1,0 +1,276 @@
+import { randomUUID } from "node:crypto";
+import { Audit } from "../audit.ts";
+import type { Explanation } from "../evidence.ts";
+import type { Invoice } from "../policy.ts";
+import type {
+  Projection,
+  RunEvent,
+  RunResult,
+  Runner,
+  Snapshot,
+  State,
+} from "./types.ts";
+
+type Entry = {
+  id: string;
+  audit: Audit;
+  sessionUrl: string | null;
+  pending: boolean;
+  choice: "" | "allow" | "deny";
+  ended: boolean;
+  failed: boolean;
+  status: string;
+};
+const MESSAGES = {
+  fault: "Runtime fault before a verified result. Start a fresh upload.",
+  repairs: "Evidence repair limit reached. No amount was proposed.",
+  noReceipt:
+    "Approval was recorded but no receipt exists. No debit is asserted.",
+  noRequest: "A review was compiled but no payment request was completed.",
+  stale: "The review expired or its evidence changed. A fresh run is required.",
+};
+const httpUrl = (s: unknown) => {
+  try {
+    const u = new URL(String(s));
+    return u.protocol === "http:" || u.protocol === "https:" ? u.href : null;
+  } catch {
+    return null;
+  }
+};
+
+// A served fact must have been returned to the investigator by a recorded
+// read. Unseen proof fields never reach the desk, even on an early stop.
+function seen(a: Audit, ptr: string): boolean {
+  const o = a.observed,
+    part = ptr.split("/");
+  switch (part[1]) {
+    case "invoice":
+    case "claims":
+      return o.has("read_invoice");
+    case "rate":
+    case "part":
+    case "cutoff":
+      return o.has("read_terms");
+    case "credited":
+    case "paid":
+      return o.has("read_history");
+    case "bank_net":
+      return o.has("read_bank_control");
+    case "proofs": {
+      if (part.length === 2) return true; // containing record of a missing proof
+      const p = a.x.proofs[Number(part[2])];
+      if (!p) return false;
+      const has = (t: string) => o.has(t + ":" + p.ref);
+      switch (part[3]) {
+        case "assigned":
+          return has("get_assignments");
+        case "received":
+        case "settled":
+          return has("get_bank_summary");
+        case "pending":
+        case "reversed":
+          // A clean summary returns verified zeros for both fields.
+          return (
+            has("inspect_adjustments") ||
+            (has("get_bank_summary") && !p.pending && !p.reversed)
+          );
+        case "ref":
+          // read_invoice discloses the structural KEYS gate over proof refs.
+          return (
+            has("get_assignments") ||
+            has("get_bank_summary") ||
+            has("inspect_adjustments") ||
+            a.last?.stop === "KEYS"
+          );
+      }
+    }
+  }
+  return false;
+}
+function observedOnly(a: Audit, e: Explanation): Explanation {
+  return {
+    bankGap: e.bankGap,
+    items: e.items.map((i) => ({
+      ...i,
+      facts: i.facts.filter((f) => seen(a, f.pointer)),
+    })),
+    draft: e.draft.map((d) => ({ ...d })),
+    nextStep: e.nextStep,
+  };
+}
+
+export class Runs {
+  private entries = new Map<string, Entry>();
+  private runner: Runner;
+  private mode: "live" | "fixture";
+  private ledger: string;
+  private baseUrl?: string;
+  private maxActive: number;
+  private maxKept: number;
+  constructor(o: {
+    runner: Runner;
+    mode: "live" | "fixture";
+    ledger?: string;
+    baseUrl?: string;
+    maxActive?: number;
+    maxKept?: number;
+  }) {
+    this.runner = o.runner;
+    this.mode = o.mode;
+    this.ledger = o.ledger ?? ":memory:";
+    this.baseUrl = o.baseUrl;
+    this.maxActive = o.maxActive ?? 6;
+    this.maxKept = o.maxKept ?? 48;
+  }
+  get active() {
+    let n = 0;
+    for (const e of this.entries.values()) if (!e.ended) n++;
+    return n;
+  }
+  // Returns null when too many investigations are already in flight.
+  start(x: Invoice): string | null {
+    if (this.active >= this.maxActive) return null;
+    this.evict();
+    const entry: Entry = {
+      id: randomUUID(),
+      audit: new Audit(x, this.ledger),
+      sessionUrl: null,
+      pending: false,
+      choice: "",
+      ended: false,
+      failed: false,
+      status: "",
+    };
+    this.entries.set(entry.id, entry);
+    // Every callback closes over this entry alone, so a late event from an
+    // older run can only ever reach its own record.
+    const onEvent = (e: RunEvent) => this.apply(entry, e);
+    Promise.resolve()
+      .then(() => this.runner(entry.audit, onEvent))
+      .then(
+        (r) => this.finish(entry, r),
+        (err) => {
+          console.error("Run", entry.id, "failed:", String(err).slice(0, 300));
+          // A fault after an observed terminal event cannot rewrite the outcome.
+          if (!entry.ended) entry.failed = true;
+          entry.ended = true;
+        },
+      );
+    return entry.id;
+  }
+  private apply(entry: Entry, e: RunEvent) {
+    if (entry.ended || !e || typeof e !== "object") return;
+    if (e.kind === "session") entry.sessionUrl ??= httpUrl(e.url);
+    else if (e.kind === "pending") entry.pending = true;
+    else if (e.kind === "decision") {
+      if (entry.choice || (e.choice !== "allow" && e.choice !== "deny")) return;
+      entry.choice = e.choice;
+      if (e.choice === "deny") entry.audit.denied = true;
+    } else if (e.kind === "terminal") {
+      entry.status = String(e.status);
+      entry.ended = true;
+    }
+  }
+  private finish(entry: Entry, r: RunResult) {
+    if (!entry.ended) entry.status = String(r?.status ?? "");
+    // Only an observed decision event counts as a human decision. The
+    // returned choice may come from a runtime guard, so it never turns a
+    // run into DENIED.
+    if (!entry.sessionUrl && r?.session && this.baseUrl)
+      entry.sessionUrl = httpUrl(
+        this.baseUrl + "/sessions/" + encodeURIComponent(r.session),
+      );
+    entry.ended = true;
+  }
+  private evict() {
+    if (this.entries.size < this.maxKept) return;
+    for (const [id, e] of this.entries) {
+      if (!e.ended) continue;
+      e.audit.db.close();
+      this.entries.delete(id);
+      if (this.entries.size < this.maxKept) return;
+    }
+  }
+  snapshot(id: string): Snapshot | null {
+    const entry = this.entries.get(id);
+    if (!entry) return null;
+    const a = entry.audit;
+    const row = a.receipt() as {
+      id: string;
+      amount: number;
+      destination: string;
+    } | null;
+    // a.last is only ever written by an observed compile_review.
+    const last = a.last
+      ? (JSON.parse(JSON.stringify(a.last)) as Projection)
+      : null;
+    const action = last && "action" in last ? last.action : null;
+    let state: State,
+      error: string | null = null;
+    if (row)
+      state = "SUBMITTED"; // a stored receipt wins over any message
+    else if (!entry.ended) {
+      if (entry.choice === "deny") state = "DENIED";
+      else if (a.stale || (entry.pending && Date.now() > a.expires))
+        state = "STALE";
+      else state = entry.pending && !entry.choice ? "PENDING" : "RUNNING";
+    } else if (entry.choice === "deny")
+      // A recorded human refusal with no receipt is DENIED whatever status
+      // the runtime ends with, including its own "DENIED" after a retry.
+      state = "DENIED";
+    else if (a.stale) state = "STALE";
+    else if (entry.failed || entry.status !== "done" || !last) {
+      state = "INCOMPLETE";
+      error = a.incomplete ? MESSAGES.repairs : MESSAGES.fault;
+    } else if (a.incomplete) {
+      state = "INCOMPLETE";
+      error = MESSAGES.repairs;
+    } else if ("stop" in last) state = "STOP";
+    else if (action !== "REVIEW") state = action!;
+    else {
+      state = "INCOMPLETE";
+      error = entry.choice ? MESSAGES.noReceipt : MESSAGES.noRequest;
+    }
+    if (state === "STALE") error = MESSAGES.stale;
+    const open = state === "RUNNING" || state === "PENDING";
+    const history = a.observed.has("read_history");
+    let evidence: Explanation | null = null;
+    if (last && a.explanation) {
+      evidence = observedOnly(a, a.explanation);
+      if (row)
+        evidence.items.push({
+          ref: null,
+          label: "Receipt",
+          formula: `Posted ${row.amount} to ${row.destination} once. Receipt ${row.id}.`,
+          facts: [],
+        });
+    }
+    return {
+      id: entry.id,
+      invoice: a.x.invoice,
+      mode: this.mode,
+      state,
+      sessionUrl: entry.sessionUrl,
+      projection: last,
+      credited: history ? a.x.credited : null,
+      paid: history ? a.x.paid : null,
+      ceiling: !last
+        ? open
+          ? null
+          : 0
+        : open && action === "REVIEW" && "due" in last
+          ? last.due
+          : 0,
+      evidence,
+      tools: a.log.map((l) => ({ tool: l.tool, refs: [...l.refs] })),
+      receipt: row
+        ? { id: row.id, amount: row.amount, destination: row.destination }
+        : null,
+      error,
+    };
+  }
+  close() {
+    for (const e of this.entries.values()) e.audit.db.close();
+    this.entries.clear();
+  }
+}
