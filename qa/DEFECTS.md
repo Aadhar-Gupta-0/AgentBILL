@@ -1,6 +1,6 @@
 # Defects and risks found by QA · 15 December 2026
 
-Found at `e8efd11` on `ab/qa`. Status re-verified after merging ab/integration `9976eed`. QA does not edit `src/**`. Financial logic was not changed.
+Found at `e8efd11` on `ab/qa`. Status re-verified after merging ab/integration `0fdee48`. QA does not edit `src/**`. Financial logic was not changed.
 
 | ID | Severity | Owner | Finding | Reproduce |
 |---|---|---|---|---|

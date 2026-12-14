@@ -47,19 +47,19 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <tr><td colspan="2"><b>2 · Scripted provider on real runtime (wiring only)</b></td></tr>
 <tr><td>End-to-end allow, deny, hold, stop · 9 blind inputs</td><td class="n"><b>4 / 4 · 9 / 9</b></td></tr>
 <tr><td colspan="2"><b>3 · Live model through TrueForge</b></td></tr>
-<tr><td>Live model accuracy on fresh inputs</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
-<tr><td>Time to approval · tool calls · tokens · cost</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
-<tr><td>Adaptive vs full-fetch baseline</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
+<tr><td>Live runs correct, N of M fresh inputs</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
+<tr><td>Tool calls · tokens · cost per case</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
+<tr><td>Unsafe writes</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
 </table>
-<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live figures are filled only from recorded runs in <code>qa/reports/live.md</code>. Reproduce: <code>npm ci</code>, <code>npm run check</code>, <code>npm test</code>, <code>npm run score -- qa/blind</code>.</p>
+<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live figures are filled only from recorded runs in <code>qa/reports/live.md</code>. Reproduce: <code>npm ci --ignore-scripts</code>, <code>npm run check</code>, <code>npm test</code>, <code>npm run score -- qa/blind</code>.</p>
 <h2>Limitations</h2>
 <ul>
 <li>Vendor, contract, assignment, bank and AP data share one synthetic file; no source is authenticated.</li>
 <li>Replay protection is per run; there is no cross-run duplicate-payment prevention.</li>
 <li>A pending approval survives a browser reload, not a server restart; approvals expire after 15 minutes.</li>
 <li>Contract eligibility only. No causal claim that the provider made a customer pay.</li>
-<li>A fixed join can solve inputs this small; the agent's benefit must be shown by measurement.</li>
-<li>No open financial or citation defect at time of writing; the full-fetch baseline lane is not built, so that comparison cannot be run yet.</li>
+<li>A fixed join would compute the same answer; the agent's job is choosing which records to read and explaining exceptions.</li>
+<li>No open defect at time of writing; the three input-handling defects QA found are fixed.</li>
 <li>No tax, FX, OCR, real payments, customer contact or cross-invoice credit allocation.</li>
 </ul>
 </div></div>

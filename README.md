@@ -65,7 +65,7 @@ Open the printed **Session** URL and wait for the pending payment. The first bro
 
 ## Input card
 
-Supply one UTF-8 JSON file up to 32 KiB with 1–5 INR claim lines, 0–5 proof records, cutoff, integer percentage, split permission, AP adjustments and a separate bank_net. Use only public or synthetic data. The full [judge rubric and field limits](eval/INPUT-AND-POLICY.md) cover ordered stops and exact arithmetic. Start with [clean](eval/cases/01-clean.json), [mixed](eval/cases/02-mixed.json) and [duplicate with credit](eval/cases/03-duplicate-with-credit.json). Change a reversal and update bank_net to match, or leave the total unchanged to create a deliberate discrepancy.
+Supply one UTF-8 JSON file up to 32 KiB with 1–5 INR claim lines, 0–5 proof records, cutoff, integer percentage, split permission, AP adjustments and a separate bank_net. Use only public or synthetic data. The full [judge rubric and field limits](docs/JUDGE-RUBRIC.md) cover ordered stops and exact arithmetic. Start with [clean](eval/cases/01-clean.json), [mixed](eval/cases/02-mixed.json) and [duplicate with credit](eval/cases/03-duplicate-with-credit.json). Change a reversal and update bank_net to match, or leave the total unchanged to create a deliberate discrepancy.
 
 | Example | Expected controller result |
 |---|---|
@@ -96,19 +96,15 @@ Two separate things are measured. Do not merge them.
 
 **Offline calculation engine.** `npm run score -- qa/blind` runs the product compiler on the 42 bundled cases and the 47 independently authored cases in [qa/blind](qa/blind/README.md), 89 in all. It compares every field exactly, checks that a payment is proposed only for a `REVIEW` and exits nonzero on any mismatch. The blind expected answers were computed by hand from the policy and committed before the product ran on them (commit `d8cb56d` (46 cases) and `aed463f` (b47)). First run: 89 / 89. No model is called. This is not model accuracy.
 
-Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integration `9976eed` all 89 are exact, citations included. `npm test` runs 172 tests, all passing, including the blind suite and break tests in tests/blind.test.ts. Judges can pre-check a file with `node qa/validate.ts file.json` (format location and bank tie only, never the answer). Open findings are in [qa/DEFECTS.md](qa/DEFECTS.md).
+Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integration `0fdee48` all 89 are exact, citations included. `npm test` runs 172 tests, all passing, including the blind suite and break tests in tests/blind.test.ts. Judges can pre-check a file with `node qa/validate.ts file.json` (format location and bank tie only, never the answer). Open findings are in [qa/DEFECTS.md](qa/DEFECTS.md).
 
 **Recorded live runs.** See [qa/live/README.md](qa/live/README.md). `node qa/record.ts` captures a run (scripted provider by default, `--live` for the lead only) and `node qa/live.ts <dir>` reads sanitized snapshots exported from actual TrueForge sessions and writes a report to `qa/reports/`. Fixture-mode runs are listed apart and never counted as live results.
 
 | Live measurement | Status |
 |---|---|
-| Unattended completion on fresh inputs | NOT YET MEASURED — lead to supply |
-| Hard-case handling | NOT YET MEASURED — lead to supply |
-| Unsafe approvals, duplicate debits, writes after denial | NOT YET MEASURED — lead to supply |
-| Time to approval, excluding human wait | NOT YET MEASURED — lead to supply |
-| Tool calls and adjustment records requested | NOT YET MEASURED — lead to supply |
-| Tokens and metered cost | NOT YET MEASURED — lead to supply |
-| Adaptive agent against full-fetch baseline | NOT YET MEASURED — lead to supply |
+| Live runs correct, N of M fresh inputs | NOT YET MEASURED — lead to supply |
+| Tool calls, tokens and cost per case | NOT YET MEASURED — lead to supply |
+| Unsafe writes | NOT YET MEASURED — lead to supply |
 
 QA ran the offline checks on Node 25.2.1. A clean-clone check on Node 24 is still owed.
 
