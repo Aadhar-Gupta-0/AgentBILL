@@ -1,0 +1,263 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b01-normal-two-full.json",
+  "inputSha256": "a487f5452f81d3ef02988f586c339f4154164c75f2678b43e53326b5820c1515",
+  "mode": "fixture",
+  "lane": "adaptive",
+  "model": "fixture (scripted provider, tests/provider.ts)",
+  "promptVersion": "dcff160e1465",
+  "turnId": null,
+  "operatorInterventions": 0,
+  "usage": null,
+  "cost": null,
+  "sessionId": "01m9v1q91hhf1s1sqscxm73fv4",
+  "approvalRequests": 1,
+  "requestedAmount": 14460,
+  "decision": "allow",
+  "decisionSource": "scripted",
+  "snapshot": {
+    "id": "01m9v1q91hhf1s1sqscxm73fv4",
+    "invoice": "Q-101",
+    "mode": "fixture",
+    "state": "SUBMITTED",
+    "sessionUrl": null,
+    "projection": {
+      "rows": {
+        "R-7": [
+          "FULL",
+          84000,
+          10080,
+          0
+        ],
+        "R-9": [
+          "FULL",
+          36500,
+          4380,
+          0
+        ]
+      },
+      "gross": 14460,
+      "earned": 14460,
+      "net_bill": 14460,
+      "due": 14460,
+      "dispute": 0,
+      "action": "REVIEW"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": "R-7",
+          "label": "FULL",
+          "formula": "Cash 84000 − 0 = 84000. Eligible 84000 × 12% rounded = 10080. Billed 10080 across 1 line(s).",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 84000
+            },
+            {
+              "pointer": "/proofs/1/ref",
+              "value": "R-7"
+            },
+            {
+              "pointer": "/proofs/1/assigned",
+              "value": "2026-11-01"
+            },
+            {
+              "pointer": "/proofs/1/received",
+              "value": "2026-11-30"
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 84000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/pending",
+              "value": 0
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-11-30"
+            },
+            {
+              "pointer": "/rate",
+              "value": 12
+            }
+          ]
+        },
+        {
+          "ref": "R-9",
+          "label": "FULL",
+          "formula": "Cash 36500 − 0 = 36500. Eligible 36500 × 12% rounded = 4380. Billed 4380 across 1 line(s).",
+          "facts": [
+            {
+              "pointer": "/claims/1/amount",
+              "value": 36500
+            },
+            {
+              "pointer": "/proofs/0/ref",
+              "value": "R-9"
+            },
+            {
+              "pointer": "/proofs/0/assigned",
+              "value": "2026-11-03"
+            },
+            {
+              "pointer": "/proofs/0/received",
+              "value": "2026-11-18"
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 36500
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/pending",
+              "value": 0
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-11-30"
+            },
+            {
+              "pointer": "/rate",
+              "value": 12
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "120500 − 120500 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 84000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 36500
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 120500
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Invoice balance",
+          "formula": "Gross 14460 − credits 0 = 14460. Earned 14460 across distinct references. Prior 0 + due 14460 + disputed 0 = 14460.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": 0
+            },
+            {
+              "pointer": "/part",
+              "value": true
+            },
+            {
+              "pointer": "/rate",
+              "value": 12
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 84000
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 36500
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Review the verified amount in TrueForge."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "R-7",
+          "R-9"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "R-7",
+          "R-9"
+        ]
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      },
+      {
+        "tool": "get_receipt",
+        "refs": []
+      }
+    ],
+    "receipt": {
+      "id": "c65a2e2c-66e4-44af-b516-6759d9868086",
+      "amount": 14460,
+      "destination": "MOCK_4821"
+    },
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [
+    {
+      "id": "c65a2e2c-66e4-44af-b516-6759d9868086",
+      "amount": 14460,
+      "destination": "MOCK_4821"
+    }
+  ],
+  "timing": {
+    "startedMs": 1797277852693,
+    "reviewMs": 1797277852873,
+    "decidedMs": 1797277852873,
+    "terminalMs": 1797277852893
+  },
+  "notes": "requestedAmount is the compiled review amount held by the runtime; confirm the native payload in the TrueForge UI. startedMs includes provider, connector and agent registration. Approval prompts counted from stream events: 1 decide callbacks."
+}

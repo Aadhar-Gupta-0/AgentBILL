@@ -1,0 +1,198 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b03-partial-reversal-pending-hold.json",
+  "inputSha256": "6ce36618e4b6bf0d1cd08be6ac68dca5bd6b93ce4bfaec65c73d1979b3b3f34d",
+  "mode": "fixture",
+  "lane": "adaptive",
+  "model": "fixture (scripted provider, tests/provider.ts)",
+  "promptVersion": "dcff160e1465",
+  "turnId": null,
+  "operatorInterventions": 0,
+  "usage": null,
+  "cost": null,
+  "sessionId": "01m9v1q99xxkwg1p8tkqmrg7tm",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9v1q99xxkwg1p8tkqmrg7tm",
+    "invoice": "Q-103",
+    "mode": "fixture",
+    "state": "HOLD",
+    "sessionUrl": null,
+    "projection": {
+      "rows": {
+        "X": [
+          "PARTIAL",
+          40000,
+          4000,
+          0
+        ]
+      },
+      "gross": 6000,
+      "earned": 4000,
+      "net_bill": 6000,
+      "due": 4000,
+      "dispute": 2000,
+      "action": "HOLD"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": "X",
+          "label": "PARTIAL",
+          "formula": "Cash 45000 − 5000 = 40000. Eligible 40000 × 10% rounded = 4000. Billed 6000 across 1 line(s).",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 60000
+            },
+            {
+              "pointer": "/proofs/0/ref",
+              "value": "X"
+            },
+            {
+              "pointer": "/proofs/0/assigned",
+              "value": "2026-12-01"
+            },
+            {
+              "pointer": "/proofs/0/received",
+              "value": "2026-12-04"
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 45000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 5000
+            },
+            {
+              "pointer": "/proofs/0/pending",
+              "value": 15000
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-12-10"
+            },
+            {
+              "pointer": "/rate",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "40000 − 40000 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 45000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 5000
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 40000
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Invoice balance",
+          "formula": "Gross 6000 − credits 0 = 6000. Earned 4000 across distinct references. Prior 0 + due 4000 + disputed 2000 = 6000.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": 0
+            },
+            {
+              "pointer": "/part",
+              "value": false
+            },
+            {
+              "pointer": "/rate",
+              "value": 10
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 60000
+            }
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "ref": "X",
+          "questioned": 2000,
+          "reason": "PARTIAL"
+        }
+      ],
+      "nextStep": "Resolve the disputed fee before payment."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "X"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "X"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "X"
+        ]
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797277852981,
+    "reviewMs": 1797277853040,
+    "decidedMs": null,
+    "terminalMs": 1797277853040
+  },
+  "notes": "requestedAmount is the compiled review amount held by the runtime; confirm the native payload in the TrueForge UI. startedMs includes provider, connector and agent registration. Approval prompts counted from stream events: 0 decide callbacks."
+}

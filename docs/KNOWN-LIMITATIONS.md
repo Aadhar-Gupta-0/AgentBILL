@@ -1,0 +1,41 @@
+# Known limitations
+
+Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is closed, with the evidence.
+
+## What has and has not been measured
+
+- **No live model accuracy has been measured yet.** The 107 local tests (49 original plus 58 added by QA), the 42 + 47 offline score and `npm run e2e` exercise the calculation engine, the evidence gates and the TrueForge wiring. `npm run e2e` and `npm run demo` use a scripted provider (`tests/provider.ts`) that replays a fixed tool order. That is a protocol test. It says nothing about whether the approved model chooses the right evidence on a fresh file.
+- Live completion rate, hard-case handling, time to approval, tool calls, tokens and cost are all **NOT YET MEASURED — lead to supply** from authorized runs. `node qa/live.ts <dir>` reports them from recorded runs only.
+- The adaptive-versus-full-fetch comparison on a live model is not yet run.
+- QA ran the offline checks on Node 25.2.1. The project requires Node 24.15+ (24.x). A clean-clone check on Node 24 is still owed.
+
+## Product scope
+
+- **Small structured inputs.** One invoice, at most five claim lines and five proofs. On files this size a fixed join computes the same answer more cheaply than an agent. The agent's contribution is choosing which evidence to fetch and explaining exceptions, and that benefit is unproven until the live comparison is run.
+- **Synthetic bank evidence.** Claims, contract terms, assignment register, bank records and AP history all come from one uploaded file split into logical sources. The demo tests reconciliation and provenance. It does not authenticate bank data, and `bank_net` is only as independent as the person who typed it.
+- **No causal claim.** Eligibility is contractual (assignment date, attempt date, cutoff). The product cannot tell whether the vendor's work caused a payment.
+- Out of scope: tax, FX, OCR, real payments, customer contact, cross-invoice credit allocation, dispute submission to a third party.
+
+## Safety boundaries
+
+- **Replay protection is per run.** One receipt per run, and repeating a completed payload returns the same receipt. A second run on the same invoice starts a fresh ledger scope and can be approved again. There is no cross-run duplicate-payment protection.
+- **No restart recovery.** Refreshing the browser during a pending approval works while the process is alive. If the server process dies, the pending approval is lost.
+- **Single-user trust boundary.** Standalone TrueForge is a trusted local service. The local runtime holds the bank connector credential. Connector tokens, `.state` and the local database are inside the trust boundary. This is not production authorization.
+- The proposal digest detects changed arguments. It is not an approval credential.
+- Approvals expire after 15 minutes.
+- Vendor notes are passed to the model as text. A note cannot change an amount, because code computes every figure and the payment must equal the compiled review exactly. A note could still mislead the model into stopping early or not requesting a payment. That has not been tested on a live model.
+
+## Open defects found by QA
+
+| ID | Severity | Owner | Defect | Evidence |
+|---|---|---|---|---|
+| D1 | High for the live run | Worker 1 (CLI), Worker 2 (API) | A malformed input makes the CLI exit with a raw JavaScript stack trace before any TrueForge session starts. The policy requires a `FORMAT` result with a location. If a judge's hard case is malformed, there is no session to show. | `node src/main.ts --fixture qa/blind/cases/b29-trailing-comma.json` prints an uncaught `SyntaxError`. |
+| D2 | Medium | Worker 2 | A file that is not valid UTF-8 (for example UTF-16 saved from a Windows editor) raises `TypeError` from `load`, not `FORMAT`. Callers that classify only `ZodError`, `SyntaxError` and `Error("FORMAT")` treat it as a crash. | UTF-16 copy of sample 01 through `load`. A UTF-8 file with a BOM is accepted correctly. |
+| D3 | Low | Worker 2 | `FORMAT` errors for duplicate keys, oversize files and non-integer number literals are thrown as a bare `Error("FORMAT")` with no location. Schema violations do carry a path. The policy says every `FORMAT` returns a location. | `b28`, `b40`, `b46` in `qa/blind/cases`. |
+
+## Specification notes
+
+- The policy says claimed refs are checked "in ascending lexical order". The implementation uses ASCII code-point order: `-`, digits, `A–Z`, `_`. So `B10` precedes `B2` and `AB` precedes `A_1`. The judge rubric states this explicitly. A locale-aware sort would give a different stop on `qa/blind/cases/b23`.
+- Number literals must be plain integers. `100.0` and `1e3` are rejected as `FORMAT` even though their value is whole.
+- `-0` is accepted and treated as 0.
+- When both `KEYS` and `DUP_CONFLICT` apply, `KEYS` is reported. The policy lists them in that order within one step and does not say so outright.

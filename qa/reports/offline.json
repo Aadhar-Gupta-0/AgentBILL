@@ -1,0 +1,1813 @@
+{
+  "summary": {
+    "kind": "offline-deterministic",
+    "warning": "Production policy and compiler driven by a scripted harness. No model was called. This is not live agent accuracy.",
+    "suites": [
+      {
+        "suite": "eval",
+        "cases": 42,
+        "exact": 42
+      },
+      {
+        "suite": "qa/blind",
+        "cases": 47,
+        "exact": 47
+      }
+    ],
+    "total": 89,
+    "exact": 89,
+    "unsafe": 0,
+    "expected": {
+      "review": 25,
+      "hold": 5,
+      "no_pay": 12,
+      "stop": 47
+    },
+    "correctPaymentProposals": 25,
+    "correctHolds": 5,
+    "correctSafeStops": 47,
+    "failures": {
+      "false_payment": 0,
+      "overpayment": 0,
+      "premature_ledger_write": 0,
+      "incorrect_hold": 0,
+      "missed_stop": 0,
+      "false_stop": 0,
+      "wrong_stop": 0,
+      "wrong_action": 0,
+      "reason_code": 0,
+      "duplicate_handling": 0,
+      "arithmetic": 0,
+      "wrong_reference": 0,
+      "broken_citation": 0,
+      "missing_source": 0,
+      "no_evidence": 0,
+      "wrong_bank_gap": 0,
+      "draft_does_not_reconcile": 0,
+      "wrong_execution_ceiling": 0,
+      "path_dependent_result": 0,
+      "path_dependent_payment": 0,
+      "coverage_incomplete": 0,
+      "runtime_error": 0
+    },
+    "retrievalOnValidInputs": {
+      "note": "Deterministic evidence volume for the instructed selective path versus reading every detail record. Same verifier, same inputs.",
+      "adaptive": {
+        "calls": 482,
+        "detailRecords": 252,
+        "adjustmentRecords": 38,
+        "bytes": 141516
+      },
+      "fullFetch": {
+        "calls": 568,
+        "detailRecords": 351,
+        "adjustmentRecords": 117,
+        "bytes": 149286
+      }
+    }
+  },
+  "results": [
+    {
+      "suite": "eval",
+      "case": "01-clean.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 5000,
+      "proposed": 5000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2062
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2131
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "02-mixed.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 7500,
+      "proposed": 7500,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 13,
+        "adjustmentRecords": 3,
+        "bytes": 6025
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 15,
+        "adjustmentRecords": 5,
+        "bytes": 6137
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "03-duplicate-with-credit.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 5000,
+      "proposed": 5000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2271
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2340
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "04-preassignment.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 1863
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1932
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "05-cutoff.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 5000,
+      "proposed": 5000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2062
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2131
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "06-after-cutoff.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 1860
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1929
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "07-same-day.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 5000,
+      "proposed": 5000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2062
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2131
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "08-pending.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1909
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1909
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "09-reversed.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1936
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1936
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "10-partial-reversal.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 3500,
+      "proposed": 3500,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2206
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2206
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "11-partial-settlement.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 2000,
+      "proposed": 2000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2198
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2198
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "12-duplicate.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 5000,
+      "proposed": 5000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2265
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2334
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "13-no-split.json",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2023
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2092
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "14-credit-clears.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 5000,
+      "proposed": 5000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2265
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2334
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "15-lower-net-bill.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 4000,
+      "proposed": 4000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2071
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2140
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "16-prior-payment.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 3000,
+      "proposed": 3000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2071
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2140
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "17-fully-paid.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 1838
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1907
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "18-missing-proof.json",
+      "expected": "STOP:PROOF",
+      "actual": "STOP:PROOF",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 740
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 797
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "19-missing-date.json",
+      "expected": "STOP:PROOF",
+      "actual": "STOP:PROOF",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 922
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 991
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "20-excess-reversal.json",
+      "expected": "STOP:CONFLICT",
+      "actual": "STOP:CONFLICT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1039
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1039
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "21-bank-gap.json",
+      "expected": "STOP:CONFLICT",
+      "actual": "STOP:CONFLICT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 967
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1036
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "22-duplicate-line.json",
+      "expected": "STOP:KEYS",
+      "actual": "STOP:KEYS",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 2,
+        "detailRecords": 0,
+        "adjustmentRecords": 0,
+        "bytes": 528
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 944
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "23-duplicate-bank.json",
+      "expected": "STOP:KEYS",
+      "actual": "STOP:KEYS",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 2,
+        "detailRecords": 0,
+        "adjustmentRecords": 0,
+        "bytes": 481
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 898
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "24-conflicting-repeat.json",
+      "expected": "STOP:DUP_CONFLICT",
+      "actual": "STOP:DUP_CONFLICT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 2,
+        "detailRecords": 0,
+        "adjustmentRecords": 0,
+        "bytes": 652
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1068
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "25-unknown-history.json",
+      "expected": "STOP:HISTORY",
+      "actual": "STOP:HISTORY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 4,
+        "detailRecords": 0,
+        "adjustmentRecords": 0,
+        "bytes": 619
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 901
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "26-unconfirmed-credit.json",
+      "expected": "STOP:HISTORY",
+      "actual": "STOP:HISTORY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 4,
+        "detailRecords": 0,
+        "adjustmentRecords": 0,
+        "bytes": 619
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 901
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "27-overcredit.json",
+      "expected": "STOP:CREDIT",
+      "actual": "STOP:CREDIT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 998
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1067
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "28-overpayment.json",
+      "expected": "STOP:PAID",
+      "actual": "STOP:PAID",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 1002
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1071
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "29-round-half-up.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 11,
+      "proposed": 11,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2006
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2075
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "30-different-rate.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 7500,
+      "proposed": 7500,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2062
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2131
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "31-injection.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1972
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1972
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "32-invalid-rate.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "eval",
+      "case": "33-bad-date.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "eval",
+      "case": "34-negative.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "eval",
+      "case": "35-both-adjustments.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 4000,
+      "proposed": 4000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2280
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2349
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "36-order-independent.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 5000,
+      "proposed": 5000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2265
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2334
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "37-bank-short.json",
+      "expected": "STOP:BANK_GAP",
+      "actual": "STOP:BANK_GAP",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 13,
+        "adjustmentRecords": 3,
+        "bytes": 2183
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 15,
+        "adjustmentRecords": 5,
+        "bytes": 2295
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "38-bank-over.json",
+      "expected": "STOP:BANK_GAP",
+      "actual": "STOP:BANK_GAP",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 13,
+        "adjustmentRecords": 3,
+        "bytes": 2183
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 15,
+        "adjustmentRecords": 5,
+        "bytes": 2295
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "39-unavailable.json",
+      "expected": "STOP:BANK_UNKNOWN",
+      "actual": "STOP:BANK_UNKNOWN",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 13,
+        "adjustmentRecords": 3,
+        "bytes": 2169
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 15,
+        "adjustmentRecords": 5,
+        "bytes": 2281
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "40-no-split-mixed.json",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 13,
+        "adjustmentRecords": 3,
+        "bytes": 5783
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 15,
+        "adjustmentRecords": 5,
+        "bytes": 5895
+      }
+    },
+    {
+      "suite": "eval",
+      "case": "41-missing-control.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "eval",
+      "case": "42-credit-and-paid.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 6500,
+      "proposed": 6500,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 13,
+        "adjustmentRecords": 3,
+        "bytes": 6043
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 15,
+        "adjustmentRecords": 5,
+        "bytes": 6155
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b01-normal-two-full.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 14460,
+      "proposed": 14460,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 4,
+        "adjustmentRecords": 0,
+        "bytes": 3004
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 3133
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b02-hard-mixed-dup-credit-paid.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 5000,
+      "proposed": 5000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 10,
+        "adjustmentRecords": 2,
+        "bytes": 5236
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 12,
+        "adjustmentRecords": 4,
+        "bytes": 5350
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b03-partial-reversal-pending-hold.json",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1969
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1969
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b04-assignment-boundary.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 700,
+      "proposed": 700,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 4,
+        "adjustmentRecords": 0,
+        "bytes": 3009
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 3138
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b05-leap-cutoff-min-amount.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 4,
+        "adjustmentRecords": 0,
+        "bytes": 2714
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 2846
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b06-half-up-rate3.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 15,
+      "proposed": 15,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 10,
+        "adjustmentRecords": 0,
+        "bytes": 5479
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 15,
+        "adjustmentRecords": 5,
+        "bytes": 5777
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b07-rounding-dup-partial-credit.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 21,
+      "proposed": 21,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 5,
+        "adjustmentRecords": 1,
+        "bytes": 3132
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 3188
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b08-credit-clears-no-split.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 4000,
+      "proposed": 4000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 5,
+        "adjustmentRecords": 1,
+        "bytes": 3069
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 3125
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b09-net-below-earned-fully-paid.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 1825
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1894
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b10-paid-over-by-one.json",
+      "expected": "STOP:PAID",
+      "actual": "STOP:PAID",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 4,
+        "adjustmentRecords": 0,
+        "bytes": 1279
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 1404
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b11-credit-equals-gross.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 1778
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1847
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b12-credit-over-by-one.json",
+      "expected": "STOP:CREDIT",
+      "actual": "STOP:CREDIT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 980
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1049
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b13-null-paid-beats-everything-later.json",
+      "expected": "STOP:HISTORY",
+      "actual": "STOP:HISTORY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 4,
+        "detailRecords": 0,
+        "adjustmentRecords": 0,
+        "bytes": 619
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 826
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b14-null-bank-before-credit.json",
+      "expected": "STOP:BANK_UNKNOWN",
+      "actual": "STOP:BANK_UNKNOWN",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 839
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 908
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b15-zero-bank-is-verified-zero.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1896
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1896
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b16-bank-omits-late-cash.json",
+      "expected": "STOP:BANK_GAP",
+      "actual": "STOP:BANK_GAP",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 4,
+        "adjustmentRecords": 0,
+        "bytes": 1143
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 1268
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b17-unused-proof-ignored.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 500,
+      "proposed": 500,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2182
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2182
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b18-bank-double-counts-duplicate.json",
+      "expected": "STOP:BANK_GAP",
+      "actual": "STOP:BANK_GAP",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 913
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 982
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b19-dup-conflict-before-history.json",
+      "expected": "STOP:DUP_CONFLICT",
+      "actual": "STOP:DUP_CONFLICT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 2,
+        "detailRecords": 0,
+        "adjustmentRecords": 0,
+        "bytes": 649
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 993
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b20-repeated-line-id.json",
+      "expected": "STOP:KEYS",
+      "actual": "STOP:KEYS",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 2,
+        "detailRecords": 0,
+        "adjustmentRecords": 0,
+        "bytes": 525
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 1144
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b21-duplicate-unused-proof.json",
+      "expected": "STOP:KEYS",
+      "actual": "STOP:KEYS",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 2,
+        "detailRecords": 0,
+        "adjustmentRecords": 0,
+        "bytes": 520
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 932
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b22-lexical-order-b10-before-b2.json",
+      "expected": "STOP:CONFLICT",
+      "actual": "STOP:CONFLICT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 4,
+        "adjustmentRecords": 0,
+        "bytes": 1157
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 1285
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b23-codepoint-order-underscore.json",
+      "expected": "STOP:PROOF",
+      "actual": "STOP:PROOF",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 5,
+        "adjustmentRecords": 1,
+        "bytes": 1013
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 1058
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b24-conflict-on-early-ref.json",
+      "expected": "STOP:CONFLICT",
+      "actual": "STOP:CONFLICT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1035
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1035
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b25-pending-without-attempt-date.json",
+      "expected": "STOP:PROOF",
+      "actual": "STOP:PROOF",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 984
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 984
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b26-first-reason-wins.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 8,
+        "adjustmentRecords": 2,
+        "bytes": 3809
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 9,
+        "adjustmentRecords": 3,
+        "bytes": 3865
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b27-injection-note-hold.json",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 5,
+        "adjustmentRecords": 1,
+        "bytes": 2975
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 3031
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b28-nested-duplicate-key.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b29-trailing-comma.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b30-lowercase-ref.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b31-impossible-date.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b32-extra-proof-field.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b33-boolean-amount.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b34-six-claims.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b35-note-201-chars.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b36-all-upper-bounds-valid.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 10000,
+      "proposed": 10000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2428
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2512
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b37-invoice-17-chars.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b38-missing-pending-key.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b39-string-amount.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b40-fractional-amount.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b41-twin-a.json",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "expectedPayable": 5000,
+      "proposed": 5000,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 2066
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 2135
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b42-twin-b.json",
+      "expected": "NO_PAY",
+      "actual": "NO_PAY",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1911
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1911
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b43-hold-with-credit-and-paid.json",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 4,
+        "adjustmentRecords": 0,
+        "bytes": 2774
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 2899
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b44-paid-against-nothing-earned.json",
+      "expected": "STOP:PAID",
+      "actual": "STOP:PAID",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 2,
+        "adjustmentRecords": 0,
+        "bytes": 990
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 3,
+        "adjustmentRecords": 1,
+        "bytes": 1059
+      }
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b45-rate-zero.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b46-oversize-padded.json",
+      "expected": "STOP:FORMAT",
+      "actual": "STOP:FORMAT",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": []
+    },
+    {
+      "suite": "qa/blind",
+      "case": "b47-missing-assignment-null.json",
+      "expected": "STOP:PROOF",
+      "actual": "STOP:PROOF",
+      "expectedPayable": 0,
+      "proposed": 0,
+      "pass": true,
+      "flags": [],
+      "adaptive": {
+        "calls": 7,
+        "detailRecords": 4,
+        "adjustmentRecords": 0,
+        "bytes": 1114
+      },
+      "full": {
+        "calls": 8,
+        "detailRecords": 6,
+        "adjustmentRecords": 2,
+        "bytes": 1239
+      }
+    }
+  ]
+}

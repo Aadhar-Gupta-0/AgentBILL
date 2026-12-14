@@ -1,0 +1,62 @@
+# Declarations · AgentBill 2.0
+
+Items marked **LEAD TO CONFIRM** are not known to the QA worker and must be completed by the human lead before submission. Do not submit with any marker remaining.
+
+## Models used by the product
+
+| Use | Model | Route | Status |
+|---|---|---|---|
+| Agent investigation in live mode | **LEAD TO CONFIRM** — exact `MODEL_ID` and version | Organizer-approved OpenAI-compatible endpoint, registered as a custom provider in TrueForge (`MODEL_BASE_URL`, `MODEL_ID`, `MODEL_API_KEY`) | **LEAD TO CONFIRM** that live runs used this route and no other |
+| `npm run demo`, `demo:ui`, `e2e` | None. `tests/provider.ts` is a scripted OpenAI-compatible stub | Local loopback | Wiring test only; never presented as model output |
+
+All product inference is routed through TrueForge. No financial figure is produced by a model; amounts come from `src/policy.ts`.
+
+## AI coding tools
+
+| Tool | Used for |
+|---|---|
+| Claude Code / Claude (Anthropic) | Coding assistance, independent QA (blind cases, scorer, reports), README, rubric, brief, slides, script and Q&A drafts |
+| Claude Ultra (team orchestrator role, per `CLAUDE-ULTRA.md`) | Coordination and review across worker branches |
+| Other assistants | **LEAD TO CONFIRM** — list any other AI tools used by any team member, or state none |
+
+Humans reviewed AI-assisted changes and remain accountable for merges, paid runs and submission. Coding assistants were not used to run competition inference.
+
+## Open-source dependencies (from `package.json`, pinned by `package-lock.json`)
+
+| Package | Version | Role |
+|---|---|---|
+| `@truefoundry/trueforge` | 0.189.0 | TrueForge local server / CLI runtime |
+| `@truefoundry/trueforge-sdk` | 0.189.0 | Sessions, turns, events, settings |
+| `@modelcontextprotocol/sdk` | 1.32.2 | MCP servers for evidence and bank connectors |
+| `zod` | 4.6.7 | Input and payload validation |
+| `jsonc-parser` | 3.3.1 | Duplicate-key and number-literal checks |
+| `typescript` (dev) | 7.0.2 | Type checking |
+| `prettier` (dev) | 3.10.2 | Formatting |
+| `@types/node` (dev) | 26.6.12 | Types |
+
+Runtime: Node.js 24.15+ (24.x) with built-in `node:sqlite` and `node:test`. Licences of the above: **LEAD TO CONFIRM** against the lockfile before publication. Repository licence: see `LICENSE`.
+
+## Round 1 reuse
+
+**LEAD TO CONFIRM.** State precisely what was carried over from the Round 1 submission (concept, code, fixtures, documents) and what was built for the finale. The repository history shows an initial AgentBill audit build followed by the 2.0 upgrade; the QA worker cannot tell which commits predate the finale.
+
+## Peer and external material
+
+- Eleven externally supplied synthetic cases were checked offline during development. They are **not** in this repository and are **not** counted as blind or as team-authored. Source and permission: **LEAD TO CONFIRM**.
+- No code or assistance was exchanged with another finalist team: **LEAD TO CONFIRM**.
+
+## Data and actions
+
+All inputs are synthetic. No real personal or financial data. The only action is a mock debit recorded in a local SQLite ledger; vendor `COLLECT_DEMO` and destination `MOCK_4821` are fixed synthetic constants.
+
+## Evidence status at time of writing
+
+| Claim | Evidence | Status |
+|---|---|---|
+| 42/42 known cases, exact | `npm run score` | Verified offline |
+| 47 / 47 blind cases, exact | `npm run score -- qa/blind`; answers frozen in `d8cb56d` (46 cases) and `aed463f` (b47) before first run | Verified offline; second-human check **LEAD TO CONFIRM** |
+| 107 local tests pass (49 original + 58 QA) | `npm test` | Verified |
+| Scripted-provider end-to-end, 4 of 4 runtime cases | `npm run e2e` | Verified (protocol wiring, not a model) |
+| Scripted-provider sessions on 7 blind inputs incl. two simultaneous, 6 of 7 (FORMAT returned without a location) | `node qa/live.ts qa/live/fixture-runs` | Verified (protocol wiring, not a model) |
+| Scripted-provider end-to-end | `npm run e2e` | See `qa/reports` |
+| Live model accuracy, latency, tokens, cost, full-fetch comparison | `qa/reports/live.md` | **NOT YET MEASURED** |
