@@ -2,6 +2,19 @@
 
 Audit one synthetic collections commission invoice, reconcile the supporting evidence and require native TrueForge approval for an exact mock debit. This milestone uses the native session view and terminal. A separate controller dashboard is still planned.
 
+## Team coordination
+
+[Claude Ultra orchestrator](CLAUDE-ULTRA.md) · [Shared context](CONTEXT.md) · [Interface](team/CONTRACT.md)
+
+| Worker | Branch and brief | Deliverable |
+|---|---|---|
+| 1 | [ab/runtime](team/01-runtime.md) | TrueForge and genuine model |
+| 2 | [ab/server](team/02-server.md) | Two-case API, evidence and safety |
+| 3 | [ab/desk](team/03-desk.md) | Controller dashboard and evidence panel |
+| 4 | [ab/qa](team/04-qa.md) | Independent evaluation, rehearsal and submission |
+
+PRs target `ab/integration`. Keep one checkout per worker.
+
 ## Run on Node 24.15+ (24.x)
 
 From the repository root in PowerShell, use npm.cmd in place of npm if scripts are restricted. Skip installation if the supplied local workspace already has node_modules.

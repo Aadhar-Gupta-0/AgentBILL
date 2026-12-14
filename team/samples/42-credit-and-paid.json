@@ -1,0 +1,96 @@
+{
+  "id": "design-42-credit-and-paid",
+  "invoice": "INV1",
+  "state": "PENDING",
+  "mode": "fixture",
+  "sessionUrl": null,
+  "projection": {
+    "rows": {
+      "A": [
+        "FULL",
+        50000,
+        5000,
+        0
+      ],
+      "B": [
+        "REVERSED",
+        0,
+        0,
+        0
+      ],
+      "C": [
+        "EARLY",
+        0,
+        0,
+        0
+      ],
+      "D": [
+        "PARTIAL",
+        25000,
+        2500,
+        0
+      ],
+      "E": [
+        "PENDING",
+        0,
+        0,
+        0
+      ]
+    },
+    "gross": 15000,
+    "earned": 7500,
+    "net_bill": 13000,
+    "due": 6500,
+    "dispute": 5500,
+    "action": "REVIEW"
+  },
+  "credited": 2000,
+  "paid": 1000,
+  "ceiling": 6500,
+  "evidence": {
+    "bankGap": 0,
+    "items": [
+      {
+        "ref": "D",
+        "label": "Eligible commission",
+        "formula": "₹25,000 × 10% = ₹2,500",
+        "facts": [
+          {
+            "pointer": "/proofs/3/settled",
+            "value": 25000
+          },
+          {
+            "pointer": "/rate",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "draft": [
+      {
+        "ref": "B",
+        "questioned": 3000,
+        "reason": "REVERSED"
+      },
+      {
+        "ref": "C",
+        "questioned": 2000,
+        "reason": "EARLY"
+      },
+      {
+        "ref": "D",
+        "questioned": 1500,
+        "reason": "PARTIAL"
+      },
+      {
+        "ref": "E",
+        "questioned": 1000,
+        "reason": "PENDING"
+      }
+    ],
+    "nextStep": "Open a verified native session when available."
+  },
+  "tools": [],
+  "receipt": null,
+  "error": null
+}
