@@ -39,6 +39,10 @@ export class Audit {
   explanation?: Explanation;
   repairs = 0;
   incomplete = false;
+  // Set by the run owner when the human refuses. No later call may debit.
+  denied = false;
+  // Records that a write was refused because the review no longer holds.
+  stale = false;
   constructor(x: Invoice, path = ":memory:") {
     this.x = structuredClone(x);
     this.db = new DatabaseSync(path);
@@ -210,18 +214,22 @@ export class Audit {
       !isDeepStrictEqual(this.review, args)
     )
       throw Error("BLOCKED");
+    this.log.push({ tool: write, refs: [] });
     this.db.exec("BEGIN IMMEDIATE");
     try {
       const existing = this.receipt();
       if (!existing) {
+        if (this.denied) throw Error("BLOCKED");
         const result = solve(this.x);
         if (
           Date.now() > this.expires ||
           args.digest !== this.hash(args.review_id, this.expires) ||
           result.action !== "REVIEW" ||
           result.due !== args.amount
-        )
+        ) {
+          this.stale = true;
           throw Error("STALE");
+        }
         this.db
           .prepare("INSERT INTO receipts VALUES(?,?,?,?,?,?,?)")
           .run(
