@@ -260,9 +260,8 @@ function launcher() {
   const ready = Object.values(lanes).filter((l) => l.phase === "ready");
   return h("div.launcher", null,
     h("header.launch-head", null,
-      h("p.launch-kicker", null, "Commission audit · mock payments only"),
       h("h1", null, "Did the collections provider ", h("span.mark", null, "earn its fee?")),
-      h("p", null, "Load one success-fee invoice per lane. AgentBill checks every claimed recovery against the assignment register, bank settlements and payment history, then brings any payable amount to you for approval in TrueForge.")),
+      h("p", null, "Load one success-fee invoice per lane. Payments here are mock only. AgentBill checks every claimed recovery against the assignment register, bank settlements and payment history, then brings any payable amount to you for approval in TrueForge.")),
     h("div.lanes", null, laneCard(lanes.a), laneCard(lanes.b)),
     h("footer.launch-foot", null,
       h("button.btn", { type: "button", "data-primary": true, "data-k": "start-both", disabled: !ready.length, onclick: () => ready.forEach(launch) },
@@ -271,36 +270,30 @@ function launcher() {
 }
 
 /* ---------- workspace ---------- */
-const STOP_WORD = { FORMAT: "Bad file", KEYS: "Duplicate IDs", DUP_CONFLICT: "Repeat conflict", HISTORY: "History unknown", PROOF: "Proof missing", CONFLICT: "Records conflict", BANK_UNKNOWN: "No bank control", BANK_GAP: "Bank gap", CREDIT: "Over-credited", PAID: "Overpaid" };
 function hero(s) {
-  const p = s.projection, due = p?.due, r = s.receipt, m = stateOf(s.state);
+  const p = s.projection, due = p?.due, r = s.receipt;
   const posted = s.state === "SUBMITTED" && r;
-  let amount = null, word = null, label, sub = s.evidence?.nextStep;
+  // The verdict is one sentence with the amount highlighted, then the reasoning in plain words.
+  const amt = (n) => h("b.mark", { "data-count": n }, inr(n));
+  let line, sub = s.evidence?.nextStep ?? null;
+  const base = p && !p.stop
+    ? `The vendor billed ${inr(p.gross)}` + (s.credited > 0 ? `, less ${inr(s.credited)} credit` : "") + `. ${inr(p.earned)} was earned` +
+      (p.dispute > 0 ? `, so ${inr(p.dispute)} is disputed.` : ".") + (s.paid > 0 ? ` ${inr(s.paid)} was paid earlier.` : "")
+    : null;
   switch (s.state) {
-    case "RUNNING": word = "Investigating"; label = "No amount proposed yet"; sub = "Figures appear only after the review is compiled from observed records."; break;
-    case "PENDING": amount = due; label = "Proposed for payment"; sub = "Nothing has been debited. Approve or deny in the native TrueForge session."; break;
-    case "SUBMITTED": if (r) amount = r.amount; else word = "Unconfirmed"; label = r ? "Posted to " + r.destination : "Marked submitted without a receipt"; sub = r ? `Receipt ${r.id}, confirmed by the ledger.` : "Treat this payment as unconfirmed until the API serves a receipt."; break;
-    case "DENIED": amount = 0; label = "Paid · you denied it in TrueForge"; sub = `The ${inr(due)} proposal is kept for the record. No second request is made.`; break;
-    case "HOLD": amount = 0; label = "Can be paid now"; sub = `${inr(due)} is verified as due, but the contract does not allow part payment of a disputed invoice.`; break;
-    case "NO_PAY": amount = 0; label = "Payable on this invoice"; break;
-    case "STOP": word = STOP_WORD[p?.stop] ?? "Stopped"; label = "Stopped before totals"; break;
-    case "INCOMPLETE": word = "No result"; label = "The run did not finish"; sub = s.error ?? "A tool or the runtime failed before a result. This is not a verified stop."; break;
-    case "STALE": word = "Out of date"; label = "A new decision is required"; sub = s.error ?? sub; break;
-    default: word = String(s.state); label = "A state this desk does not know";
+    case "RUNNING": line = ["Investigating. No amount has been proposed yet."]; sub = "Figures appear only after the review is compiled from observed records."; break;
+    case "PENDING": line = [amt(due), " is ready for your decision in TrueForge."]; sub = base + " Nothing is paid yet."; break;
+    case "SUBMITTED": line = r ? [amt(r.amount), " has been paid to " + r.destination + "."] : ["Marked paid, but no receipt has been served."];
+      sub = base + (r ? ` Receipt ${r.id} is on file.` : " Treat this payment as unconfirmed."); break;
+    case "DENIED": line = ["You denied the ", amt(due), " payment. Nothing was paid."]; sub = base + " The proposal is kept for the record and is not requested again."; break;
+    case "HOLD": line = [amt(due), " is owed, but nothing can be paid yet."]; sub = base + " The contract forbids part-paying a disputed invoice."; break;
+    case "NO_PAY": line = ["Nothing is owed on this invoice."]; sub = base; break;
+    case "STOP": line = ["Stopped: ", h("b.mark", null, (STOPS[p?.stop] ?? "a prerequisite failed").toLowerCase()), "."];
+      sub = `${s.evidence?.nextStep ?? ""} No totals are shown and nothing can be paid while the stop is open.`.trim(); break;
+    case "INCOMPLETE": line = ["The run did not finish. No payment can follow from it."]; sub = s.error ?? "A tool or the runtime failed before a result. This is not a verified stop."; break;
+    case "STALE": line = ["This review is out of date. A new decision is needed."]; sub = s.error ?? sub; break;
+    default: line = ["The server reported a state this desk does not know: " + s.state];
   }
-  // One plain paragraph a controller can read aloud, built only from served figures.
-  if (p && !p.stop && s.state !== "RUNNING") {
-    const base = `The vendor billed ${inr(p.gross)}` + (s.credited > 0 ? `, less ${inr(s.credited)} credit` : "") +
-      `. ${inr(p.earned)} was earned` + (p.dispute > 0 ? `, so ${inr(p.dispute)} is disputed.` : ".") + (s.paid > 0 ? ` ${inr(s.paid)} was paid earlier.` : "");
-    const tail = {
-      PENDING: `${inr(due)} is ready for your decision in TrueForge. Nothing is paid yet.`,
-      SUBMITTED: r ? `${inr(r.amount)} is now paid, with a receipt on file.` : "It is marked paid, but no receipt has been served, so treat it as unconfirmed.",
-      DENIED: `The ${inr(due)} payment was denied in TrueForge, so nothing was paid.`,
-      HOLD: `${inr(due)} is owed, but the contract forbids part-paying a disputed invoice, so nothing can be paid yet.`,
-      NO_PAY: "Nothing more is owed on this invoice.",
-    }[s.state];
-    if (tail) sub = base + " " + tail;
-  } else if (s.state === "STOP") sub = `The check stopped before any totals: ${(STOPS[p?.stop] ?? "a prerequisite failed").toLowerCase()}. ${s.evidence?.nextStep ?? ""} Nothing can be paid.`;
   // How far the money got: verified → approval gate → executed.
   const reach = { NO_PAY: 1, HOLD: 1, PENDING: 2, DENIED: 2, SUBMITTED: r ? 3 : 2 }[s.state] ?? 0;
   const settled = ["DENIED", "HOLD", "NO_PAY", "STOP"].includes(s.state);
@@ -311,13 +304,10 @@ function hero(s) {
       Number.isInteger(value) ? h("b.node-value", { "data-count": value }, inr(value)) : h("b.node-value", null, value),
       h("span.node-note", null, note));
   return h("section.hero", { "data-state": s.state, "aria-label": "Decision" },
-    h("div.hero-top", null,
-      h("div.hero-main", null,
-        h("p.hero-label", null, label),
-        h("p.hero-figure", null, amount === null ? h("b.mark.word", null, word) : h("b.mark", { "data-count": amount }, inr(amount))),
-        sub && h("p.hero-sub", null, sub),
-        s.error && !["INCOMPLETE", "STALE"].includes(s.state) && h("p.hero-sub", null, "Reported error: " + s.error)),
-      h("div.hero-side", null, h("span.stamp", null, icon(m.icon), m.text))),
+    h("div.hero-main", null,
+      h("h2.hero-line", null, line),
+      sub && h("p.hero-sub", null, sub),
+      s.error && !["INCOMPLETE", "STALE"].includes(s.state) && h("p.hero-sub", null, "Reported error: " + s.error)),
     h("ol.pipe", { "aria-label": "How far the money got" },
       node(0, "1 · Owed", Number.isInteger(due) ? due : BLANK, Number.isInteger(due) ? "verified due" : "not worked out", s.state === "STOP" ? "x" : null),
       node(1, "2 · Payable", Number.isInteger(s.ceiling) ? s.ceiling : BLANK,
@@ -493,10 +483,8 @@ function caseView(l) {
     h("header.case-head", null,
       h("span.letter", null, l.key.toUpperCase()),
       h("h1", { title: s.invoice }, s.invoice),
-      h("p.case-meta", null,
-        cutoff && h("span", null, "As of " + day(cutoff.value)),
-        h("span", { title: "Run " + s.id }, "Run " + (s.id.length > 12 ? s.id.slice(0, 8) : s.id))),
-      modeBadge(s), sessionLink(s), detachBtn),
+      h("p.case-meta", { title: "Run " + s.id }, cutoff ? "As of " + day(cutoff.value) : ""),
+      statePill(s), modeBadge(s), sessionLink(s), detachBtn),
     l.lost && h("p.banner", { role: "status" }, icon("alert"), `Connection lost at ${l.lost}. This is the last verified state and may be out of date. Retrying.`),
     l.phase === "lost" && h("p.banner", { role: "alert", "data-tone": "block" }, icon("alert"), l.error),
     hero(s), flow(l, s), ledger(l, s), table(l, s), trail(s),
