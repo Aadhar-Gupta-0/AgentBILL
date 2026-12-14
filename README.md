@@ -24,32 +24,35 @@ PRs target `ab/integration`. Keep one checkout per worker.
 | One scoring command | `npm run score -- qa/blind` |
 | What is not proven | [Known limitations](docs/KNOWN-LIMITATIONS.md) |
 
-## Setup in seven commands
+## Quick start: clone to a judged result in eight commands
 
-Node 24.15+ within 24.x. No credentials are needed for the first six.
+Node 24.15+ within 24.x. Run from the repository root. In PowerShell use `npm.cmd` if scripts are restricted and `copy` in place of `cp`.
 
 ```sh
 git clone https://github.com/Aadhar-Gupta-0/AgentBILL.git
 cd AgentBILL
-npm ci
+npm ci --ignore-scripts
+cp .env.example .env
 npm run check
 npm test
 npm run score -- qa/blind
-npm run demo:ui -- eval/cases/02-mixed.json
+npm run desk
 ```
 
-The last command uses the scripted test provider. For a real model run, copy [.env.example](.env.example) to `.env`, fill in the three values on the lead's machine and run `npm run live:ui -- <file>`. The example file contains no secrets.
+- `npm ci --ignore-scripts` is deliberate. Plain `npm ci` fails on Windows without the C++ build tools, and every check passes without the install scripts.
+- `.env.example` contains no secrets. The team lead fills `MODEL_BASE_URL`, `MODEL_ID` and `MODEL_API_KEY` in `.env` with the organizer-approved route. Never commit or share `.env`.
+- `npm run check`, `npm test` and `npm run score -- qa/blind` are offline and call no model.
+- If port 4173 is busy, `npm run desk` exits with `EADDRINUSE`; stop the old desk or set `DESK_PORT` to a free port.
+- `npm run desk` starts the controller desk on the live model route. Open the printed URL, upload a case file, then approve or deny the pending payment in the TrueForge session the desk links to. Start it before the presentation slot: the server needs a cold start before it accepts the first upload.
 
-## Run on Node 24.15+ (24.x)
+## Developer checks (scripted provider, not a judged result)
 
-From the repository root in PowerShell, use npm.cmd in place of npm if scripts are restricted. Skip installation if the supplied local workspace already has node_modules.
+These use the deterministic test provider and need no model credits. They prove wiring only.
 
 ```sh
-npm ci
-npm run check
-npm test
 npm run e2e
-npm run demo:ui
+npm run demo:ui -- eval/cases/02-mixed.json
+npm run desk:fixture
 ```
 
 Open the printed **Session** URL and wait for the pending payment. The first browser URL is the server home. Verify the exact invoice, destination and amount. Use **Approve once** or its denial menu. Avoid session-wide authorization. Keep the process running until the receipt or refusal appears. Press Enter to close it. A cold Windows startup can take a minute. Each launch uses a new loopback-only server and a new synthetic ledger scope.
@@ -93,7 +96,7 @@ Two separate things are measured. Do not merge them.
 
 **Offline calculation engine.** `npm run score -- qa/blind` runs the product compiler on the 42 bundled cases and the 47 independently authored cases in [qa/blind](qa/blind/README.md), 89 in all. It compares every field exactly, checks that a payment is proposed only for a `REVIEW` and exits nonzero on any mismatch. The blind expected answers were computed by hand from the policy and committed before the product ran on them (commit `d8cb56d` (46 cases) and `aed463f` (b47)). First run: 89 / 89. No model is called. This is not model accuracy.
 
-Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integration `4b8a41f` every amount and decision is exact on all 89, and the stricter citation check gives 87 / 89 (both misses are defect D7). `npm test` runs 167 tests, 166 passing (the one failure is D7), including the blind suite and break tests in tests/blind.test.ts. Judges can pre-check a file with `node qa/validate.ts file.json` (format location and bank tie only, never the answer). Open findings are in [qa/DEFECTS.md](qa/DEFECTS.md).
+Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integration `9976eed` all 89 are exact, citations included. `npm test` runs 172 tests, all passing, including the blind suite and break tests in tests/blind.test.ts. Judges can pre-check a file with `node qa/validate.ts file.json` (format location and bank tie only, never the answer). Open findings are in [qa/DEFECTS.md](qa/DEFECTS.md).
 
 **Recorded live runs.** See [qa/live/README.md](qa/live/README.md). `node qa/record.ts` captures a run (scripted provider by default, `--live` for the lead only) and `node qa/live.ts <dir>` reads sanitized snapshots exported from actual TrueForge sessions and writes a report to `qa/reports/`. Fixture-mode runs are listed apart and never counted as live results.
 
@@ -115,7 +118,7 @@ QA ran the offline checks on Node 25.2.1. A clean-clone check on Node 24 is stil
 |---|---|---|---|
 | 1 | Public GitHub repository | This repository | Lead only, not done. Currently private. |
 | 2 | Finale tag | Final approved revision | Lead only, not done |
-| 3 | Setup in ten commands or fewer | [Setup in seven commands](#setup-in-seven-commands) | Written. Node 24 clean clone owed. |
+| 3 | Setup in ten commands or fewer | [Quick start](#quick-start-clone-to-a-judged-result-in-eight-commands) | Written. Node 24 clean clone owed. |
 | 4 | Secret-free environment example | [.env.example](.env.example) | Present |
 | 5 | Input card | [Input card](#input-card) · [docs/JUDGE-RUBRIC.md](docs/JUDGE-RUBRIC.md) | Present |
 | 6 | Three sample inputs | [01](eval/cases/01-clean.json) · [02](eval/cases/02-mixed.json) · [03](eval/cases/03-duplicate-with-credit.json) | Present |

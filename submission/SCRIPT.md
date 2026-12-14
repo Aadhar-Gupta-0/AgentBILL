@@ -2,7 +2,7 @@
 
 Hard stop at 6:00. Two people: **Speaker** talks, **Operator** drives the laptop. The live run is the priority; slides are backdrop. Anything in `[[double brackets]]` is a figure the lead fills from a recorded run — if it is still empty on the day, say "we have not measured that" and move on. Never read a number that is not in `qa/reports/`.
 
-Before the slot: service running, desk and native TrueForge view open, sample file for the fallback approval ready in a third tab, no terminal showing `.env`.
+Before the slot: **desk server already started and warm** (`npm run desk`, then wait for the printed URL to load). A cold start takes long enough to miss the opening, so never start it inside the slot. Service running, desk and native TrueForge view open, sample file for the fallback approval ready in a third tab, no terminal showing `.env`.
 
 ## 0:00–0:15 · Start both judge inputs (Operator acts, Speaker narrates)
 
