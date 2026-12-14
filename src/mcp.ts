@@ -25,6 +25,12 @@ export async function expose(a: Audit) {
   ];
   const http = createServer(async (req, res) => {
     const bank = req.url === "/bank";
+    // This server is POST-only JSON. 405 tells an MCP client there is no
+    // SSE stream to open, without revealing or accepting anything.
+    if (req.method === "GET" && (bank || req.url === "/evidence")) {
+      res.writeHead(405, { Allow: "POST" }).end();
+      return;
+    }
     if (
       req.method !== "POST" ||
       (!bank && req.url !== "/evidence") ||
