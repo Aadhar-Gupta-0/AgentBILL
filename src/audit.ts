@@ -1,0 +1,226 @@
+import { createHash, randomUUID } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { isDeepStrictEqual } from "node:util";
+import { solve, refsOf, early, distinct, type Invoice } from "./policy.ts";
+import { z } from "zod";
+
+export const payment = z.strictObject({
+  invoice: z.string(),
+  vendor: z.literal("COLLECT_DEMO"),
+  destination: z.literal("MOCK_4821"),
+  currency: z.literal("INR"),
+  amount: z.int().positive(),
+  review_id: z.string(),
+  digest: z.string(),
+});
+type Payment = z.infer<typeof payment>;
+export const reads = [
+  "read_invoice",
+  "read_terms",
+  "read_history",
+  "get_assignments",
+  "get_bank_summary",
+  "inspect_adjustments",
+  "read_bank_control",
+  "compile_review",
+  "get_receipt",
+];
+export const write = "submit_mock_commission";
+export class Audit {
+  x: Invoice;
+  db: DatabaseSync;
+  run = randomUUID();
+  observed = new Set<string>();
+  log: { tool: string; refs: string[] }[] = [];
+  review?: Payment;
+  last?: ReturnType<typeof solve>;
+  expires = 0;
+  constructor(x: Invoice, path = ":memory:") {
+    this.x = structuredClone(x);
+    this.db = new DatabaseSync(path);
+    this.db.exec(
+      "CREATE TABLE IF NOT EXISTS receipts(run TEXT PRIMARY KEY, invoice TEXT, digest TEXT UNIQUE, id TEXT UNIQUE, amount INTEGER, destination TEXT, posted TEXT)",
+    );
+  }
+  receipt() {
+    return (
+      this.db.prepare("SELECT * FROM receipts WHERE run=?").get(this.run) ??
+      null
+    );
+  }
+  hash(id: string, expires: number) {
+    return createHash("sha256")
+      .update(
+        JSON.stringify([
+          this.run,
+          id,
+          expires,
+          this.x,
+          "v2",
+          "COLLECT_DEMO",
+          "MOCK_4821",
+          solve(this.x),
+        ]),
+      )
+      .digest("hex");
+  }
+  read(tool: string, refs: string[] = []) {
+    const x = this.x,
+      all = refsOf(x);
+    if (
+      !reads.includes(tool) ||
+      !distinct(refs) ||
+      refs.some((r) => !all.includes(r))
+    )
+      throw Error("Invalid selection");
+    this.log.push({ tool, refs });
+    for (const k of refs.length ? refs.map((r) => tool + ":" + r) : [tool])
+      this.observed.add(k);
+    switch (tool) {
+      case "read_invoice":
+        return {
+          invoice: x.invoice,
+          claims: x.claims,
+          gate: early(x),
+          paths: ["/invoice", "/claims"],
+        };
+      case "read_terms":
+        return {
+          rate: x.rate,
+          part: x.part,
+          cutoff: x.cutoff,
+          paths: ["/rate", "/part", "/cutoff"],
+        };
+      case "read_bank_control":
+        return { bank_net: x.bank_net, path: "/bank_net" };
+      case "read_history":
+        return {
+          credited: x.credited,
+          paid: x.paid,
+          paths: ["/credited", "/paid"],
+        };
+      case "get_receipt":
+        return { receipt: this.receipt() };
+      case "compile_review":
+        return this.compile();
+      default:
+        return {
+          records: refs.map((ref) => {
+            const i = x.proofs.findIndex((p) => p.ref === ref),
+              p = x.proofs[i];
+            if (!p) return { ref, missing: true, path: "/proofs" };
+            const path = "/proofs/" + i;
+            if (tool === "get_assignments")
+              return { ref, assigned: p.assigned, path };
+            if (tool === "inspect_adjustments")
+              return { ref, pending: p.pending, reversed: p.reversed, path };
+            return {
+              ref,
+              received: p.received,
+              settled: p.settled,
+              has_adjustments: !!(p.pending || p.reversed),
+              path,
+            };
+          }),
+        };
+    }
+  }
+  compile() {
+    const x = this.x,
+      need = (...keys: string[]) => keys.filter((k) => !this.observed.has(k));
+    const missing = (keys: string[]) => ({ needs_evidence: keys });
+    if (need("read_invoice").length) return missing(["read_invoice"]);
+    if (!early(x)) {
+      const base = need("read_history", "read_terms");
+      if (base.length) return missing(base);
+      if (x.paid !== null && x.credited !== null) {
+        let invalid = false;
+        for (const r of refsOf(x)) {
+          const p = x.proofs.find((q) => q.ref === r);
+          const keys = need("get_assignments:" + r, "get_bank_summary:" + r);
+          if (keys.length) return missing(keys);
+          if (!p?.assigned || !p.received) {
+            invalid = true;
+            break;
+          }
+          if (
+            (p.pending || p.reversed) &&
+            need("inspect_adjustments:" + r).length
+          )
+            return missing(["inspect_adjustments:" + r]);
+          if (
+            p.reversed > p.settled ||
+            p.settled + p.pending !== x.claims.find((c) => c.ref === r)!.amount
+          ) {
+            invalid = true;
+            break;
+          }
+        }
+        if (!invalid && need("read_bank_control").length)
+          return missing(["read_bank_control"]);
+      }
+    }
+    const projection = solve(x);
+    this.last = projection;
+    const gap =
+      projection.stop === "BANK_GAP"
+        ? refsOf(x).reduce((n, r) => {
+            const p = x.proofs.find((a) => a.ref === r)!;
+            return n + p.settled - p.reversed;
+          }, 0) - x.bank_net!
+        : undefined;
+    if (projection.action === "REVIEW" && !this.review) {
+      const id = randomUUID();
+      this.expires = Date.now() + 900000;
+      this.review = Object.freeze({
+        invoice: x.invoice,
+        vendor: "COLLECT_DEMO",
+        destination: "MOCK_4821",
+        currency: "INR",
+        amount: projection.due!,
+        review_id: id,
+        digest: this.hash(id, this.expires),
+      });
+    }
+    return {
+      projection,
+      gap,
+      payment: projection.action === "REVIEW" ? this.review : undefined,
+    };
+  }
+  post(args: Payment) {
+    if (!this.review || !isDeepStrictEqual(this.review, args))
+      throw Error("BLOCKED");
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const existing = this.receipt();
+      if (!existing) {
+        const result = solve(this.x);
+        if (
+          Date.now() > this.expires ||
+          args.digest !== this.hash(args.review_id, this.expires) ||
+          result.action !== "REVIEW" ||
+          result.due !== args.amount
+        )
+          throw Error("STALE");
+        this.db
+          .prepare("INSERT INTO receipts VALUES(?,?,?,?,?,?,?)")
+          .run(
+            this.run,
+            args.invoice,
+            args.digest,
+            randomUUID(),
+            args.amount,
+            args.destination,
+            new Date().toISOString(),
+          );
+      }
+      const receipt = this.receipt();
+      this.db.exec("COMMIT");
+      return { receipt };
+    } catch (err) {
+      this.db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+}
