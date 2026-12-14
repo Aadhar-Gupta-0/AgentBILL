@@ -124,7 +124,8 @@ export function assess(rec: RecordedRun) {
   let got: Projection | null = null;
   if (rec.rejected) {
     got = { stop: rec.rejected.error };
-    if (!rec.rejected.pointer) flags.push("rejection_without_location");
+    // "" is the JSON Pointer for the whole document (e.g. unparseable JSON).
+    if (rec.rejected.pointer === null) flags.push("rejection_without_location");
   } else if (snap) got = snap.projection as Projection | null;
   if (
     snap &&

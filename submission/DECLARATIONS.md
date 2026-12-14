@@ -53,10 +53,10 @@ All inputs are synthetic. No real personal or financial data. The only action is
 
 | Claim | Evidence | Status |
 |---|---|---|
-| 42/42 known cases, exact | `npm run score` | Verified offline |
-| 47 / 47 blind cases, exact | `npm run score -- qa/blind`; answers frozen in `d8cb56d` (46 cases) and `aed463f` (b47) before first run | Verified offline; second-human check **LEAD TO CONFIRM** |
-| 107 local tests pass (49 original + 58 QA) | `npm test` | Verified |
+| 41/42 known cases exact incl. citations (amounts and decisions 42/42; miss is D7) | `npm run score` | Verified offline |
+| 46 / 47 blind cases exact incl. citations (amounts and decisions 47 / 47; miss is D7) | `npm run score -- qa/blind`; answers frozen in `d8cb56d` (46 cases) and `aed463f` (b47) before first run | Verified offline; second-human check **LEAD TO CONFIRM** |
+| 166 of 167 local tests pass at integration `4b8a41f` (the failure is D7) | `npm test` | Verified |
 | Scripted-provider end-to-end, 4 of 4 runtime cases | `npm run e2e` | Verified (protocol wiring, not a model) |
-| Scripted-provider sessions on 7 blind inputs incl. two simultaneous, 6 of 7 (FORMAT returned without a location) | `node qa/live.ts qa/live/fixture-runs` | Verified (protocol wiring, not a model) |
+| Scripted-provider sessions on 9 blind inputs incl. two simultaneous and three FORMAT rejections, 9 of 9 | `node qa/live.ts qa/live/fixture-runs` | Verified (protocol wiring, not a model) |
 | Scripted-provider end-to-end | `npm run e2e` | See `qa/reports` |
 | Live model accuracy, latency, tokens, cost, full-fetch comparison | `qa/reports/live.md` | **NOT YET MEASURED** |

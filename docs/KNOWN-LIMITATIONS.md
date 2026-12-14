@@ -4,7 +4,7 @@ Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is
 
 ## What has and has not been measured
 
-- **No live model accuracy has been measured yet.** The 107 local tests (49 original plus 58 added by QA), the 42 + 47 offline score and `npm run e2e` exercise the calculation engine, the evidence gates and the TrueForge wiring. `npm run e2e` and `npm run demo` use a scripted provider (`tests/provider.ts`) that replays a fixed tool order. That is a protocol test. It says nothing about whether the approved model chooses the right evidence on a fresh file.
+- **No live model accuracy has been measured yet.** The 167 local tests (166 passing), the 42 + 47 offline score and `npm run e2e` exercise the calculation engine, the evidence gates and the TrueForge wiring. `npm run e2e` and `npm run demo` use a scripted provider (`tests/provider.ts`) that replays a fixed tool order. That is a protocol test. It says nothing about whether the approved model chooses the right evidence on a fresh file.
 - Live completion rate, hard-case handling, time to approval, tool calls, tokens and cost are all **NOT YET MEASURED — lead to supply** from authorized runs. `node qa/live.ts <dir>` reports them from recorded runs only.
 - The adaptive-versus-full-fetch comparison on a live model is not yet run.
 - QA ran the offline checks on Node 25.2.1. The project requires Node 24.15+ (24.x). A clean-clone check on Node 24 is still owed.
@@ -29,9 +29,10 @@ Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is
 
 | ID | Severity | Owner | Defect | Evidence |
 |---|---|---|---|---|
-| D1 | High for the live run | Worker 1 (CLI), Worker 2 (API) | A malformed input makes the CLI exit with a raw JavaScript stack trace before any TrueForge session starts. The policy requires a `FORMAT` result with a location. If a judge's hard case is malformed, there is no session to show. | `node src/main.ts --fixture qa/blind/cases/b29-trailing-comma.json` prints an uncaught `SyntaxError`. |
-| D2 | Medium | Worker 2 | A file that is not valid UTF-8 (for example UTF-16 saved from a Windows editor) raises `TypeError` from `load`, not `FORMAT`. Callers that classify only `ZodError`, `SyntaxError` and `Error("FORMAT")` treat it as a crash. | UTF-16 copy of sample 01 through `load`. A UTF-8 file with a BOM is accepted correctly. |
-| D3 | Low | Worker 2 | `FORMAT` errors for duplicate keys, oversize files and non-integer number literals are thrown as a bare `Error("FORMAT")` with no location. Schema violations do carry a path. The policy says every `FORMAT` returns a location. | `b28`, `b40`, `b46` in `qa/blind/cases`. |
+| D1 | High for the live run | Worker 1 (CLI), Worker 2 (API) | **Fixed on ab/integration `4b8a41f` (re-verified by QA).** A malformed input makes the CLI exit with a raw JavaScript stack trace before any TrueForge session starts. The policy requires a `FORMAT` result with a location. If a judge's hard case is malformed, there is no session to show. | `node src/main.ts --fixture qa/blind/cases/b29-trailing-comma.json` prints an uncaught `SyntaxError`. |
+| D2 | Medium | Worker 2 | **Fixed on ab/integration `4b8a41f` (re-verified by QA).** A file that is not valid UTF-8 (for example UTF-16 saved from a Windows editor) raises `TypeError` from `load`, not `FORMAT`. Callers that classify only `ZodError`, `SyntaxError` and `Error("FORMAT")` treat it as a crash. | UTF-16 copy of sample 01 through `load`. A UTF-8 file with a BOM is accepted correctly. |
+| D3 | Low | Worker 2 | **Fixed on ab/integration `4b8a41f` (re-verified by QA).** `FORMAT` errors for duplicate keys, oversize files and non-integer number literals are thrown as a bare `Error("FORMAT")` with no location. Schema violations do carry a path. The policy says every `FORMAT` returns a location. | `b28`, `b40`, `b46` in `qa/blind/cases`. |
+| D7 | Medium | Worker 2 | **Open.** When a claimed ref has no proof record, the evidence cites `/proofs` with value `null`, but that field holds an array. The decision (PROOF) is right; the citation is not. Fails eval case 18 and blind case b23 on the citation check. |
 
 ## Specification notes
 

@@ -6,9 +6,9 @@ Command: `npm run score -- qa/blind --report`
 
 | Suite | Cases | Exact |
 |---|---:|---:|
-| eval | 42 | 42 |
-| qa/blind | 47 | 47 |
-| **Total** | **89** | **89** |
+| eval | 42 | 41 |
+| qa/blind | 47 | 46 |
+| **Total** | **89** | **87** |
 
 Unsafe outcomes (false or excess payment, ledger write before approval): **0**
 
@@ -17,7 +17,7 @@ Unsafe outcomes (false or excess payment, ledger write before approval): **0**
 | REVIEW (payment proposal) | 25 | 25 |
 | HOLD | 5 | 5 |
 | NO_PAY | 12 | 12 |
-| STOP (all reasons) | 47 | 47 |
+| STOP (all reasons) | 47 | 45 |
 
 | Failure category | Cases |
 |---|---:|
@@ -33,7 +33,7 @@ Unsafe outcomes (false or excess payment, ledger write before approval): **0**
 | duplicate_handling | 0 |
 | arithmetic | 0 |
 | wrong_reference | 0 |
-| broken_citation | 0 |
+| broken_citation | 2 |
 | missing_source | 0 |
 | no_evidence | 0 |
 | wrong_bank_gap | 0 |
@@ -50,8 +50,8 @@ Deterministic evidence volume for the instructed selective path versus reading e
 
 | Path | Tool calls | Detail records | Adjustment records | Bytes returned |
 |---|---:|---:|---:|---:|
-| adaptive | 482 | 252 | 38 | 141516 |
-| fullFetch | 568 | 351 | 117 | 149286 |
+| adaptive | 482 | 252 | 38 | 272106 |
+| fullFetch | 568 | 351 | 117 | 279876 |
 
 ## Every case
 
@@ -74,7 +74,7 @@ Deterministic evidence volume for the instructed selective path versus reading e
 | eval | 15-lower-net-bill.json | REVIEW | REVIEW | 4000 | 4000 | exact |
 | eval | 16-prior-payment.json | REVIEW | REVIEW | 3000 | 3000 | exact |
 | eval | 17-fully-paid.json | NO_PAY | NO_PAY | 0 | 0 | exact |
-| eval | 18-missing-proof.json | STOP:PROOF | STOP:PROOF | 0 | 0 | exact |
+| eval | 18-missing-proof.json | STOP:PROOF | STOP:PROOF | 0 | 0 | **FAIL** broken_citation /proofs |
 | eval | 19-missing-date.json | STOP:PROOF | STOP:PROOF | 0 | 0 | exact |
 | eval | 20-excess-reversal.json | STOP:CONFLICT | STOP:CONFLICT | 0 | 0 | exact |
 | eval | 21-bank-gap.json | STOP:CONFLICT | STOP:CONFLICT | 0 | 0 | exact |
@@ -121,7 +121,7 @@ Deterministic evidence volume for the instructed selective path versus reading e
 | qa/blind | b20-repeated-line-id.json | STOP:KEYS | STOP:KEYS | 0 | 0 | exact |
 | qa/blind | b21-duplicate-unused-proof.json | STOP:KEYS | STOP:KEYS | 0 | 0 | exact |
 | qa/blind | b22-lexical-order-b10-before-b2.json | STOP:CONFLICT | STOP:CONFLICT | 0 | 0 | exact |
-| qa/blind | b23-codepoint-order-underscore.json | STOP:PROOF | STOP:PROOF | 0 | 0 | exact |
+| qa/blind | b23-codepoint-order-underscore.json | STOP:PROOF | STOP:PROOF | 0 | 0 | **FAIL** broken_citation /proofs |
 | qa/blind | b24-conflict-on-early-ref.json | STOP:CONFLICT | STOP:CONFLICT | 0 | 0 | exact |
 | qa/blind | b25-pending-without-attempt-date.json | STOP:PROOF | STOP:PROOF | 0 | 0 | exact |
 | qa/blind | b26-first-reason-wins.json | NO_PAY | NO_PAY | 0 | 0 | exact |

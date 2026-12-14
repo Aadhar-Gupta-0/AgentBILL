@@ -9,10 +9,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runtime } from "../src/runtime.ts";
-import { run, instruction, instructions } from "../src/forge.ts";
-import { Audit } from "../src/audit.ts";
-import { load } from "../src/policy.ts";
-import { createHash } from "node:crypto";
+import { run } from "../src/forge.ts";
+import { Audit, write } from "../src/audit.ts";
+import { safeLoad } from "../src/runs/intake.ts";
 import { inputDigest, type RecordedRun } from "./live.ts";
 
 const argv = process.argv.slice(2);
@@ -51,10 +50,6 @@ const fake = live
 const model = fake
   ? { url: fake.url, id: "fixture", key: "fixture" }
   : { url: url!, id: id!, key: key! };
-const promptVersion = createHash("sha256")
-  .update(instruction + "\n" + instructions)
-  .digest("hex")
-  .slice(0, 12);
 
 async function one(name: string): Promise<RecordedRun> {
   const path = join(suiteDir, "cases", name);
@@ -66,50 +61,33 @@ async function one(name: string): Promise<RecordedRun> {
     mode: live ? ("live" as const) : ("fixture" as const),
     lane: "adaptive" as const,
     model: live ? id! : "fixture (scripted provider, tests/provider.ts)",
-    promptVersion,
-    turnId: null,
     operatorInterventions: 0,
-    usage: null, // not exposed by src/forge.ts run(); lead fills from the provider dashboard
-    cost: null,
   };
-  let x;
-  try {
-    x = load(path);
-  } catch (e) {
-    // The CLI has no structured rejection yet (defect D1/D3), so no pointer is available.
+  const loaded = safeLoad(path);
+  if (loaded.error)
     return {
       ...base,
+      promptVersion: null,
       sessionId: null,
+      turnId: null,
       approvalRequests: 0,
       requestedAmount: null,
       decision: null,
       decisionSource: null,
       snapshot: null,
-      rejected: { error: "FORMAT", pointer: null },
+      rejected: { error: loaded.error, pointer: loaded.pointer },
       ledger: [],
       timing: null,
+      usage: null,
+      cost: null,
       notes:
-        "Rejected by the product loader before any session: " +
-        (e as Error).name,
+        "Rejected by the product intake (src/runs/intake.ts safeLoad) before any session.",
     };
-  }
+  const x = loaded.invoice;
   const audit = new Audit(x);
-  const timing = {
-    startedMs: Date.now(),
-    reviewMs: null as number | null,
-    decidedMs: null as number | null,
-    terminalMs: null as number | null,
-  };
-  let asked = 0;
+  const started = Date.now();
   try {
-    const r = await run(rt.client, audit, model, async () => {
-      asked++;
-      timing.reviewMs ??= Date.now();
-      timing.decidedMs = Date.now();
-      return decision;
-    });
-    timing.terminalMs = Date.now();
-    timing.reviewMs ??= timing.terminalMs;
+    const r = await run(rt.client, audit, model, async () => decision);
     const p = audit.last ? JSON.parse(JSON.stringify(audit.last)) : null;
     const ledger = (
       audit.db
@@ -123,6 +101,9 @@ async function one(name: string): Promise<RecordedRun> {
     const requests = r.events.filter(
       (e) => e === "tool.approval_required",
     ).length;
+    // The amount the model actually put in the native tool call, as TrueForge reported it.
+    const asked = r.calls.find((c) => c.tool.endsWith(write))?.args as
+      { amount?: unknown } | undefined;
     const state =
       r.status !== "done" || !p
         ? "INCOMPLETE"
@@ -135,11 +116,18 @@ async function one(name: string): Promise<RecordedRun> {
               : r.choice === "deny"
                 ? "DENIED"
                 : "INCOMPLETE";
+    const review = started + (r.timing.toApprovalMs ?? r.timing.activeMs);
     return {
       ...base,
+      promptVersion: r.promptVersion,
       sessionId: r.session,
+      turnId: r.turn || null,
       approvalRequests: requests,
-      requestedAmount: requests ? (audit.review?.amount ?? null) : null,
+      requestedAmount: requests
+        ? Number.isInteger(asked?.amount)
+          ? (asked!.amount as number)
+          : null
+        : null,
       decision: requests
         ? r.choice === "allow" || r.choice === "deny"
           ? r.choice
@@ -159,23 +147,41 @@ async function one(name: string): Promise<RecordedRun> {
         evidence: audit.explanation ?? null,
         tools: audit.log,
         receipt: ledger[0] ?? null,
-        error: r.status === "done" ? null : "turn " + r.status,
+        error: r.error ? String(r.error).slice(0, 200) : null,
       },
       rejected: null,
       ledger,
-      timing,
-      notes:
-        "requestedAmount is the compiled review amount held by the runtime; confirm the native payload in the TrueForge UI. startedMs includes provider, connector and agent registration. Approval prompts counted from stream events: " +
-        asked +
-        " decide callbacks.",
+      // Clock starts at turn start: provider, connector and agent setup (setupMs) is excluded.
+      timing: {
+        startedMs: started,
+        reviewMs: review,
+        decidedMs: requests ? review + r.timing.humanWaitMs : null,
+        terminalMs: started + r.timing.totalMs - r.timing.setupMs,
+      },
+      usage:
+        r.usage.source === "none"
+          ? null
+          : {
+              inputTokens: r.usage.inputTokens,
+              outputTokens: r.usage.outputTokens,
+            },
+      cost:
+        r.usage.costUsd === null
+          ? null
+          : {
+              usd: r.usage.costUsd,
+              source: "TrueForge estimate via " + r.usage.source,
+            },
+      notes: `From run(): ${r.usage.modelCalls} model calls, ${r.calls.length} observed tool calls, setup ${r.timing.setupMs} ms, ${r.reconnects} reconnects. requestedAmount is read from the observed native tool call.`,
     };
   } catch (e) {
-    timing.terminalMs = Date.now();
     return {
       ...base,
+      promptVersion: null,
       sessionId: null,
-      approvalRequests: asked,
-      requestedAmount: audit.review?.amount ?? null,
+      turnId: null,
+      approvalRequests: 0,
+      requestedAmount: null,
       decision: null,
       decisionSource: null,
       snapshot: {
@@ -195,7 +201,9 @@ async function one(name: string): Promise<RecordedRun> {
       },
       rejected: null,
       ledger: [],
-      timing,
+      timing: null,
+      usage: null,
+      cost: null,
       notes: "Runtime fault. Raw sanitized error kept in snapshot.error.",
     };
   } finally {

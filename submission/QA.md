@@ -85,7 +85,7 @@ A saved agent with fixed instructions, two MCP connectors with scoped tools and 
 ## Measurement
 
 **25. What is the difference between offline and live accuracy?**
-Offline runs our policy code on a case file: 42/42 known and 47 / 47 blind, exact match. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: [[N of M]]. We report them separately and never add them together.
+Offline runs our policy code on a case file: every amount and decision exact on 42 known and 47 blind cases; with the stricter citation check it is 87 / 89, both misses being one open citation defect (D7). It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: [[N of M]]. We report them separately and never add them together.
 
 **26. Were the blind cases really blind?**
 The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. They were written by our own QA worker with AI assistance, so "independent of the implementation", not "independent of the team". A second human check of the answers is [[done / pending]].

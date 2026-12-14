@@ -3,8 +3,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { ZodError } from "zod";
-import { load, refsOf, type Invoice } from "../src/policy.ts";
+import { refsOf, type Invoice } from "../src/policy.ts";
+import { safeLoad } from "../src/runs/intake.ts";
 import { Audit } from "../src/audit.ts";
 
 export type Row = [string, number, number, number];
@@ -64,20 +64,15 @@ export function suite(dir: string) {
   return { dir, gold, names };
 }
 
-/** Load with the product loader. FORMAT is a domain stop; anything else is a crash. */
+/** Load through the product's own intake (src/runs/intake.ts). FORMAT is a domain stop; a throw is a crash. */
 export function tryLoad(
   path: string,
-): { x: Invoice } | { format: true } | { crash: string } {
+): { x: Invoice } | { format: true; pointer: string } | { crash: string } {
   try {
-    return { x: load(path) };
+    const l = safeLoad(path);
+    return l.error ? { format: true, pointer: l.pointer } : { x: l.invoice };
   } catch (e) {
     const err = e as Error;
-    if (
-      e instanceof ZodError ||
-      e instanceof SyntaxError ||
-      err.message === "FORMAT"
-    )
-      return { format: true };
     return { crash: err.name + ": " + String(err.message).slice(0, 120) };
   }
 }
@@ -201,8 +196,8 @@ export function citationProblems(
   });
   if (e.bankGap !== 0) out.push("wrong_bank_gap");
   const questioned = e.draft.reduce((n, d) => n + d.questioned, 0);
-  if (Math.max(0, questioned - (x.credited ?? 0)) !== p.dispute)
-    out.push("draft_does_not_reconcile");
+  // The draft carries its own capped "(invoice)" credit line, so it sums to the dispute.
+  if (questioned !== p.dispute) out.push("draft_does_not_reconcile");
   return out;
 }
 

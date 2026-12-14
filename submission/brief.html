@@ -42,10 +42,10 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <h2>Actual results</h2>
 <table>
 <tr><td colspan="2"><b>1 · Offline compiler (no model)</b></td></tr>
-<tr><td>Known reference cases, exact match · 107 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
-<tr><td>Independent blind cases, hand-computed answers frozen in commit <code>d8cb56d</code>, <code>aed463f</code> before first run (offline)</td><td class="n"><b>47 / 47</b></td></tr>
+<tr><td>Known reference cases, exact incl. citations · tests 166 / 167</td><td class="n"><b>41 / 42</b></td></tr>
+<tr><td>Independent blind cases, hand-computed answers frozen in commit <code>d8cb56d</code>, <code>aed463f</code> before first run (offline)</td><td class="n"><b>46 / 47</b></td></tr>
 <tr><td colspan="2"><b>2 · Scripted provider on real runtime (wiring only)</b></td></tr>
-<tr><td>End-to-end allow, deny, hold, stop · 7 blind inputs</td><td class="n"><b>4 / 4 · 6 / 7</b></td></tr>
+<tr><td>End-to-end allow, deny, hold, stop · 9 blind inputs</td><td class="n"><b>4 / 4 · 9 / 9</b></td></tr>
 <tr><td colspan="2"><b>3 · Live model through TrueForge</b></td></tr>
 <tr><td>Live model accuracy on fresh inputs</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
 <tr><td>Time to approval · tool calls · tokens · cost</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
@@ -59,7 +59,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <li>A pending approval survives a browser reload, not a server restart; approvals expire after 15 minutes.</li>
 <li>Contract eligibility only. No causal claim that the provider made a customer pay.</li>
 <li>A fixed join can solve inputs this small; the agent's benefit must be shown by measurement.</li>
-<li>Open defects at time of writing: CLI prints a stack trace on a malformed file; non-UTF-8 input raises a TypeError instead of FORMAT; FORMAT stops do not always return a location.</li>
+<li>Open defects at time of writing: a missing-proof stop cites <code>/proofs</code> with a wrong value (D7), which fails one known and one blind case on the citation check; amounts and decisions are exact on all 89.</li>
 <li>No tax, FX, OCR, real payments, customer contact or cross-invoice credit allocation.</li>
 </ul>
 </div></div>
