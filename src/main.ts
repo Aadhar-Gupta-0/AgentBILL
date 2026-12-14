@@ -49,7 +49,7 @@ try {
 } catch (err) {
   // Interim until the shared safe-load helper lands: name the failed location, never crash.
   const { pointer, detail } = locate(bytes, err);
-  console.error(`FORMAT at ${pointer || "/"} · ${detail}. No session started, nothing paid.`);
+  console.error(`FORMAT ${pointer || "/"} · ${detail}. No session started, nothing paid.`);
   process.exit(1);
 }
 const audit = new Audit(invoice, ".state/mock-bank.db");
