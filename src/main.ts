@@ -24,17 +24,19 @@ if (!fixture && (!url || !id || !key))
   );
 if (!fixture && new URL(url!).protocol !== "https:")
   throw Error("Live provider must use HTTPS");
-// Optional provider parameters forwarded by TrueForge, e.g. {"maxTokens":2048,"temperature":0}.
-let params: ModelConfig["params"];
+// Provider parameters forwarded by TrueForge. Live runs default to temperature 0 so the same
+// evidence gives the same tool path; MODEL_PARAMS (a JSON object) overrides or adds keys.
+let params: ModelConfig["params"] = { temperature: 0 };
 if (rawParams) {
-  params = JSON.parse(rawParams);
-  if (!params || typeof params !== "object" || Array.isArray(params))
+  const extra = JSON.parse(rawParams);
+  if (!extra || typeof extra !== "object" || Array.isArray(extra))
     throw Error("MODEL_PARAMS must be a JSON object");
+  params = { ...params, ...extra };
 }
 console.log(
   fixture
     ? "MODE: FIXTURE · scripted protocol provider · not an AI model · not a judged result"
-    : `MODE: LIVE · model ${id} via TrueForge · no fixture fallback`,
+    : `MODE: LIVE · model ${id} via TrueForge · params ${JSON.stringify(params)} · no fixture fallback`,
 );
 mkdirSync(".state/traces", { recursive: true });
 let bytes: Buffer, invoice: ReturnType<typeof load>;
@@ -78,7 +80,8 @@ try {
           const ans = await ask(
             "Simulated payment only. Enter ALLOW to approve this TrueForge request, anything else to deny: ",
           );
-          return ans.trim() === "ALLOW" ? "allow" : "deny";
+          // The whole word, any case: "allow" approves, anything else (blank, "a", "yes") denies.
+          return /^allow$/i.test(ans.trim()) ? "allow" : "deny";
         },
     rt.baseUrl,
     (e) => {
@@ -100,7 +103,7 @@ try {
   const trace = {
     mode: fixture ? "fixture" : "live",
     model: fixture ? "fixture" : id,
-    params: params ?? null,
+    params: fixture ? null : params,
     promptVersion: r.promptVersion,
     case: basename(file),
     caseSha256: createHash("sha256").update(bytes).digest("hex"),
