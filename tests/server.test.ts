@@ -590,3 +590,46 @@ test("D2: the safe loaders never throw and locate FORMAT faults", () => {
   for (const f of ["32-invalid-rate", "33-bad-date", "34-negative"])
     assert.equal(safeLoad("eval/cases/" + f + ".json").error, "FORMAT", f);
 });
+
+test("D2: a deleted key is located instead of surfacing a ZodError", () => {
+  const x = JSON.parse(raw("02-mixed").toString());
+  delete x.proofs[0].pending;
+  const got = safeParse(Buffer.from(JSON.stringify(x)));
+  assert.deepEqual(got, { error: "FORMAT", pointer: "/proofs/0/pending" });
+  assert.ok(!JSON.stringify(got).includes("Zod"));
+});
+
+test("a REVIEW run with no human decision is INCOMPLETE, whatever the runtime reports", async () => {
+  // TEST DOUBLE for runtime outcomes: a guard refuses the payment call, no
+  // human decides, and the turn ends with each plausible terminal status.
+  const outcomes = [
+    { status: "done", choice: "deny" },
+    { status: "done", choice: "" },
+    { status: "failed", choice: "" },
+    { status: "error", choice: "deny" },
+    { status: "cancelled", choice: "allow" },
+  ];
+  let i = 0;
+  const runner: Runner = async (a, onEvent) => {
+    const o = outcomes[i++];
+    for (const t of ["read_invoice", "read_terms", "read_history"]) a.read(t);
+    for (const t of ["get_assignments", "get_bank_summary"])
+      a.read(t, refsOf(a.x));
+    a.read("read_bank_control");
+    a.read("compile_review");
+    onEvent({ kind: "pending", callId: "c" });
+    onEvent({ kind: "terminal", status: o.status });
+    return o;
+  };
+  const s = await boot(runner);
+  for (const _ of outcomes) {
+    const id = await s.post("01-clean");
+    const x = await s.until(id, "INCOMPLETE", "DENIED", "NO_PAY", "SUBMITTED");
+    assert.equal(x.state, "INCOMPLETE");
+    assert.ok(x.projection && "action" in x.projection);
+    assert.equal(x.projection.action, "REVIEW");
+    assert.equal(x.ceiling, 0);
+    assert.equal(x.receipt, null);
+    assert.ok(x.error);
+  }
+});

@@ -173,10 +173,9 @@ export class Runs {
   }
   private finish(entry: Entry, r: RunResult) {
     if (!entry.ended) entry.status = String(r?.status ?? "");
-    if (!entry.choice && (r?.choice === "allow" || r?.choice === "deny")) {
-      entry.choice = r.choice;
-      if (r.choice === "deny") entry.audit.denied = true;
-    }
+    // Only an observed decision event counts as a human decision. The
+    // returned choice may come from a runtime guard, so it never turns a
+    // run into DENIED.
     if (!entry.sessionUrl && r?.session && this.baseUrl)
       entry.sessionUrl = httpUrl(
         this.baseUrl + "/sessions/" + encodeURIComponent(r.session),

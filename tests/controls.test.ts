@@ -415,3 +415,38 @@ test("D1: one NEEDS_EVIDENCE names every missing read, so one repair is enough",
   assert.ok(!c.observed.has("read_bank_control"));
   c.db.close();
 });
+
+test("D1 reproductions: following NEEDS_EVIDENCE literally reaches REVIEW in one repair", () => {
+  for (const [name, skip, due] of [
+    ["02-mixed", ["inspect_adjustments"], 7500],
+    ["42-credit-and-paid", ["read_history", "inspect_adjustments"], 6500],
+  ] as const) {
+    const a = new Audit(file(name));
+    const refs = refsOf(a.x);
+    for (const [t, byRef] of PLAN)
+      if (!(skip as readonly string[]).includes(t))
+        a.read(t, byRef ? refs : []);
+    let res = a.compile() as Done & { needs_evidence?: string[] };
+    let rounds = 0;
+    while (res.status === "NEEDS_EVIDENCE") {
+      rounds++;
+      // Do exactly what the response says, batching refs per tool.
+      const byTool = new Map<string, string[]>();
+      for (const k of res.needs_evidence!) {
+        const [tool, ref] = k.split(":");
+        byTool.set(tool, [...(byTool.get(tool) ?? []), ...(ref ? [ref] : [])]);
+      }
+      for (const [tool, r] of byTool) a.read(tool, r);
+      res = a.compile() as typeof res;
+    }
+    assert.equal(rounds, 1, name);
+    assert.equal(res.status, "REVIEW", name);
+    assert.equal(res.payment?.amount, due, name);
+    assert.equal(a.incomplete, false, name);
+    assert.deepEqual(
+      a.log.find((l) => l.tool === "inspect_adjustments")?.refs,
+      ["B", "D", "E"],
+    );
+    a.db.close();
+  }
+});
