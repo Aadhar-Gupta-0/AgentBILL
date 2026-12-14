@@ -410,7 +410,7 @@ main[data-fresh] .meter i { animation: sweep 650ms cubic-bezier(0.65, 0, 0.35, 1
 @keyframes pop { from { transform: scale(0.3); opacity: 0; } }
 @keyframes drift-in { from { opacity: 0; transform: translate(60px, -30px) rotate(8deg); } }
 body { --t0: 0ms; }
-body.opening { --t0: 1000ms; }
+body.opening { --t0: 360ms; }
 main[data-fresh] .launcher .mark, main[data-fresh] .launcher .mark::before { animation: none; }
 main[data-fresh] .h1-line { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 main[data-fresh] .h1-line:first-child { animation: rise 700ms var(--ease) var(--t0) both; }
@@ -433,11 +433,11 @@ main.now[data-fresh] .launcher *, main.now[data-fresh] .launcher *::before, main
 /* Opening sheet: the highlighter fills the screen, the mark is drawn, then the sheet collapses
    into the highlight behind the headline (app.js animates the clip). */
 .intro { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; gap: 22px; background: var(--hi); color: var(--on-hi); cursor: pointer; font: 780 64px/1 var(--display); letter-spacing: -0.04em; }
-.intro svg { width: 84px; height: 84px; animation: pop 520ms var(--thunk) 80ms both; }
+.intro svg { width: 84px; height: 84px; animation: pop 260ms var(--thunk) both; }
 .intro rect { fill: var(--on-hi); }
-.intro path { fill: none; stroke: var(--hi); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: draw 420ms cubic-bezier(0.65, 0, 0.35, 1) 420ms both; }
-.intro span { overflow: hidden; animation: wordmark 560ms var(--ease) 300ms both; }
-.intro > * { transition: opacity 180ms ease, transform 260ms var(--ease); }
+.intro path { fill: none; stroke: var(--hi); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: draw 220ms cubic-bezier(0.65, 0, 0.35, 1) 120ms both; }
+.intro span { overflow: hidden; animation: wordmark 260ms var(--ease) 60ms both; }
+.intro > * { transition: opacity 140ms ease, transform 200ms var(--ease); }
 .intro.out > * { opacity: 0; transform: scale(0.94); }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 /* "from" only, so the finished animation does not pin opacity and the mark can fade out. */

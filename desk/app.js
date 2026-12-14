@@ -299,10 +299,13 @@ function launcher() {
 }
 
 // Opening: a full-screen highlighter sheet with the mark drawn on it, which then collapses
-// into the highlight behind "earn its fee?". Any click or key skips it; it can never stick.
+// into the highlight behind "earn its fee?". It lasts under a second (OPEN_HOLD + OPEN_FOLD),
+// any click or key skips it, and it removes itself even if frames stop.
+// It runs only on the empty homepage: it must never sit in front of a case's decision figures.
+const OPEN_HOLD = 340, OPEN_FOLD = 460;
 function intro() {
   const mark = $("view").querySelector(".launch-title .mark");
-  if (!mark || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  if (!mark || document.body.dataset.screen !== "launch" || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg"), box = document.createElementNS(NS, "rect"), tick = document.createElementNS(NS, "path");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -310,11 +313,11 @@ function intro() {
   tick.setAttribute("d", "M6.5 12.5l3.8 3.8L17.5 8.5"); tick.setAttribute("pathLength", "1");
   svg.append(box, tick);
   const sheet = h("div.intro", { "aria-hidden": "true" }, svg, h("span", null, "AgentBill"));
-  const done = () => { sheet.remove(); $("view").classList.add("now"); removeEventListener("keydown", done); };
-  sheet.addEventListener("click", done);
-  addEventListener("keydown", done);
+  const done = () => { sheet.remove(); removeEventListener("keydown", skip); };
+  const skip = () => { done(); $("view").classList.add("now"); };
+  sheet.addEventListener("click", skip);
+  addEventListener("keydown", skip);
   document.body.append(sheet);
-  const HOLD = 950;
   setTimeout(() => {
     if (!sheet.isConnected) return;
     const r = mark.getBoundingClientRect();
@@ -322,10 +325,10 @@ function intro() {
     sheet.animate(
       [{ clipPath: "inset(0px 0px 0px 0px round 0px)" },
        { clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 6px)` }],
-      { duration: 760, easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }).onfinish = () => sheet.remove();
-  }, HOLD);
-  setTimeout(() => sheet.remove(), 3000);
-  return HOLD;
+      { duration: OPEN_FOLD, easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }).onfinish = done;
+  }, OPEN_HOLD);
+  setTimeout(done, OPEN_HOLD + OPEN_FOLD + 250);
+  return OPEN_HOLD;
 }
 
 /* ---------- workspace ---------- */
@@ -673,9 +676,9 @@ for (const type of ["dragover", "drop"]) window.addEventListener(type, (e) => e.
 restore();
 // The opening plays only on a cold start with no case to restore.
 if (!Object.values(lanes).some((l) => l.runId) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  opening = 1250;
+  opening = OPEN_HOLD + 120;
   document.body.classList.add("opening");
-  setTimeout(() => document.body.classList.remove("opening"), 4000);
+  setTimeout(() => document.body.classList.remove("opening"), 2500);
 }
 // The backdrop rupee sign drifts a few pixels against the pointer.
 $("view").addEventListener("pointermove", (e) => {
