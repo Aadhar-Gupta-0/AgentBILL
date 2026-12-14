@@ -88,7 +88,8 @@ export type Timing = {
   totalMs: number;
 };
 
-const MAX_RECONNECTS = 5;
+/** Consecutive resubscribes that deliver no event before the run ends INCOMPLETE. */
+const MAX_RECONNECTS = 3;
 const providers = new WeakMap<TrueForge, Map<string, Promise<string>>>();
 
 /** Register the model provider once per TrueForge client and model; concurrent runs share it. */
@@ -215,6 +216,7 @@ export async function run(
       pending = "",
       choice = "",
       sessionGrant = false,
+      deniedRetry = false,
       pendingAt = 0,
       approvalAt = 0,
       humanWaitMs = 0,
@@ -313,6 +315,7 @@ export async function run(
                         ? "arguments differ from the compiled review"
                         : "";
             if (reason) {
+              if (choice === "deny" && d?.call.tool === write) deniedRetry = true;
               console.log("Guard denies", ref.id, "-", reason);
               guarded.push({ callId: ref.id, reason });
               denyQueue.push({ threadId: e.threadId, id: ref.id, reason });
@@ -372,62 +375,77 @@ export async function run(
       return out;
     };
 
+    const cancelTurn = () =>
+      client.sessions
+        .cancel(session.id, {}, { timeoutInSeconds: 5, maxRetries: 0 })
+        .catch(() => {});
+    /** Build the result once. status: TrueForge turn status, DENIED or INCOMPLETE. */
+    const conclude = (
+      status: string,
+      state?: TrueForgeApi.TurnState,
+      error: string | null = null,
+    ) => {
+      const usage = measure(
+        messages,
+        state && "metrics" in state ? state.metrics : undefined,
+      );
+      const timing: Timing = {
+        setupMs,
+        toApprovalMs: approvalAt ? approvalAt - turnStart : null,
+        humanWaitMs,
+        activeMs: Date.now() - t0 - humanWaitMs,
+        totalMs: Date.now() - t0,
+      };
+      console.log("Turn", status, "Tools:", a.log.map((l) => l.tool).join(" → "));
+      console.log(
+        `Usage: ${usage.modelCalls} model calls, ${usage.inputTokens} in / ${usage.outputTokens} out tokens, cost ${usage.costUsd === null ? "not reported" : "$" + usage.costUsd.toFixed(4)} · active ${timing.activeMs} ms, human ${humanWaitMs} ms`,
+      );
+      if (error) console.log(error.slice(0, 400));
+      finish(status);
+      return {
+        status,
+        pending,
+        choice,
+        events,
+        receipt: a.receipt(),
+        session: session.id,
+        url,
+        turn,
+        promptVersion,
+        calls: [...calls.values()],
+        usage,
+        timing,
+        guarded,
+        reconnects,
+        sessionGrant,
+        output: finalText(messages, state),
+        error,
+      };
+    };
+
     let stream: AsyncIterable<TrueForgeApi.TurnStreamingEvent> =
       await client.sessions.createTurnStream(session.id, {
         input: [{ type: "user.message", content: instruction }],
       });
     for (;;) {
-      let stop: ReturnType<typeof apply> = undefined;
+      let stop: ReturnType<typeof apply> = undefined,
+        received = 0;
       try {
         for await (const e of stream) {
-          failures = 0;
+          received++;
           stop = apply(e);
           if (stop) break;
         }
       } catch (err) {
         console.log("TrueForge stream interrupted:", String(err).slice(0, 200));
       }
-      if (stop && stop !== "paused") {
-        const state = stop;
-        const usage = measure(messages, state.metrics);
-        const timing: Timing = {
-          setupMs,
-          toApprovalMs: approvalAt ? approvalAt - turnStart : null,
-          humanWaitMs,
-          activeMs: Date.now() - t0 - humanWaitMs,
-          totalMs: Date.now() - t0,
-        };
-        console.log(
-          "Turn",
-          state.status,
-          "Tools:",
-          a.log.map((l) => l.tool).join(" → "),
+      if (received) failures = 0;
+      if (stop && stop !== "paused")
+        return conclude(
+          stop.status,
+          stop,
+          stop.status === "error" ? stop.message : null,
         );
-        console.log(
-          `Usage: ${usage.modelCalls} model calls, ${usage.inputTokens} in / ${usage.outputTokens} out tokens, cost ${usage.costUsd === null ? "not reported" : "$" + usage.costUsd.toFixed(4)} · active ${timing.activeMs} ms, human ${humanWaitMs} ms`,
-        );
-        if (state.status !== "done")
-          console.log(JSON.stringify(state).slice(0, 400));
-        finish(state.status);
-        return {
-          status: state.status,
-          pending,
-          choice,
-          events,
-          receipt: a.receipt(),
-          session: session.id,
-          url,
-          turn,
-          promptVersion,
-          calls: [...calls.values()],
-          usage,
-          timing,
-          guarded,
-          reconnects,
-          sessionGrant,
-          error: state.status === "error" ? state.message : null,
-        };
-      }
       if (stop === "paused") {
         if (!turn) throw Error("Paused before the turn was identified");
         // Subscribe from the exact cursor before answering so no event is missed.
@@ -439,25 +457,45 @@ export async function run(
           await client.sessions.createTurnEvents(session.id, turn, {
             events: out,
           });
+        if (deniedRetry) {
+          // The agent asked to pay again after the controller refused: refuse it and stop the turn.
+          await cancelTurn();
+          return conclude(
+            "DENIED",
+            undefined,
+            "Payment retried after denial; refused and turn cancelled",
+          );
+        }
         continue;
       }
-      // The stream ended without a terminal event: resume the same turn from the last cursor.
-      if (++failures > MAX_RECONNECTS)
-        throw Error(`TrueForge stream lost ${MAX_RECONNECTS} times in a row`);
+      // The stream ended without pause or done: resubscribe to the same turn from the last cursor.
+      if (++failures > MAX_RECONNECTS) {
+        await cancelTurn();
+        return conclude(
+          "INCOMPLETE",
+          undefined,
+          `TrueForge stream lost; ${MAX_RECONNECTS} resubscribes delivered no events`,
+        );
+      }
       reconnects++;
-      await wait(Math.min(250 * 2 ** failures, 4000));
-      if (!turn)
-        for await (const t of await client.sessions.listTurns(session.id))
-          turn = t.id;
-      if (!turn) throw Error("Stream ended before the turn was created");
-      const state = (await client.sessions.getTurn(session.id, turn)).data.state;
-      if (state.status === "paused") failures = 0; // an idle wait for a human is not a fault
-      console.log("Resuming turn", turn, "after", cursor || "start", "state", state.status);
-      stream = await client.sessions.subscribeToTurn(
-        session.id,
-        turn,
-        cursor ? { afterEventId: cursor } : {},
-      );
+      await wait(Math.min(250 * 2 ** failures, 2000));
+      try {
+        if (!turn)
+          for await (const t of await client.sessions.listTurns(session.id))
+            turn = t.id;
+        if (!turn) continue;
+        const state = (await client.sessions.getTurn(session.id, turn)).data
+          .state;
+        console.log("Resuming turn", turn, "after", cursor || "start", "state", state.status);
+        stream = await client.sessions.subscribeToTurn(
+          session.id,
+          turn,
+          cursor ? { afterEventId: cursor } : {},
+        );
+      } catch (err) {
+        console.log("Resubscribe failed:", String(err).slice(0, 200));
+        stream = (async function* () {})();
+      }
     }
   } catch (err) {
     // Leave no live approval behind: the bank connector closes with this run, so cancel the turn.
@@ -471,6 +509,23 @@ export async function run(
     http.close();
     http.closeAllConnections();
   }
+}
+
+/** Final assistant text: the turn's output message, else the last model message with text. */
+function finalText(
+  messages: Map<string, TrueForgeApi.ModelMessageEvent>,
+  state?: TrueForgeApi.TurnState,
+): string | null {
+  const text = (m?: TrueForgeApi.ModelMessageEvent | null) => {
+    const c = m?.content;
+    if (!c) return "";
+    if (typeof c === "string") return c;
+    return c.map((p) => ("text" in p && typeof p.text === "string" ? p.text : "")).join("");
+  };
+  const out = state?.status === "done" ? text(state.output) : "";
+  if (out) return out;
+  for (const m of [...messages.values()].reverse()) if (text(m)) return text(m);
+  return null;
 }
 
 function measure(

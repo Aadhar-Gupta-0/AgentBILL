@@ -229,9 +229,10 @@ test("deny leaves zero debit and a retried payment is refused without a second p
     seen.map((e) => e.kind),
     ["session", "pending", "decision", "terminal"],
   );
+  assert.deepEqual(seen.at(-1), { kind: "terminal", status: "DENIED" });
   assert.equal(r.guarded.length, 1);
   assert.match(r.guarded[0].reason, /repeat request/);
-  assert.equal(r.status, "done");
+  assert.equal(r.status, "DENIED");
   a.db.close();
 });
 
@@ -442,5 +443,58 @@ test("native denial: retried payment is denied by the guard, no second prompt (0
   assert.deepEqual(seen[2], { kind: "decision", choice: "deny" });
   assert.equal(r.receipt, null);
   assert.match(r.guarded[0]?.reason ?? "", /repeat request/);
+  assert.deepEqual(seen.at(-1), { kind: "terminal", status: "DENIED" });
+  assert.equal(r.status, "DENIED");
+  a.db.close();
+});
+
+test("a stream that cannot be resumed ends INCOMPLETE after 3 resubscribes, without throwing", async () => {
+  let streams = 0;
+  const dead: typeof fetch = async (input, init) => {
+    const res = await fetch(input, init);
+    if (!res.headers.get("content-type")?.includes("text/event-stream") || !res.body) return res;
+    const n = streams++;
+    const reader = res.body.getReader();
+    let events = 0;
+    const body = new ReadableStream<Uint8Array>({
+      async pull(ctl) {
+        // First stream: pass 3 events, later streams: nothing.
+        if (n > 0) {
+          void reader.cancel();
+          return ctl.close();
+        }
+        const { done, value } = await reader.read();
+        if (done) return ctl.close();
+        const parts = new TextDecoder().decode(value).split("\n\n");
+        let keep = "";
+        for (let i = 0; i < parts.length - 1; i++) {
+          keep += parts[i] + "\n\n";
+          if (++events >= 3) {
+            ctl.enqueue(new TextEncoder().encode(keep));
+            void reader.cancel();
+            return ctl.close();
+          }
+        }
+        ctl.enqueue(new TextEncoder().encode(keep + parts.at(-1)));
+      },
+    });
+    return new Response(body, { status: res.status, headers: res.headers });
+  };
+  const client = new TrueForge({ baseUrl: rt.baseUrl, fetch: dead, maxRetries: 0 });
+  const { a, r, seen } = await go("02-mixed", playbook(), async () => "allow", client);
+  assert.equal(r.status, "INCOMPLETE");
+  assert.deepEqual(seen.at(-1), { kind: "terminal", status: "INCOMPLETE" });
+  assert.equal(seen.filter((e) => e.kind === "terminal").length, 1);
+  assert.equal(r.reconnects, 3);
+  assert.equal(r.receipt, null, "no payment without an observed approval");
+  const states: string[] = [];
+  for await (const t of await rt.client.sessions.listTurns(r.session)) states.push(t.state.status);
+  assert.deepEqual(states, ["cancelled"]);
+  a.db.close();
+});
+
+test("result carries the final assistant text for the citation check", async () => {
+  const { a, r } = await go("01-clean", playbook(), async () => "deny");
+  assert.equal(r.output, "Scripted fixture finished.");
   a.db.close();
 });
