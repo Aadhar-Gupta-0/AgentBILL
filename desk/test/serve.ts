@@ -16,7 +16,7 @@ const root = join(import.meta.dirname, "..");
 const samples = join(root, "..", "team", "samples");
 const tmp = mkdtempSync(join(tmpdir(), "ab-desk-"));
 const port = Number(process.argv[2] ?? 4173);
-const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
 type Run = { x: Invoice; polls: number; forced?: string; receipt?: object };
 const runs = new Map<string, Run>();
 let down = false;
@@ -81,5 +81,6 @@ createServer(async (req, res) => {
   const rel = normalize(url.pathname === "/" ? "/index.html" : url.pathname);
   const file = join(root, rel);
   if (!file.startsWith(root) || rel.startsWith("/test") || !existsSync(file)) return res.writeHead(404).end("Not found");
-  res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" }).end(readFileSync(file));
+  // Same policy as the real server, so anything inline that would be blocked there fails here too.
+  res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-store", "content-security-policy": "default-src 'self'" }).end(readFileSync(file));
 }).listen(port, "127.0.0.1", () => console.log(`AgentBill desk · DEV STUB (fixture only) · http://localhost:${port}`));

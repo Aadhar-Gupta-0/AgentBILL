@@ -11,8 +11,9 @@ export const inr = (n) => (Number.isInteger(n) ? "₹" + grouped.format(n) : BLA
 export const signed = (n) =>
   !Number.isInteger(n) ? BLANK : n === 0 ? "₹0" : (n > 0 ? "+₹" : "−₹") + grouped.format(Math.abs(n));
 // Regroup bare integers inside a served formula string, e.g. 25000 → 25,000.
+// A run that is part of a YYYY-MM-DD date is left alone: 2026-12-01 must not become 2,026-12-01.
 export const regroup = (s) =>
-  String(s).replace(/(?<![\d,.])\d{4,}(?![\d,])/g, (d) => grouped.format(Number(d)));
+  String(s).replace(/(?<![\d,.]|\d-)\d{4,}(?![\d,]|-\d)/g, (d) => grouped.format(Number(d)));
 export const day = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
   if (!m) return iso == null ? BLANK : String(iso);

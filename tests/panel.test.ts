@@ -192,6 +192,17 @@ test("missing evidence gives a reason instead of a guess", () => {
   );
 });
 
+test("dates inside a served formula are not regrouped as amounts", () => {
+  const snap = served("02-mixed");
+  const item = snap.evidence.items.find((i: any) => i.ref === "D");
+  item.formula = "Received 2026-12-05, inside 2026-12-01 to 2026-12-10. Eligible 25000 × 10% rounded = 2500.";
+  const text = has(draw(snap, "D"), "ab-formula")[0].text;
+  assert.ok(text.includes("inside 2026-12-01 to 2026-12-10"), text);
+  assert.ok(text.includes("Received 2026-12-05"), text);
+  assert.ok(!text.includes("2,026"), text);
+  assert.ok(text.includes("Eligible 25,000 × 10% rounded = 2,500"), text);
+});
+
 test("repeat lines show every billed line and one earned fee", () => {
   const root = draw(served("03-duplicate-with-credit"), "A");
   assert.match(root.text, /billed on 2 lines/);

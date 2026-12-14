@@ -320,7 +320,7 @@ function hero(s) {
       h("div.hero-side", null, h("span.stamp", null, icon(m.icon), m.text))),
     h("ol.pipe", { "aria-label": "How far the money got" },
       node(0, "1 · Owed", Number.isInteger(due) ? due : BLANK, Number.isInteger(due) ? "verified due" : "not worked out", s.state === "STOP" ? "x" : null),
-      node(1, "2 · Payable now", Number.isInteger(s.ceiling) ? s.ceiling : BLANK,
+      node(1, "2 · Payable", Number.isInteger(s.ceiling) ? s.ceiling : BLANK,
         s.ceiling === null ? "not known yet" : s.ceiling > 0 ? "if you approve" : posted ? "nothing further" : s.state === "DENIED" ? "closed by your denial" : "locked at zero", s.state === "HOLD" ? "lock" : s.state === "DENIED" ? "x" : null),
       node(2, "3 · Paid", posted ? r.amount : settled ? 0 : BLANK,
         posted ? "receipt on file" : settled ? "no receipt" : s.state === "SUBMITTED" ? "receipt not confirmed" : s.state === "PENDING" ? "waiting for you" : "nothing yet")));
