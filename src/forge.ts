@@ -35,7 +35,7 @@ Decide
 - REVIEW with a payment object: call submit_mock_commission once with that object copied exactly, before writing any report. If approved, call get_receipt. If denied, never retry or pay another way.
 - HOLD, NO_PAY or STOP: never call submit_mock_commission.
 
-Report once the payment outcome is known (approved, denied or never requested), under 180 words: decision and amount from compile_review; per exception ref its reason, fee questioned and source path; bank detail versus control; payment outcome; next step. Money moved only if get_receipt shows a receipt. If denied, say no money moved and the controller reviews it manually.`;
+Report once the payment outcome is known (approved, denied or never requested), under 180 words: decision; each compile_review /projection total by its field name (gross, earned, net_bill, due, dispute); per exception ref its reason, fee questioned and source path; the bank control and invoice balance formulas quoted verbatim from compile_review evidence; payment outcome; next step. Money moved only if get_receipt shows a receipt. If denied, say no money moved and the controller reviews it manually.`;
 
 /** Short hash of the saved instructions, recorded with every run so traces name the prompt they used. */
 export const promptVersion = createHash("sha256")
