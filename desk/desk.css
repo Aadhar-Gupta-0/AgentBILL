@@ -70,8 +70,8 @@ html[data-theme="paper"] .tab[data-state="PENDING"] small { color: var(--ink); }
 .switch[aria-checked="true"] .sun { color: var(--on-hi); transform: rotate(60deg); }
 .switch:active .knob { width: 26px; }
 .switch[aria-checked="true"]:active .knob { transform: translateX(22px); }
-::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: wipe 560ms cubic-bezier(0.65, 0, 0.35, 1); }
+html.wiping::view-transition-old(root) { animation: none; }
+html.wiping::view-transition-new(root) { animation: wipe 560ms cubic-bezier(0.65, 0, 0.35, 1); }
 @keyframes wipe { from { clip-path: circle(0 at var(--vx) var(--vy)); } to { clip-path: circle(150vmax at var(--vx) var(--vy)); } }
 
 /* ---------- surfaces ---------- */
@@ -279,28 +279,88 @@ i.timing { background: var(--mute-fill); }
 .peek-note[data-tone="ok"] { color: var(--teal); }
 .peek-note[data-tone="block"] { color: var(--red); }
 
+/* ---------- homepage shell ----------
+   Nothing is running yet, so there is no rail: its logo and theme switch sit in a top bar.
+   Starting a case folds that bar down into the side rail (view transition, see app.js). */
+@media (min-width: 901px) {
+  body[data-screen="launch"] { grid-template-columns: minmax(0, 1fr); }
+  [data-screen="launch"] .rail { position: fixed; inset: 0 0 auto 0; z-index: 3; height: 60px; flex-direction: row; align-items: center; gap: 16px; padding: 0 32px; border: 0; }
+  [data-screen="launch"] .brand { padding: 0; }
+  [data-screen="launch"] .tabs { display: none; }
+  [data-screen="launch"] .rail-foot { margin: 0 0 0 auto; padding: 0; gap: 16px; }
+  [data-screen="launch"] .launcher { padding-top: 54px; padding-bottom: 12px; }
+  [data-screen="launch"] .rail { height: 52px; }
+}
+html.docking .rail { view-transition-name: rail; }
+html.docking main { view-transition-name: stage; }
+html.docking .drawer { view-transition-name: drawer; }
+html.docking::view-transition-group(rail) { animation-duration: 640ms; animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1); }
+html.docking::view-transition-old(rail) { animation: vt-fade-out 200ms ease both; }
+html.docking::view-transition-new(rail) { animation: vt-fade-in 320ms ease 320ms both; }
+html.docking::view-transition-old(stage) { animation: vt-out 280ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+html.docking::view-transition-new(stage) { animation: vt-in 560ms var(--ease) 260ms both; }
+html.docking::view-transition-new(drawer) { animation: vt-side 560ms var(--ease) 380ms both; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-24px) scale(0.985); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(36px); } }
+@keyframes vt-side { from { opacity: 0; transform: translateX(60px); } }
+
 /* ---------- launcher ---------- */
-.launcher { width: 100%; max-width: 980px; margin: auto; display: flex; flex-direction: column; gap: 26px; padding: 32px 28px; }
-.launch-head h1 { margin: 0; font: 780 clamp(34px, 4.6vw, 58px)/1.08 var(--display); letter-spacing: -0.04em; text-wrap: balance; }
-.launch-head h1 .mark { --s: var(--hi); --on-s: var(--on-hi); }
-.launch-head > p:last-child { margin-top: 16px; max-width: 60ch; font-size: 16.5px; line-height: 1.5; color: var(--ink-2); }
+[data-screen="launch"] main { position: relative; overflow-x: hidden; }
+.launcher { position: relative; width: 100%; max-width: 1240px; margin: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px 32px; }
+/* A cropped rupee sign as flat backdrop. It drifts a little with the pointer (app.js). */
+.launch-glyph { position: absolute; right: -40px; top: -150px; z-index: 0; font: 800 640px/1 var(--display); color: var(--well); pointer-events: none; user-select: none; transition: transform 600ms var(--ease); }
+.launcher > :not(.launch-glyph) { position: relative; z-index: 1; }
+.launch-head { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: center; }
+.launch-title { margin: 0; font: 780 clamp(32px, 3.6vw, 47px)/1.05 var(--display); letter-spacing: -0.04em; }
+.h1-line { display: block; }
+.launch-title .mark { --s: var(--hi); --on-s: var(--on-hi); }
+.launch-lede { max-width: 58ch; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.hows { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; }
+.how { position: relative; display: flex; flex-direction: column; gap: 2px; padding-right: 14px; font-size: 13px; color: var(--ink-2); }
+.how b { font-size: 14px; font-weight: 700; color: var(--ink); }
+.how-dot { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 6px; border-radius: 50%; background: var(--ink); color: var(--paper); position: relative; z-index: 1; }
+.how:not(:last-child)::after { content: ""; position: absolute; left: 34px; right: 4px; top: 14px; height: 2px; background: var(--line-2); transform-origin: left; }
+.example { margin: 0; padding: 12px 16px; background: var(--paper); border: 1px solid var(--line-2); border-radius: 14px; display: flex; flex-direction: column; gap: 7px; }
+.example figcaption { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.example-tag { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1.5px dashed var(--amber-line); color: var(--amber); white-space: nowrap; }
+.ex-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+.ex-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.ex-value { font: 760 20px/1.2 var(--display); letter-spacing: -0.03em; }
+.ex-bar { grid-column: 1 / -1; height: 8px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+.ex-bar i { display: block; height: 100%; min-width: 6px; border-radius: 3px; background: var(--ink); transform-origin: left; }
+.ex-row[data-tone="ok"] .ex-bar i { background: var(--teal); }
+.ex-row[data-tone="ok"] .ex-value { position: relative; z-index: 0; padding: 0 6px; margin-right: -6px; color: var(--on-hi); }
+.ex-row[data-tone="ok"] .ex-value::before { content: ""; position: absolute; inset: 1px 0; z-index: -1; border-radius: 4px; background: var(--hi); transform-origin: left; }
+.example-note { font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+/* What every audit checks, as one slow band. It pauses when you point at it. */
+.ticker { overflow: hidden; border-block: 1px solid var(--line-2); margin-inline: -32px; padding: 9px 0; }
+.ticker-track { display: flex; width: max-content; animation: ticker 36s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.ticker-copy { display: flex; }
+.tick { display: inline-flex; align-items: center; gap: 7px; padding-right: 34px; font-size: 13.5px; font-weight: 650; white-space: nowrap; color: var(--ink-2); }
+.tick .ab-icon { color: var(--teal); stroke-width: 2.2; }
+@keyframes ticker { to { transform: translateX(-50%); } }
 .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.lane-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--well); border: 1px solid var(--line-2); border-radius: 12px; min-width: 0; }
+.lane-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--well); border: 1px solid var(--line-2); border-radius: 14px; min-width: 0; transition: transform var(--std) var(--ease), border-color var(--quick) ease; }
+@media (hover: hover) { .lane-card:hover { transform: translateY(-3px); border-color: var(--ink); } }
 .lane-head { display: flex; align-items: center; gap: 12px; }
 .lane-head .letter { width: 32px; height: 32px; font-size: 15px; border-radius: 8px; }
 .lane-head h2 { font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 .lane-head p { font-size: 13px; color: var(--ink-3); }
-.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 148px; padding: 16px; border: 2px dashed var(--line-2); border-radius: var(--r-2); background: var(--paper); cursor: pointer; text-align: center; transition: border-color var(--quick) ease, background var(--std) ease; }
-.drop > .ab-icon { width: 24px; height: 24px; color: var(--ink-3); margin-bottom: 6px; transition: transform var(--std) var(--thunk), color var(--quick) ease; }
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 70px; padding: 8px; border: 2px dashed var(--line-2); border-radius: var(--r-2); background: var(--paper); cursor: pointer; text-align: center; transition: border-color var(--quick) ease, background var(--std) ease; }
+.drop > .ab-icon { width: 22px; height: 22px; color: var(--ink-3); margin-bottom: 4px; transition: transform var(--std) var(--thunk), color var(--quick) ease; }
 .drop-name { font-weight: 650; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drop-sub { font-size: 13px; color: var(--ink-3); }
 .drop[data-filled] { border-style: solid; }
 .drop[data-sheet] { padding: 0; border: 0; background: none; align-items: stretch; }
 .drop[data-over] { border-color: var(--ink); background: var(--hi); color: var(--on-hi); }
-.drop[data-over] > .ab-icon { transform: translateY(-5px); color: var(--hi); }
+.drop[data-over] > .ab-icon, .drop[data-over] .drop-sub { color: var(--on-hi); }
+.drop[data-over] > .ab-icon { transform: translateY(-5px); }
 input:focus-visible + .drop { outline: 2px solid var(--hi); outline-offset: 3px; }
 @media (hover: hover) { .drop:hover { border-color: var(--ink-3); } .drop:hover > .ab-icon { transform: translateY(-3px); } }
-/* A loaded file becomes an invoice sheet, so you can see it is the right one. */
+/* A loaded file is shown as its invoice lines, so you can see it is the right one. */
 .sheet { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px 12px; background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-2); text-align: left; }
 .sheet-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 6px; margin-bottom: 3px; border-bottom: 2px solid var(--ink); }
 .sheet-head b { font: 750 17px var(--display); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -327,6 +387,12 @@ input:focus-visible + .drop { outline: 2px solid var(--hi); outline-offset: 3px;
 .spinner { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--line-2); border-top-color: var(--hi); animation: spin 0.55s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* Count-up overlay: the real text stays in the DOM (and in the accessible name) but is not
+   painted while data-show is set; the moving digits are generated content with empty alt text. */
+[data-show] { position: relative; -webkit-text-fill-color: transparent; }
+[data-show]::after { content: attr(data-show); content: attr(data-show) / ""; position: absolute; inset: 0; padding: inherit; text-align: inherit; white-space: nowrap; -webkit-text-fill-color: currentColor; }
+.ex-value[data-show]::after { text-align: right; }
+
 /* ---------- motion ----------
    One authored moment: when a result lands, the highlighter is drawn across the amount while
    the figures count up (app.js) and the funnel meters fill. Everything is already visible
@@ -337,7 +403,48 @@ main[data-fresh] .mark::before { animation: sweep 520ms cubic-bezier(0.65, 0, 0.
 main[data-fresh] .mark { animation: ink 520ms cubic-bezier(0.65, 0, 0.35, 1) both; }
 main[data-fresh] .meter i { animation: sweep 650ms cubic-bezier(0.65, 0, 0.35, 1) both; }
 
+/* The launcher is the one place with a staged entrance: it is the first thing anyone sees.
+   --t0 is 0 normally and the opening's hold time on a cold start. */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes line-up { from { transform: translateY(105%); } }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } }
+@keyframes drift-in { from { opacity: 0; transform: translate(60px, -30px) rotate(8deg); } }
+body { --t0: 0ms; }
+body.opening { --t0: 1000ms; }
+main[data-fresh] .launcher .mark, main[data-fresh] .launcher .mark::before { animation: none; }
+main[data-fresh] .h1-line { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+main[data-fresh] .h1-line:first-child { animation: rise 700ms var(--ease) var(--t0) both; }
+main[data-fresh] .launch-lede { animation: rise 700ms var(--ease) calc(var(--t0) + 120ms) both; }
+main[data-fresh] .how { animation: rise 600ms var(--ease) both; animation-delay: calc(var(--t0) + 240ms + var(--n, 0) * 110ms); }
+main[data-fresh] .how-dot { animation: pop 420ms var(--thunk) both; animation-delay: calc(var(--t0) + 300ms + var(--n, 0) * 110ms); }
+main[data-fresh] .how:not(:last-child)::after { animation: sweep 420ms var(--ease) both; animation-delay: calc(var(--t0) + 420ms + var(--n, 0) * 110ms); }
+main[data-fresh] .how:nth-child(2) { --n: 1; } main[data-fresh] .how:nth-child(3) { --n: 2; }
+main[data-fresh] .example { animation: rise 700ms var(--ease) calc(var(--t0) + 160ms) both; }
+main[data-fresh] .ex-bar i { animation: sweep 900ms cubic-bezier(0.65, 0, 0.35, 1) both; animation-delay: calc(var(--t0) + 380ms + var(--i, 0) * 170ms); }
+main[data-fresh] .ex-row[data-tone="ok"] .ex-value::before { animation: sweep 480ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--t0) + 1500ms) both; }
+main[data-fresh] .ex-row[data-tone="ok"] .ex-value { animation: ink 480ms linear calc(var(--t0) + 1500ms) both; }
+main[data-fresh] .ticker { animation: rise 600ms var(--ease) calc(var(--t0) + 420ms) both; }
+main[data-fresh] .lane-card { animation: rise 700ms var(--ease) calc(var(--t0) + 520ms) both; }
+main[data-fresh] .lane-card + .lane-card { animation-delay: calc(var(--t0) + 620ms); }
+main[data-fresh] .launch-foot { animation: rise 600ms var(--ease) calc(var(--t0) + 760ms) both; }
+main[data-fresh] .launch-glyph { animation: drift-in 1200ms var(--ease) calc(var(--t0) + 100ms) both; }
+main.now[data-fresh] .launcher *, main.now[data-fresh] .launcher *::before, main.now[data-fresh] .launcher *::after { animation-delay: 0ms !important; }
+
+/* Opening sheet: the highlighter fills the screen, the mark is drawn, then the sheet collapses
+   into the highlight behind the headline (app.js animates the clip). */
+.intro { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; gap: 22px; background: var(--hi); color: var(--on-hi); cursor: pointer; font: 780 64px/1 var(--display); letter-spacing: -0.04em; }
+.intro svg { width: 84px; height: 84px; animation: pop 520ms var(--thunk) 80ms both; }
+.intro rect { fill: var(--on-hi); }
+.intro path { fill: none; stroke: var(--hi); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: draw 420ms cubic-bezier(0.65, 0, 0.35, 1) 420ms both; }
+.intro span { overflow: hidden; animation: wordmark 560ms var(--ease) 300ms both; }
+.intro > * { transition: opacity 180ms ease, transform 260ms var(--ease); }
+.intro.out > * { opacity: 0; transform: scale(0.94); }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* "from" only, so the finished animation does not pin opacity and the mark can fade out. */
+@keyframes wordmark { from { opacity: 0; transform: translateX(-24px); clip-path: inset(0 100% 0 0); } }
+
 /* ---------- narrower screens ---------- */
+@media (max-width: 1100px) { .launch-head { grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; } }
 @media (max-width: 1240px) {
   body, body:not([data-screen="desk"]) { grid-template-columns: 208px minmax(0, 1fr); }
   .drawer { position: fixed; inset: 0 0 0 auto; width: min(430px, 100vw); z-index: 20; border-left: 1px solid var(--line-2); transform: translateX(100%); visibility: hidden; transition: transform var(--slow) cubic-bezier(0.32, 0.72, 0, 1), visibility 0s var(--slow); }
@@ -367,6 +474,10 @@ main[data-fresh] .meter i { animation: sweep 650ms cubic-bezier(0.65, 0, 0.35, 1
   .split-src { margin-left: 0; flex-basis: 100%; }
   .lanes { grid-template-columns: 1fr; } .launch-foot { flex-direction: column; align-items: stretch; }
   .launcher { padding: 20px 16px; gap: 20px; }
+  .launch-head { grid-template-columns: 1fr; gap: 20px; }
+  .ticker { margin-inline: -16px; }
+  .launch-glyph { font-size: 380px; right: -60px; top: -70px; }
+  .intro { font-size: 40px; gap: 14px; } .intro svg { width: 56px; height: 56px; }
 }
 @media (max-width: 600px) {
   body { font-size: 15px; }
@@ -387,7 +498,9 @@ main[data-fresh] .meter i { animation: sweep 650ms cubic-bezier(0.65, 0, 0.35, 1
   .node-value { font-size: 16px; }
   .step b { font-size: 23px; }
   .drawer { width: 100vw; border-left: 0; }
-  .launch-head h1 { font-size: 34px; }
+  .launch-title { font-size: 34px; }
+  .hows { grid-template-columns: 1fr; gap: 12px; } .how:not(:last-child)::after { display: none; }
+  .how { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 10px; } .how-dot { margin: 0; } .how span:last-child { flex-basis: 100%; padding-left: 40px; }
   .sheet-head small { display: none; }
   .ghost, .btn { min-height: 40px; }
   .switch { height: 34px; } .switch .knob { top: 5px; }
@@ -395,5 +508,6 @@ main[data-fresh] .meter i { animation: sweep 650ms cubic-bezier(0.65, 0, 0.35, 1
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .tab[data-live]::after { width: 100%; opacity: 0.6; transform: none; }
-  ::view-transition-new(root) { animation: none; }
+  .ticker-track { animation: none; flex-wrap: wrap; width: auto; row-gap: 6px; padding-inline: 16px; } .ticker-copy { display: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

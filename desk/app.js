@@ -32,6 +32,7 @@ let drawer = false; // only matters on narrow screens, where the evidence panel 
 let server = null; // null = not contacted, true = last request answered, false = unreachable
 
 const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
 const clock = () => new Date().toLocaleTimeString("en-IN", { hour12: false });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -256,17 +257,75 @@ function laneCard(l) {
 }
 
 /* ---------- launcher ---------- */
+// The worked example from the README input card. Shown as an illustration of what an audit
+// finds; it is labelled as an example and is never a result.
+const EXAMPLE = [
+  ["Vendor says recovered", 150000, null],
+  ["Bank actually received", 95000, null],
+  ["Counts for commission", 75000, null],
+  ["Commission earned at 10%", 7500, "ok"],
+];
+const CHECKS = ["Assignment dates", "Bank settlements", "Reversals", "Pending money", "Repeat claims", "Batch control total", "Posted credits", "Earlier payments", "Contract terms", "Part-payment rule"];
 function launcher() {
   const ready = Object.values(lanes).filter((l) => l.phase === "ready");
+  const how = (n, glyph, title, text) =>
+    h("li.how", null, h("span.how-dot", null, icon(glyph)), h("b", null, n + " · " + title), h("span", null, text));
+  const ticks = () => CHECKS.map((c) => h("span.tick", null, icon("check"), c));
   return h("div.launcher", null,
+    h("span.launch-glyph", { "aria-hidden": "true" }, "₹"),
+    h("h1.launch-title", null, h("span.h1-line", null, "Did the collections provider "), h("span.h1-line", null, h("span.mark", null, "earn its fee?"))),
     h("header.launch-head", null,
-      h("h1", null, "Did the collections provider ", h("span.mark", null, "earn its fee?")),
-      h("p", null, "Load one success-fee invoice per lane. Payments here are mock only. AgentBill checks every claimed recovery against the assignment register, bank settlements and payment history, then brings any payable amount to you for approval in TrueForge.")),
+      h("div.launch-copy", null,
+        h("p.launch-lede", null, "Load one success-fee invoice per lane. AgentBill checks every claimed recovery against the assignment register, bank settlements and payment history, then brings any payable amount to you for approval in TrueForge. Payments here are mock only."),
+        h("ol.hows", { "aria-label": "How an audit runs" },
+          how(1, "doc", "It investigates", "The agent picks which records to read."),
+          how(2, "sort", "Code calculates", "Every rupee comes from typed rules."),
+          how(3, "lock", "You approve", "Nothing is paid without you."))),
+      h("figure.example", { "aria-label": "Illustrative example of what an audit finds" },
+        h("figcaption", null, h("b", null, "What an audit finds"), h("span.example-tag", null, "Example, not a result")),
+        EXAMPLE.map(([label, value, tone], i) =>
+          h("div.ex-row", { "data-tone": tone, style: { "--i": String(i) } },
+            h("span.ex-label", null, label),
+            h("b.ex-value", { "data-count": value }, inr(value)),
+            h("span.ex-bar", null, h("i", { style: { width: (value / EXAMPLE[0][1]) * 100 + "%" } })))),
+        h("p.example-note", null, "Of ₹1,50,000 claimed, ₹20,000 came in before assignment, ₹30,000 was reversed and ₹25,000 is still pending."))),
+    h("div.ticker", { role: "group", "aria-label": "What every audit checks" },
+      h("div.ticker-track", null, ticks(), h("span.ticker-copy", { "aria-hidden": "true" }, ticks()))),
     h("div.lanes", null, laneCard(lanes.a), laneCard(lanes.b)),
     h("footer.launch-foot", null,
       h("button.btn", { type: "button", "data-primary": true, "data-k": "start-both", disabled: !ready.length, onclick: () => ready.forEach(launch) },
         ready.length === 2 ? "Start both investigations" : ready.length === 1 ? `Start investigation ${ready[0].key.toUpperCase()}` : "Start investigations"),
       h("p", null, "Both cases run in separate sessions with the same fixed instruction. Whether a run is a live model or a scripted fixture is reported by the server and shown on the case.")));
+}
+
+// Opening: a full-screen highlighter sheet with the mark drawn on it, which then collapses
+// into the highlight behind "earn its fee?". Any click or key skips it; it can never stick.
+function intro() {
+  const mark = $("view").querySelector(".launch-title .mark");
+  if (!mark || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg"), box = document.createElementNS(NS, "rect"), tick = document.createElementNS(NS, "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  for (const [k, v] of [["width", "24"], ["height", "24"], ["rx", "5"]]) box.setAttribute(k, v);
+  tick.setAttribute("d", "M6.5 12.5l3.8 3.8L17.5 8.5"); tick.setAttribute("pathLength", "1");
+  svg.append(box, tick);
+  const sheet = h("div.intro", { "aria-hidden": "true" }, svg, h("span", null, "AgentBill"));
+  const done = () => { sheet.remove(); $("view").classList.add("now"); removeEventListener("keydown", done); };
+  sheet.addEventListener("click", done);
+  addEventListener("keydown", done);
+  document.body.append(sheet);
+  const HOLD = 950;
+  setTimeout(() => {
+    if (!sheet.isConnected) return;
+    const r = mark.getBoundingClientRect();
+    sheet.classList.add("out");
+    sheet.animate(
+      [{ clipPath: "inset(0px 0px 0px 0px round 0px)" },
+       { clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 6px)` }],
+      { duration: 760, easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }).onfinish = () => sheet.remove();
+  }, HOLD);
+  setTimeout(() => sheet.remove(), 3000);
+  return HOLD;
 }
 
 /* ---------- workspace ---------- */
@@ -507,23 +566,38 @@ function tabs() {
   });
 }
 
-// Figures count up once when a result lands. The final text is already in the DOM, so a
-// repaint mid-count simply shows the served value.
-function countUp(scope) {
+// Figures count up once when a result lands. The count is visual only: the element's text is
+// always the served value, and the moving digits are drawn by CSS from data-show (desk.css),
+// so neither the page text nor the accessible name ever holds a half-counted amount.
+// The verdict headline is excluded: it shows its final amount from the first frame.
+function countUp(scope, delay = 0) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const start = performance.now(), dur = 650;
-  const els = [...scope.querySelectorAll("[data-count]")].map((el) => [el, Number(el.dataset.count)]).filter(([, n]) => n > 0);
-  for (const [el] of els) el.textContent = inr(0);
+  const start = performance.now() + delay, dur = delay ? 1100 : 650;
+  const els = [...scope.querySelectorAll("[data-count]")].filter((el) => !el.closest(".hero-line"))
+    .map((el) => [el, Number(el.dataset.count)]).filter(([, n]) => n > 0);
+  for (const [el] of els) el.dataset.show = inr(0);
   (function tick(now) {
-    const t = Math.min(1, (now - start) / dur), k = 1 - Math.pow(1 - t, 4);
-    for (const [el, n] of els) if (el.isConnected) el.textContent = inr(t === 1 ? n : Math.round(n * k));
+    const t = Math.min(1, Math.max(0, now - start) / dur), k = 1 - Math.pow(1 - t, 4);
+    for (const [el, n] of els) if (t === 1) delete el.dataset.show; else el.dataset.show = inr(Math.round(n * k));
     if (t < 1) requestAnimationFrame(tick);
   })(start);
+  // Belt and braces: if frames stop (hidden tab), the overlay still goes away.
+  setTimeout(() => { for (const [el] of els) delete el.dataset.show; }, delay + dur + 400);
 }
 
 /* ---------- paint: each region rebuilds only when its own inputs changed ---------- */
-let lastRail = "", lastView = "", lastFresh = "";
+let lastRail = "", lastView = "", lastFresh = "", opening = 0, lastScreen = null;
+// Moving between the homepage and a running case is a view transition: the top bar folds
+// into the side rail and the workspace rises in. Every other repaint is immediate.
 function paint() {
+  const home = !Object.values(lanes).some((x) => x.runId || x.phase === "posting");
+  const moved = lastScreen !== null && lastScreen !== home;
+  lastScreen = home;
+  if (!moved || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return render();
+  root.classList.add("docking");
+  document.startViewTransition(render).finished.finally(() => root.classList.remove("docking"));
+}
+function render() {
   const keep = document.activeElement?.dataset?.k;
   const all = Object.values(lanes), l = lanes[active], started = all.some((x) => x.runId || x.phase === "posting");
   const showPanel = started && !!l.snap;
@@ -544,7 +618,7 @@ function paint() {
     $("view").toggleAttribute("data-fresh", fresh !== lastFresh);
     lastFresh = fresh;
     $("view").replaceChildren(...[started ? caseView(l) : launcher()].flat(Infinity).filter(Boolean));
-    if ($("view").hasAttribute("data-fresh")) countUp($("view"));
+    if ($("view").hasAttribute("data-fresh")) countUp($("view"), started ? 0 : opening);
   }
   $("drawer").hidden = !showPanel;
   if (showPanel) {
@@ -563,7 +637,6 @@ $("panel").addEventListener("ab:pointer", (e) => { lanes[active].peek = e.detail
 $("panel").addEventListener("ab:select", (e) => select(lanes[active], e.detail.ref, true));
 $("to-totals").addEventListener("click", () => select(lanes[active], null, true));
 $("drawer-close").addEventListener("click", () => { drawer = false; paint(); });
-const root = document.documentElement;
 $("theme").setAttribute("aria-checked", String(root.dataset.theme === "paper"));
 $("theme").addEventListener("click", (e) => {
   const paper = root.dataset.theme !== "paper";
@@ -577,7 +650,8 @@ $("theme").addEventListener("click", (e) => {
   const box = e.currentTarget.getBoundingClientRect();
   root.style.setProperty("--vx", box.left + box.width / 2 + "px");
   root.style.setProperty("--vy", box.top + box.height / 2 + "px");
-  document.startViewTransition(apply);
+  root.classList.add("wiping");
+  document.startViewTransition(apply).finished.finally(() => root.classList.remove("wiping"));
 });
 $("tabs").addEventListener("keydown", (e) => {
   if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
@@ -597,4 +671,16 @@ document.addEventListener("keydown", (e) => {
 for (const type of ["dragover", "drop"]) window.addEventListener(type, (e) => e.preventDefault());
 
 restore();
+// The opening plays only on a cold start with no case to restore.
+if (!Object.values(lanes).some((l) => l.runId) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  opening = 1250;
+  document.body.classList.add("opening");
+  setTimeout(() => document.body.classList.remove("opening"), 4000);
+}
+// The backdrop rupee sign drifts a few pixels against the pointer.
+$("view").addEventListener("pointermove", (e) => {
+  const g = $("view").querySelector(".launch-glyph");
+  if (g) g.style.transform = `translate(${(0.5 - e.clientX / innerWidth) * 26}px, ${(0.5 - e.clientY / innerHeight) * 18}px)`;
+});
 paint();
+if (opening) intro();
