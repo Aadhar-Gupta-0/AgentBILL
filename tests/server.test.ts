@@ -633,3 +633,36 @@ test("a REVIEW run with no human decision is INCOMPLETE, whatever the runtime re
     assert.ok(x.error);
   }
 });
+
+test("D8: a human denial stays DENIED when the runtime ends with its own status", async () => {
+  // TEST DOUBLE: the model retries the payment after a human denial and the
+  // runtime ends the run with terminal status "DENIED" (or anything else).
+  const statuses = ["DENIED", "failed", "done"];
+  const audits: Audit[] = [];
+  const runner: Runner = async (a, onEvent) => {
+    const status = statuses[audits.push(a) - 1];
+    for (const t of ["read_invoice", "read_terms", "read_history"]) a.read(t);
+    for (const t of ["get_assignments", "get_bank_summary"])
+      a.read(t, refsOf(a.x));
+    a.read("read_bank_control");
+    a.read("compile_review");
+    onEvent({ kind: "pending", callId: "c1" });
+    onEvent({ kind: "decision", choice: "deny" });
+    // The retried write must be refused by the audit itself.
+    assert.throws(() => a.post(a.review!), /BLOCKED/);
+    onEvent({ kind: "terminal", status });
+    return { status, choice: "deny" };
+  };
+  const s = await boot(runner);
+  for (const status of statuses) {
+    const id = await s.post("01-clean");
+    const x = await s.until(id, "DENIED", "INCOMPLETE", "STALE", "SUBMITTED");
+    assert.equal(x.state, "DENIED", status);
+    assert.equal(x.error, null, status);
+    assert.equal(x.receipt, null, status);
+    assert.equal(x.ceiling, 0, status);
+    assert.ok(x.projection && "due" in x.projection);
+    assert.equal(x.projection.due, 5000);
+  }
+  for (const a of audits) assert.equal(a.receipt(), null);
+});

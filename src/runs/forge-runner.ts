@@ -3,7 +3,13 @@ import { run } from "../forge.ts";
 import type { Audit } from "../audit.ts";
 import type { RunEvent, RunResult, Runner } from "./types.ts";
 
-type Model = { url: string; key: string; id: string };
+// params are optional provider parameters that run() forwards to TrueForge.
+export type Model = {
+  url: string;
+  key: string;
+  id: string;
+  params?: Record<string, unknown>;
+};
 // Agreed v1 signature: worker 1 adds onEvent as argument 6 of run(). Until
 // that lands the extra argument is ignored by the five-argument run(), so
 // PENDING and the session link only appear once ab/runtime is merged.

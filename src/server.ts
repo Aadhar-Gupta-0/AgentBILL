@@ -9,6 +9,7 @@ import { mkdirSync } from "node:fs";
 import { extname, resolve, sep } from "node:path";
 import { FormatError, LIMIT, intake } from "./runs/intake.ts";
 import { Runs } from "./runs/store.ts";
+import type { Model } from "./runs/forge-runner.ts";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -170,13 +171,26 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
 // npm run desk (live, approved provider from .env) · npm run desk:fixture
 if (import.meta.main) {
   const fixture = process.argv.includes("--fixture");
-  const { MODEL_BASE_URL: url, MODEL_ID: id, MODEL_API_KEY: key } = process.env;
+  const {
+    MODEL_BASE_URL: url,
+    MODEL_ID: id,
+    MODEL_API_KEY: key,
+    MODEL_PARAMS: rawParams,
+  } = process.env;
   if (!fixture && (!url || !id || !key))
     throw Error(
       "Set MODEL_BASE_URL, MODEL_ID and MODEL_API_KEY in .env for npm run desk. npm run desk:fixture uses the deterministic protocol provider.",
     );
   if (!fixture && new URL(url!).protocol !== "https:")
     throw Error("Live provider must use HTTPS");
+  // Same handling as src/main.ts so desk and terminal runs share settings:
+  // optional provider parameters, e.g. {"maxTokens":2048,"temperature":0}.
+  let params: Model["params"];
+  if (rawParams) {
+    params = JSON.parse(rawParams);
+    if (!params || typeof params !== "object" || Array.isArray(params))
+      throw Error("MODEL_PARAMS must be a JSON object");
+  }
   const port = Number(process.env.DESK_PORT ?? 4173);
   if (!Number.isInteger(port) || port < 1024 || port > 65535)
     throw Error("DESK_PORT must be an integer from 1024 to 65535");
@@ -189,9 +203,9 @@ if (import.meta.main) {
   const fake = fixture
     ? await (await import("../tests/provider.ts")).provider()
     : undefined;
-  const model = fake
+  const model: Model = fake
     ? { url: fake.url, id: "fixture", key: "fixture" }
-    : { url: url!, id: id!, key: key! };
+    : { url: url!, id: id!, key: key!, params };
   const runs = new Runs({
     runner: forgeRunner(rt.client, model, rt.baseUrl),
     mode: fixture ? "fixture" : "live",

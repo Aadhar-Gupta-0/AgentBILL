@@ -214,7 +214,11 @@ export class Runs {
       else if (a.stale || (entry.pending && Date.now() > a.expires))
         state = "STALE";
       else state = entry.pending && !entry.choice ? "PENDING" : "RUNNING";
-    } else if (a.stale) state = "STALE";
+    } else if (entry.choice === "deny")
+      // A recorded human refusal with no receipt is DENIED whatever status
+      // the runtime ends with, including its own "DENIED" after a retry.
+      state = "DENIED";
+    else if (a.stale) state = "STALE";
     else if (entry.failed || entry.status !== "done" || !last) {
       state = "INCOMPLETE";
       error = a.incomplete ? MESSAGES.repairs : MESSAGES.fault;
@@ -223,7 +227,6 @@ export class Runs {
       error = MESSAGES.repairs;
     } else if ("stop" in last) state = "STOP";
     else if (action !== "REVIEW") state = action!;
-    else if (entry.choice === "deny") state = "DENIED";
     else {
       state = "INCOMPLETE";
       error = entry.choice ? MESSAGES.noReceipt : MESSAGES.noRequest;
