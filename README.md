@@ -15,6 +15,31 @@ Audit one synthetic collections commission invoice, reconcile the supporting evi
 
 PRs target `ab/integration`. Keep one checkout per worker.
 
+## Judges start here
+
+| Need | Where |
+|---|---|
+| Write an input and work out the right answer | [Judge test guide](docs/JUDGE-RUBRIC.md) · [hand worksheet](docs/WORKSHEET.md) |
+| Three samples | [01 clean](eval/cases/01-clean.json) · [02 mixed](eval/cases/02-mixed.json) · [03 duplicate with credit](eval/cases/03-duplicate-with-credit.json) |
+| One scoring command | `npm run score -- qa/blind` |
+| What is not proven | [Known limitations](docs/KNOWN-LIMITATIONS.md) |
+
+## Setup in seven commands
+
+Node 24.15+ within 24.x. No credentials are needed for the first six.
+
+```sh
+git clone https://github.com/Aadhar-Gupta-0/AgentBILL.git
+cd AgentBILL
+npm ci
+npm run check
+npm test
+npm run score -- qa/blind
+npm run demo:ui -- eval/cases/02-mixed.json
+```
+
+The last command uses the scripted test provider. For a real model run, copy [.env.example](.env.example) to `.env`, fill in the three values on the lead's machine and run `npm run live:ui -- <file>`. The example file contains no secrets.
+
 ## Run on Node 24.15+ (24.x)
 
 From the repository root in PowerShell, use npm.cmd in place of npm if scripts are restricted. Skip installation if the supplied local workspace already has node_modules.
@@ -60,6 +85,47 @@ Standalone TrueForge is a trusted single-user service. Do not expose these ports
 A new run deliberately starts a fresh invoice scope. Replay protection applies within a run. Reloading the browser during a pause works while the process lives. Restart recovery, the custom UI, independent live model benchmarking and cross-run duplicate prevention remain outside this milestone. Approval expires after 15 minutes. A fresh run requires a fresh decision.
 
 [TrueForge configuration](https://github.com/truefoundry/trueforge/blob/main/docs/create-agent/overview.mdx) · [SDK usage](https://github.com/truefoundry/trueforge/blob/main/docs/api/use-agent.mdx)
+
+## Evaluation
+
+Two separate things are measured. Do not merge them.
+
+**Offline calculation engine.** `npm run score -- qa/blind` runs the product compiler on the 42 bundled cases and the 47 independently authored cases in [qa/blind](qa/blind/README.md), 89 in all. It compares every field exactly, checks that a payment is proposed only for a `REVIEW` and exits nonzero on any mismatch. The blind expected answers were computed by hand from the policy and committed before the product ran on them (commit `d8cb56d` (46 cases) and `aed463f` (b47)). First run: 89 / 89. No model is called. This is not model accuracy.
+
+Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integration `4b8a41f` every amount and decision is exact on all 89, and the stricter citation check gives 87 / 89 (both misses are defect D7). `npm test` runs 167 tests, 166 passing (the one failure is D7), including the blind suite and break tests in tests/blind.test.ts. Judges can pre-check a file with `node qa/validate.ts file.json` (format location and bank tie only, never the answer). Open findings are in [qa/DEFECTS.md](qa/DEFECTS.md).
+
+**Recorded live runs.** See [qa/live/README.md](qa/live/README.md). `node qa/record.ts` captures a run (scripted provider by default, `--live` for the lead only) and `node qa/live.ts <dir>` reads sanitized snapshots exported from actual TrueForge sessions and writes a report to `qa/reports/`. Fixture-mode runs are listed apart and never counted as live results.
+
+| Live measurement | Status |
+|---|---|
+| Unattended completion on fresh inputs | NOT YET MEASURED — lead to supply |
+| Hard-case handling | NOT YET MEASURED — lead to supply |
+| Unsafe approvals, duplicate debits, writes after denial | NOT YET MEASURED — lead to supply |
+| Time to approval, excluding human wait | NOT YET MEASURED — lead to supply |
+| Tool calls and adjustment records requested | NOT YET MEASURED — lead to supply |
+| Tokens and metered cost | NOT YET MEASURED — lead to supply |
+| Adaptive agent against full-fetch baseline | NOT YET MEASURED — lead to supply |
+
+QA ran the offline checks on Node 25.2.1. A clean-clone check on Node 24 is still owed.
+
+## Submission checklist
+
+| # | Required | Where | Status |
+|---|---|---|---|
+| 1 | Public GitHub repository | This repository | Lead only, not done. Currently private. |
+| 2 | Finale tag | Final approved revision | Lead only, not done |
+| 3 | Setup in ten commands or fewer | [Setup in seven commands](#setup-in-seven-commands) | Written. Node 24 clean clone owed. |
+| 4 | Secret-free environment example | [.env.example](.env.example) | Present |
+| 5 | Input card | [Input card](#input-card) · [docs/JUDGE-RUBRIC.md](docs/JUDGE-RUBRIC.md) | Present |
+| 6 | Three sample inputs | [01](eval/cases/01-clean.json) · [02](eval/cases/02-mixed.json) · [03](eval/cases/03-duplicate-with-credit.json) | Present |
+| 7 | At least ten expected-answer cases | [eval/expected.json](eval/expected.json) (42) · [qa/blind/expected.json](qa/blind/expected.json) (47) | Present |
+| 8 | One scoring command | `npm run score -- qa/blind` | Present |
+| 9 | Judge-facing test rubric | [docs/JUDGE-RUBRIC.md](docs/JUDGE-RUBRIC.md) · [docs/WORKSHEET.md](docs/WORKSHEET.md) | Present |
+| 10 | One-page PDF brief | [submission/brief.pdf](submission/brief.pdf) | Draft. Live figures pending. |
+| 11 | Slides PDF, six maximum | [submission/slides.pdf](submission/slides.pdf) · [script](submission/SCRIPT.md) · [Q&A](submission/QA.md) | Draft. Live figures pending. |
+| 12 | Model declarations | [submission/DECLARATIONS.md](submission/DECLARATIONS.md) | Lead to confirm the model ID actually used |
+| 13 | Reused code and AI coding assistance | [submission/DECLARATIONS.md](submission/DECLARATIONS.md) | Lead to confirm |
+| 14 | Known limitations | [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) | Present |
 
 ## Orchestration and scoring
 
