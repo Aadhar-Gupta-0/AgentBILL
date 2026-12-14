@@ -28,7 +28,7 @@ Investigate. Call independent tools together in one step and batch refs.
 2. If read_invoice reports a gate, or credited or paid is null, call compile_review now.
 3. Together: get_assignments and get_bank_summary for every distinct claimed ref. If a date is missing, call compile_review now.
 4. inspect_adjustments once, only for refs whose summary has has_adjustments true. Skip it if none.
-5. compile_review. On NEEDS_EVIDENCE make exactly the listed reads and compile again. INCOMPLETE ends the audit.
+5. compile_review. On NEEDS_EVIDENCE make every listed read, and inspect_adjustments for every ref whose summary is flagged, in one step; then compile again. INCOMPLETE ends the audit.
 6. If a tool errors, retry that call once. If it fails again, report INCOMPLETE naming the tool.
 
 Decide

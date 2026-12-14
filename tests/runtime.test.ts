@@ -498,3 +498,36 @@ test("result carries the final assistant text for the citation check", async () 
   assert.equal(r.output, "Scripted fixture finished.");
   a.db.close();
 });
+
+test("repair round: skipped adjustment detail is recovered in one step and the run still pays once (02)", async () => {
+  // Scripted model skips inspect_adjustments, then on NEEDS_EVIDENCE reads every flagged ref at once
+  // (saved instruction step 5). compile_review lists only the first missing ref per round.
+  const plan: Plan = (v) => {
+    const inv = v.result("read_invoice");
+    const refs = inv ? [...new Set(inv.claims.map((c: any) => c.ref))] : [];
+    if (!v.called.includes("read_invoice"))
+      return [{ name: "read_invoice" }, { name: "read_terms" }, { name: "read_history" }, { name: "read_bank_control" }];
+    if (!v.called.includes("get_bank_summary"))
+      return [{ name: "get_assignments", args: { refs } }, { name: "get_bank_summary", args: { refs } }];
+    const review = v.result("compile_review");
+    if (!review || (review.status === "NEEDS_EVIDENCE" && v.count("compile_review") === 1 && !v.called.includes("inspect_adjustments")))
+      return review
+        ? [{
+            name: "inspect_adjustments",
+            args: {
+              refs: v.result("get_bank_summary").records.filter((r: any) => r.has_adjustments).map((r: any) => r.ref),
+            },
+          }]
+        : [{ name: "compile_review" }];
+    if (review.status === "NEEDS_EVIDENCE") return [{ name: "compile_review" }];
+    if (review.payment && !v.count(write)) return [{ name: write, args: review.payment }];
+    if (review.payment && !v.count("get_receipt")) return [{ name: "get_receipt" }];
+    return "Scripted fixture finished.";
+  };
+  const { a, r } = await go("02-mixed", plan, async () => "allow");
+  assert.equal(a.repairs, 1, "one repair round");
+  assert.deepEqual(r.calls.find((c) => c.tool === "inspect_adjustments")?.args, { refs: ["B", "D", "E"] });
+  assert.equal(r.receipt?.amount, 7500);
+  assert.ok(r.usage.modelCalls <= 8, "batched reads keep model calls low: " + r.usage.modelCalls);
+  a.db.close();
+});
