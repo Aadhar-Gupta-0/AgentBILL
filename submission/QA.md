@@ -8,7 +8,7 @@ Answer in two or three sentences, then stop. Concede the weakness first when the
 The money *is* a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
 
 **2. So what does the model add, measurably?**
-Selective retrieval and an explained trail. We compare it to a full-fetch baseline on the same inputs: [[records fetched, calls, time, tokens]]. If the baseline did as well, that's the honest result.
+A fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows. We do not claim a measured advantage over a fixed join.
 
 **3. Doesn't `compile_review` just hand the agent the answer?**
 It hands back the answer only after the code has seen that the required records were actually read. If the agent skipped something, it gets a list of missing evidence — twice at most, then the run is INCOMPLETE.
@@ -105,7 +105,7 @@ Per run we record tool calls, wall time to the approval request with human waiti
 Unauthenticated synthetic evidence in a single file; no cross-run duplicate control; no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; five lines per invoice.
 
 **31. What's broken right now?**
-Three input-handling defects we found and reported: the CLI prints a stack trace on a malformed file instead of a clean FORMAT message; a non-UTF-8 file raises a TypeError rather than FORMAT; and FORMAT stops don't always carry a location. None produces a payment. [[Fixed in <commit> / still open.]]
+None open; the three we found are fixed. They were input-handling faults: a stack trace on a malformed file, a non-UTF-8 file not reported as FORMAT, and FORMAT stops without a location. Now a UTF-16 file, a missing key, a duplicate key and a decimal amount each give FORMAT with the location, no session starts and nothing is paid. None of them ever produced a payment.
 
 **32. Five lines per invoice — is this a toy?**
 It's sized so a judge can verify every rupee by hand in a couple of minutes. The policy isn't limited to five in principle, but we haven't tested larger files and won't claim it scales.
@@ -117,7 +117,10 @@ Not to pay unattended — and it never does. What it offers is a reconstructable
 Claude Code / Claude assisted with coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. [[Round 1 reuse as declared.]] Details are in DECLARATIONS.md.
 
 **35. What would you improve with another week?**
-Real separate sources with authentication for bank and assignment data; cross-run duplicate control on the ledger; restart-safe approvals; a larger live benchmark against the full-fetch baseline; and fixing the input-error handling properly.
+Real separate sources with authentication for bank and assignment data; cross-run duplicate control on the ledger; restart-safe approvals; and a larger set of live runs on fresh inputs.
 
 **36. If the model route goes down mid-demo?**
 We tell the organizer and show nothing fake. The scripted provider is a test fixture and we won't present it as the judged run.
+
+**37. A judge deletes a field — what happens?**
+The desk rejects the file at upload with FORMAT and the exact location of the missing key, for example `/proofs/0/pending`. No session starts and nothing is paid. That is a safe flag, and it is the correct answer for that input. To test missing evidence instead, keep the key and set its value to `null`.

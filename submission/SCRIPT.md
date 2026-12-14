@@ -53,7 +53,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 >
 > On accuracy we want to be exact about what we know. Offline, the policy code matches all 42 reference cases and all 47 blind cases whose answers a separate evaluator computed by hand and committed before the product ever ran on them. That tests our arithmetic and gates — it is not model accuracy.
 >
-> For the live model: [[N of M fresh inputs correct, unattended]]; [[median seconds to approval]]; [[tool calls and tokens per case]]; [[cost per case]]. Against a baseline that fetches everything: [[comparison — and say so plainly if the baseline did equally well]]."
+> For the live model: [[N of M fresh inputs correct]]; [[tool calls, tokens and cost per case]]; [[unsafe writes]]. A fixed join would compute the same answer; what you just watched is the agent choosing which records to read and explaining the exceptions."
 
 ## 5:15–6:00 · Scope, limits, close (slide 6)
 

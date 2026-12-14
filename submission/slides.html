@@ -41,7 +41,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
 <section class="slide">
   <p class="kicker">AgentBill 2.0 · Forge-a-thon Finale · TrueFoundry × Techfest IIT Bombay</p>
   <div style="margin-top:120px">
-    <h1 style="font-size:58px;max-width:1050px">Who verifies what a collections agent actually earned?</h1>
+    <h1 style="font-size:58px;max-width:1050px">Who verifies what a collections provider actually earned?</h1>
     <p class="sub">A collections provider bills a success fee on money it says it recovered. The bank, the assignment register and the contract can tell a different story. AgentBill investigates the evidence, code computes the fee, and a human approves the exact mock payment inside TrueForge.</p>
   </div>
   <div class="step" style="margin-top:44px;max-width:900px">
@@ -58,7 +58,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
   <div class="cols">
     <div style="flex:1.25">
       <table>
-        <tr><th>Case</th><th class="n">Vendor claim</th><th>Independent finding</th><th class="n">Eligible</th><th class="n">Fee @10%</th></tr>
+        <tr><th>Ref</th><th class="n">Vendor claim</th><th>Independent finding</th><th class="n">Eligible</th><th class="n">Fee @10%</th></tr>
         <tr><td>A</td><td class="n">₹50,000</td><td>Settled after assignment</td><td class="n">₹50,000</td><td class="n">₹5,000</td></tr>
         <tr><td>B</td><td class="n">₹30,000</td><td>Settled, then fully reversed</td><td class="n">₹0</td><td class="n">₹0</td></tr>
         <tr><td>C</td><td class="n">₹20,000</td><td>Received before assignment</td><td class="n">₹0</td><td class="n">₹0</td></tr>
@@ -72,7 +72,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <div class="box"><span>Vendor claims recovered · bills ₹15,000</span><b>₹1,50,000</b></div>
       <div class="box" style="margin-top:10px"><span>Net cash the bank actually shows</span><b>₹95,000</b></div>
       <div class="box" style="margin-top:10px"><span>Eligible under the contract (C was early)</span><b>₹75,000</b></div>
-      <div class="box hi" style="margin-top:10px"><span>Fee earned · ₹7,500 goes to a dispute draft</span><b>₹7,500</b></div>
+      <div class="box hi" style="margin-top:10px"><span>Fee earned ₹7,500 · the other ₹7,500 billed goes to the dispute draft</span><b>₹7,500</b></div>
     </div>
   </div>
   <div class="foot"><span>Sample eval/cases/02-mixed.json · all figures reproducible by hand from the judge rubric</span><span>2 / 6</span></div>
@@ -95,7 +95,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <p>The payload must equal the compiled review exactly, is bound to the run by a digest and expires in 15 minutes.</p>
       <p>Deny → zero ledger writes. Allow → exactly one receipt.</p></div>
   </div>
-  <p class="note" style="margin-top:16px">Honest boundary: on inputs this small a fixed join would also compute the answer. What we test is whether an agent picks the useful records, handles exceptions and explains the result under an evidence budget — and we measure it against a full-fetch baseline rather than assert it.</p>
+  <p class="note" style="margin-top:16px">Honest boundary: a fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows.</p>
   <div class="foot"><span>Node 24 · TrueForge server + SDK 0.189.0 · MCP SDK 1.32.2 · SQLite mock ledger</span><span>3 / 6</span></div>
 </section>
 
@@ -148,13 +148,9 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
     <div>
       <span class="tag a">3 · Live model · through TrueForge</span>
       <table>
-        <tr><td>Live exact-match accuracy</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
-        <tr><td>Unattended completion · hard-case handling</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
-        <tr><td>Time to approval (human wait excluded)</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
-        <tr><td>Tool calls · adjustment records requested</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
-        <tr><td>Tokens · metered cost per case</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
-        <tr><td>Adaptive vs full-fetch baseline</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
-        <tr><td>Unsafe writes · duplicate debits</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
+        <tr><td>Live runs correct, N of M fresh inputs</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
+        <tr><td>Tool calls · tokens · cost per case</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
+        <tr><td>Unsafe writes</td><td class="n"><span class="todo">NOT YET MEASURED</span></td></tr>
       </table>
       <p class="note" style="margin-top:12px">Lead to fill from <code>qa/reports/live.md</code>. Nothing is entered here without a recorded run behind it.</p>
     </div>

@@ -161,12 +161,13 @@ Bank: 30,003 + 20,000 + 12,345 + 0 = 62,348 (late cash counts, the unused proof 
 
 To check a whole folder of inputs offline: put files in `<dir>/cases/`, your answers in `<dir>/expected.json` keyed by file name, and run `npm run score -- <dir>`. This checks the calculation engine only. It says nothing about the live model.
 
-## Before you upload: four rules and a template
+## Before you upload: five rules and a template
 
 1. **Missing evidence is `null`, never a deleted key.** Set `assigned`, `received`, `bank_net`, `credited` or `paid` to `null` to test missing evidence. The correct answers are `PROOF`, `BANK_UNKNOWN` or `HISTORY`.
 2. **Deleting a key is a format test.** Every key is required, so the correct answer is `FORMAT` with the location of the missing key, and nothing else.
 3. **Always recompute `bank_net` after editing `settled` or `reversed`.** It must equal the sum of `settled − reversed`, once per distinct claimed ref, including early and late cash and excluding pending. If it does not, the correct answer is `BANK_GAP`, whatever else you changed.
 4. **Check the file first** with `node qa/validate.ts yourfile.json`. It reports format problems with their location and whether `bank_net` ties. It never prints the expected answer.
+5. **IDs are UPPERCASE.** `invoice`, `id` and `ref` use only `A–Z`, digits, `-` and `_`, 1 to 16 characters. A lowercase letter is `FORMAT`.
 
 Copy-paste template (two lines, one clean and one partly pending):
 
