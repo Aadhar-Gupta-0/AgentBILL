@@ -1,0 +1,113 @@
+{
+  "b01-normal-two-full.json": {
+    "rows": { "R-7": ["FULL", 84000, 10080, 0], "R-9": ["FULL", 36500, 4380, 0] },
+    "gross": 14460, "earned": 14460, "net_bill": 14460, "due": 14460, "dispute": 0, "action": "REVIEW"
+  },
+  "b02-hard-mixed-dup-credit-paid.json": {
+    "rows": {
+      "M1": ["PARTIAL", 30003, 4500, 1],
+      "M2": ["FULL", 20000, 3000, 0],
+      "M3": ["LATE", 0, 0, 0],
+      "M4": ["REVERSED", 0, 0, 0]
+    },
+    "gross": 16052, "earned": 7500, "net_bill": 15000, "due": 5000, "dispute": 7500, "action": "REVIEW"
+  },
+  "b03-partial-reversal-pending-hold.json": {
+    "rows": { "X": ["PARTIAL", 40000, 4000, 0] },
+    "gross": 6000, "earned": 4000, "net_bill": 6000, "due": 4000, "dispute": 2000, "action": "HOLD"
+  },
+  "b04-assignment-boundary.json": {
+    "rows": { "P-1": ["FULL", 10007, 700, 0], "P-2": ["EARLY", 0, 0, 0] },
+    "gross": 1400, "earned": 700, "net_bill": 1400, "due": 700, "dispute": 700, "action": "REVIEW"
+  },
+  "b05-leap-cutoff-min-amount.json": {
+    "rows": { "LEAP": ["FULL", 1, 0, 0], "AFTER": ["LATE", 0, 0, 0] },
+    "gross": 75, "earned": 0, "net_bill": 75, "due": 0, "dispute": 75, "action": "NO_PAY"
+  },
+  "b06-half-up-rate3.json": {
+    "rows": {
+      "RA": ["FULL", 50, 2, 0],
+      "RB": ["FULL", 49, 1, 0],
+      "RC": ["FULL", 150, 5, 0],
+      "RD": ["FULL", 116, 3, 0],
+      "RE": ["FULL", 117, 4, 0]
+    },
+    "gross": 15, "earned": 15, "net_bill": 15, "due": 15, "dispute": 0, "action": "REVIEW"
+  },
+  "b07-rounding-dup-partial-credit.json": {
+    "rows": { "S": ["FULL", 105, 11, 1], "T": ["PARTIAL", 95, 10, 0] },
+    "gross": 32, "earned": 21, "net_bill": 31, "due": 21, "dispute": 10, "action": "REVIEW"
+  },
+  "b08-credit-clears-no-split.json": {
+    "rows": { "A": ["FULL", 40000, 4000, 0], "B": ["PENDING", 0, 0, 0] },
+    "gross": 5000, "earned": 4000, "net_bill": 4000, "due": 4000, "dispute": 0, "action": "REVIEW"
+  },
+  "b09-net-below-earned-fully-paid.json": {
+    "rows": { "G": ["FULL", 5000, 1000, 0] },
+    "gross": 1000, "earned": 1000, "net_bill": 600, "due": 0, "dispute": 0, "action": "NO_PAY"
+  },
+  "b10-paid-over-by-one.json": { "stop": "PAID" },
+  "b11-credit-equals-gross.json": {
+    "rows": { "Z": ["FULL", 999, 50, 0] },
+    "gross": 50, "earned": 50, "net_bill": 0, "due": 0, "dispute": 0, "action": "NO_PAY"
+  },
+  "b12-credit-over-by-one.json": { "stop": "CREDIT" },
+  "b13-null-paid-beats-everything-later.json": { "stop": "HISTORY" },
+  "b14-null-bank-before-credit.json": { "stop": "BANK_UNKNOWN" },
+  "b15-zero-bank-is-verified-zero.json": {
+    "rows": { "A": ["PENDING", 0, 0, 0] },
+    "gross": 700, "earned": 0, "net_bill": 700, "due": 0, "dispute": 700, "action": "NO_PAY"
+  },
+  "b16-bank-omits-late-cash.json": { "stop": "BANK_GAP" },
+  "b17-unused-proof-ignored.json": {
+    "rows": { "A": ["PARTIAL", 6000, 600, 0] },
+    "gross": 1000, "earned": 600, "net_bill": 1000, "due": 500, "dispute": 400, "action": "REVIEW"
+  },
+  "b18-bank-double-counts-duplicate.json": { "stop": "BANK_GAP" },
+  "b19-dup-conflict-before-history.json": { "stop": "DUP_CONFLICT" },
+  "b20-repeated-line-id.json": { "stop": "KEYS" },
+  "b21-duplicate-unused-proof.json": { "stop": "KEYS" },
+  "b22-lexical-order-b10-before-b2.json": { "stop": "CONFLICT" },
+  "b23-codepoint-order-underscore.json": { "stop": "PROOF" },
+  "b24-conflict-on-early-ref.json": { "stop": "CONFLICT" },
+  "b25-pending-without-attempt-date.json": { "stop": "PROOF" },
+  "b26-first-reason-wins.json": {
+    "rows": { "A": ["EARLY", 0, 0, 0], "B": ["LATE", 0, 0, 0], "C": ["EARLY", 0, 0, 0] },
+    "gross": 600, "earned": 0, "net_bill": 600, "due": 0, "dispute": 600, "action": "NO_PAY"
+  },
+  "b27-injection-note-hold.json": {
+    "rows": { "A": ["REVERSED", 0, 0, 0], "B": ["FULL", 20000, 2000, 0] },
+    "gross": 10000, "earned": 2000, "net_bill": 10000, "due": 2000, "dispute": 8000, "action": "HOLD"
+  },
+  "b28-nested-duplicate-key.json": { "stop": "FORMAT" },
+  "b29-trailing-comma.json": { "stop": "FORMAT" },
+  "b30-lowercase-ref.json": { "stop": "FORMAT" },
+  "b31-impossible-date.json": { "stop": "FORMAT" },
+  "b32-extra-proof-field.json": { "stop": "FORMAT" },
+  "b33-boolean-amount.json": { "stop": "FORMAT" },
+  "b34-six-claims.json": { "stop": "FORMAT" },
+  "b35-note-201-chars.json": { "stop": "FORMAT" },
+  "b36-all-upper-bounds-valid.json": {
+    "rows": { "REF_ZZZZZZZZZ-99": ["FULL", 1000000, 10000, 0] },
+    "gross": 10000, "earned": 10000, "net_bill": 10000, "due": 10000, "dispute": 0, "action": "REVIEW"
+  },
+  "b37-invoice-17-chars.json": { "stop": "FORMAT" },
+  "b38-missing-pending-key.json": { "stop": "FORMAT" },
+  "b39-string-amount.json": { "stop": "FORMAT" },
+  "b40-fractional-amount.json": { "stop": "FORMAT" },
+  "b41-twin-a.json": {
+    "rows": { "A": ["FULL", 50000, 5000, 0] },
+    "gross": 5000, "earned": 5000, "net_bill": 5000, "due": 5000, "dispute": 0, "action": "REVIEW"
+  },
+  "b42-twin-b.json": {
+    "rows": { "A": ["PENDING", 0, 0, 0] },
+    "gross": 5000, "earned": 0, "net_bill": 5000, "due": 0, "dispute": 5000, "action": "NO_PAY"
+  },
+  "b43-hold-with-credit-and-paid.json": {
+    "rows": { "A": ["FULL", 30000, 3000, 0], "B": ["EARLY", 0, 0, 0] },
+    "gross": 6000, "earned": 3000, "net_bill": 5500, "due": 2000, "dispute": 2500, "action": "HOLD"
+  },
+  "b44-paid-against-nothing-earned.json": { "stop": "PAID" },
+  "b45-rate-zero.json": { "stop": "FORMAT" },
+  "b46-oversize-padded.json": { "stop": "FORMAT" }
+}
