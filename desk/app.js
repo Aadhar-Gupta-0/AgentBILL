@@ -221,7 +221,7 @@ function sessionLink(s) {
   const url = safeUrl(s.sessionUrl);
   if (!url)
     return h("span.btn.session", { role: "link", "aria-disabled": "true", title: "The API served no session link for this run" },
-      icon("out"), "No session link served");
+      icon("out"), "No session link");
   return h("a.btn.session", { href: url, target: "_blank", rel: "noopener noreferrer", "data-primary": s.state === "PENDING", "data-k": "session" },
     icon("out"), s.state === "PENDING" ? "Decide in TrueForge" : "Open TrueForge session");
 }
@@ -311,7 +311,7 @@ function hero(s) {
     h("ol.pipe", { "aria-label": "How far the money got" },
       node(0, "1 · Owed", Number.isInteger(due) ? due : BLANK, Number.isInteger(due) ? "verified due" : "not worked out", s.state === "STOP" ? "x" : null),
       node(1, "2 · Payable", Number.isInteger(s.ceiling) ? s.ceiling : BLANK,
-        s.ceiling === null ? "not known yet" : s.ceiling > 0 ? "if you approve" : posted ? "nothing further" : s.state === "DENIED" ? "closed by your denial" : "locked at zero", s.state === "HOLD" ? "lock" : s.state === "DENIED" ? "x" : null),
+        s.ceiling === null ? "not known yet" : s.ceiling > 0 ? "if you approve" : posted ? "nothing further" : s.state === "DENIED" ? "you denied" : "locked at zero", s.state === "HOLD" ? "lock" : s.state === "DENIED" ? "x" : null),
       node(2, "3 · Paid", posted ? r.amount : settled ? 0 : BLANK,
         posted ? "receipt on file" : settled ? "no receipt" : s.state === "SUBMITTED" ? "receipt not confirmed" : s.state === "PENDING" ? "waiting for you" : "nothing yet")));
 }
@@ -473,7 +473,7 @@ function trail(s) {
 function caseView(l) {
   const s = l.snap;
   if (!l.runId) return h("div.single", null, laneCard(l));
-  const detachBtn = h("button.ghost", { type: "button", "data-k": "detach", onclick: () => detach(l) }, icon("plus"), l.arm ? "Click again to detach this run" : "New case");
+  const detachBtn = h("button.ghost", { type: "button", "data-k": "detach", "aria-label": "New case in this lane", title: "New case in this lane", onclick: () => detach(l) }, icon("plus"), l.arm ? "Click again to replace this run" : null);
   if (!s)
     return h("div.waiting", { role: "status" },
       l.phase === "lost" ? [h("p.lane-error", { role: "alert" }, icon("alert"), l.error), detachBtn]
@@ -481,7 +481,6 @@ function caseView(l) {
   const cutoff = factIn(s, "/cutoff");
   return [
     h("header.case-head", null,
-      h("span.letter", null, l.key.toUpperCase()),
       h("h1", { title: s.invoice }, s.invoice),
       h("p.case-meta", { title: "Run " + s.id }, cutoff ? "As of " + day(cutoff.value) : ""),
       statePill(s), modeBadge(s), sessionLink(s), detachBtn),
