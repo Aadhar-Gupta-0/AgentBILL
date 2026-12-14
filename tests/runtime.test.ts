@@ -385,3 +385,62 @@ test("saved instructions contain no case names, refs or expected answers", () =>
     assert.doesNotMatch(instructions, banned);
   assert.match(promptVersion, /^[0-9a-f]{12}$/);
 });
+
+/** Native mode (decide = null), as the server uses it: a person answers in the TrueForge UI.
+ *  The UI click is simulated with the same SDK approval event the UI sends. */
+async function nativeRun(file: string, plan: Plan, answer: "allow" | "deny", delayMs: number) {
+  fake.use(plan);
+  const a = audit(file);
+  const seen: RunEvent[] = [];
+  let sid = "";
+  const r = await run(rt.client, a, model(), null, rt.baseUrl, (e) => {
+    seen.push(e);
+    if (e.kind === "session") sid = e.url.split("/").at(-1)!;
+    if (e.kind === "pending")
+      void (async () => {
+        await wait(delayMs);
+        assert.equal(a.receipt(), null, "no debit while waiting for the person");
+        let turn = "";
+        for await (const t of await rt.client.sessions.listTurns(sid)) turn = t.id;
+        const ev = (await rt.client.sessions.listTurnEvents(sid, turn)) as AsyncIterable<any>;
+        let threadId = "main";
+        for await (const x of ev) if (x.type === "tool.approval_required") threadId = x.threadId;
+        await rt.client.sessions.createTurnEvents(sid, turn, {
+          events: [
+            {
+              type: "user.tool_approval",
+              threadId,
+              toolCallId: e.callId,
+              approval: { status: answer },
+            },
+          ],
+        });
+      })();
+  });
+  return { a, r, seen };
+}
+
+test("native approval: run waits for the person, then one receipt (02 mixed)", async () => {
+  const { a, r, seen } = await nativeRun("02-mixed", playbook(), "allow", 400);
+  assert.deepEqual(seen.map((e) => e.kind), ["session", "pending", "decision", "terminal"]);
+  assert.deepEqual(seen[2], { kind: "decision", choice: "allow" });
+  assert.equal(r.receipt?.amount, 7500);
+  assert.ok(r.timing.humanWaitMs >= 350, "human wait measured separately");
+  a.db.close();
+});
+
+test("native denial: retried payment is denied by the guard, no second prompt (01 clean)", async () => {
+  const { a, r, seen } = await nativeRun(
+    "01-clean",
+    playbook({
+      afterPay: (v) => (v.count(write) < 2 ? [{ name: write, args: v.result("compile_review").payment }] : undefined),
+    }),
+    "deny",
+    50,
+  );
+  assert.equal(seen.filter((e) => e.kind === "pending").length, 1);
+  assert.deepEqual(seen[2], { kind: "decision", choice: "deny" });
+  assert.equal(r.receipt, null);
+  assert.match(r.guarded[0]?.reason ?? "", /repeat request/);
+  a.db.close();
+});
