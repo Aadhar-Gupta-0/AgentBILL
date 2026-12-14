@@ -57,7 +57,6 @@ function seen(a: Audit, ptr: string): boolean {
     case "bank_net":
       return o.has("read_bank_control");
     case "proofs": {
-      if (part.length === 2) return true; // containing record of a missing proof
       const p = a.x.proofs[Number(part[2])];
       if (!p) return false;
       const has = (t: string) => o.has(t + ":" + p.ref);
