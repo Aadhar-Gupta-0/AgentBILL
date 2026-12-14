@@ -5,6 +5,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { randomInt } from "node:crypto";
 import { TrueForge } from "@truefoundry/trueforge-sdk";
 export async function runtime(test: boolean) {
+  const started = Date.now();
   mkdirSync(".state", { recursive: true });
   const port = randomInt(24000, 42000);
   const baseUrl = "http://127.0.0.1:" + port;
@@ -27,19 +28,21 @@ export async function runtime(test: boolean) {
     if (child.exitCode === null) child.kill();
   };
   process.once("exit", close);
-  for (let i = 0; i < 360; i++) {
-    await wait(250);
+  for (let i = 0; i < 900; i++) {
+    await wait(100);
     if (child.exitCode !== null) break;
     if (
       await fetch(baseUrl + "/healthz")
         .then((r) => r.ok)
         .catch(() => false)
     ) {
+      const startupMs = Date.now() - started;
       console.log(
         test ? "TRUEFORGE / PROTOCOL TEST" : "TRUEFORGE / LIVE",
         baseUrl,
+        `(ready in ${startupMs} ms)`,
       );
-      return { client: new TrueForge({ baseUrl }), close, baseUrl };
+      return { client: new TrueForge({ baseUrl }), close, baseUrl, startupMs };
     }
   }
   close();
