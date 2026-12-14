@@ -1,5 +1,5 @@
 import { runtime } from "./runtime.ts";
-import { run, type ModelConfig, type RunEvent } from "./forge.ts";
+import { effectiveParams, run, type ModelConfig, type RunEvent } from "./forge.ts";
 import { load } from "./policy.ts";
 import { Audit } from "./audit.ts";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -24,17 +24,18 @@ if (!fixture && (!url || !id || !key))
   );
 if (!fixture && new URL(url!).protocol !== "https:")
   throw Error("Live provider must use HTTPS");
-// Optional provider parameters forwarded by TrueForge, e.g. {"maxTokens":2048,"temperature":0}.
-let params: ModelConfig["params"];
+// MODEL_PARAMS (a JSON object) overrides or adds to forge.ts defaultParams(), which run() applies
+// on every path (this CLI and the desk). A key set to null drops it, e.g. {"temperature":null}.
+let extra: ModelConfig["params"];
 if (rawParams) {
-  params = JSON.parse(rawParams);
-  if (!params || typeof params !== "object" || Array.isArray(params))
+  extra = JSON.parse(rawParams);
+  if (!extra || typeof extra !== "object" || Array.isArray(extra))
     throw Error("MODEL_PARAMS must be a JSON object");
 }
 console.log(
   fixture
     ? "MODE: FIXTURE · scripted protocol provider · not an AI model · not a judged result"
-    : `MODE: LIVE · model ${id} via TrueForge · no fixture fallback`,
+    : `MODE: LIVE · model ${id} via TrueForge · params ${JSON.stringify(effectiveParams(extra))} · no fixture fallback`,
 );
 mkdirSync(".state/traces", { recursive: true });
 let bytes: Buffer, invoice: ReturnType<typeof load>;
@@ -49,7 +50,7 @@ try {
 } catch (err) {
   // Interim until the shared safe-load helper lands: name the failed location, never crash.
   const { pointer, detail } = locate(bytes, err);
-  console.error(`FORMAT at ${pointer || "/"} · ${detail}. No session started, nothing paid.`);
+  console.error(`FORMAT ${pointer || "/"} · ${detail}. No session started, nothing paid.`);
   process.exit(1);
 }
 const audit = new Audit(invoice, ".state/mock-bank.db");
@@ -67,7 +68,7 @@ const observed: Array<RunEvent & { at: string }> = [];
 try {
   const model: ModelConfig = fake
     ? { url: fake.url, id: "fixture", key: "fixture" }
-    : { url: url!, id: id!, key: key!, params };
+    : { url: url!, id: id!, key: key!, params: extra };
   const r = await run(
     rt.client,
     audit,
@@ -78,7 +79,8 @@ try {
           const ans = await ask(
             "Simulated payment only. Enter ALLOW to approve this TrueForge request, anything else to deny: ",
           );
-          return ans.trim() === "ALLOW" ? "allow" : "deny";
+          // The whole word, any case: "allow" approves, anything else (blank, "a", "yes") denies.
+          return /^allow$/i.test(ans.trim()) ? "allow" : "deny";
         },
     rt.baseUrl,
     (e) => {
@@ -100,7 +102,7 @@ try {
   const trace = {
     mode: fixture ? "fixture" : "live",
     model: fixture ? "fixture" : id,
-    params: params ?? null,
+    params: r.params,
     promptVersion: r.promptVersion,
     case: basename(file),
     caseSha256: createHash("sha256").update(bytes).digest("hex"),
