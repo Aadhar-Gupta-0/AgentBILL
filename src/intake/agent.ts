@@ -272,7 +272,10 @@ export async function extract(
           generativeUi: { enabled: false },
           iterationLimit: opts.iterationLimit ?? 4,
         },
-        mcpServers: [{ name: connector.name, enableTools: [tool], preload: true }],
+        // TrueForge asks for approval on any tool not marked read-only unless told otherwise.
+        // submit_draft only hands a draft to this process: nothing is stored, sent or paid, and
+        // the human review is confirm(). The explicit empty list means "no approval pause".
+        mcpServers: [{ name: connector.name, enableTools: [tool], requireApprovalForTools: [], preload: true }],
       },
     });
     const { data: session } = await client.sessions.create({

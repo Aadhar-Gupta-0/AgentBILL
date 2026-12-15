@@ -229,7 +229,7 @@ export async function intakeProvider() {
     const messages: any[] = data.messages;
     const name = (data.tools ?? []).map((t: any) => t.function.name).find((t: string) => t.endsWith("submit_draft"));
     const results = messages.filter((m) => m.role === "tool").map((m) => (typeof m.content === "string" ? m.content : JSON.stringify(m.content)));
-    const accepted = results.some((r) => r.includes("received"));
+    const accepted = results.some((r) => /\\?"received\\?":\s*true/.test(r));
     let args: unknown;
     let say = "The draft was submitted.";
     try {
