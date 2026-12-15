@@ -16,7 +16,7 @@ All product inference is routed through TrueForge. No financial figure is produc
 | Tool | Used for |
 |---|---|
 | Claude Code / Claude (Anthropic) | Coding assistance, independent QA (blind cases, scorer, reports), README, rubric, brief, slides, script and Q&A drafts |
-| Claude Ultra (team orchestrator role, per `CLAUDE-ULTRA.md`) | Coordination and review across worker branches |
+| Claude Ultra (team orchestrator role, per `docs/process/CLAUDE-ULTRA.md`) | Coordination and review across worker branches |
 | Other assistants | **LEAD TO CONFIRM** — list any other AI tools used by any team member, or state none |
 
 Humans reviewed AI-assisted changes and remain accountable for merges, paid runs and submission. Coding assistants were not used to run competition inference.

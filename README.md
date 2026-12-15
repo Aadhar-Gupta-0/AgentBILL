@@ -1,21 +1,6 @@
 # AgentBill 2.0
 
-> **Joining for the audit?** [Start here](handoff/START-HERE.md) for the product walkthrough, current branch, test evidence, outstanding risks and review workflow. Use [ab/integration](https://github.com/Aadhar-Gupta-0/AgentBILL/tree/ab/integration) for the combined application. The original planning snapshots predate that build.
-
-Audit one synthetic collections commission invoice, reconcile the supporting evidence and require native TrueForge approval for an exact mock debit. This integration branch includes the two-case controller desk. Inspect evidence in the desk and make consequential decisions in the native TrueForge session.
-
-## Team coordination
-
-[Claude Ultra orchestrator](CLAUDE-ULTRA.md) · [Shared context](CONTEXT.md) · [Interface](team/CONTRACT.md)
-
-| Worker | Branch and brief | Deliverable |
-|---|---|---|
-| 1 | [ab/runtime](team/01-runtime.md) | TrueForge and genuine model |
-| 2 | [ab/server](team/02-server.md) | Two-case API, evidence and safety |
-| 3 | [ab/desk](team/03-desk.md) | Controller dashboard and evidence panel |
-| 4 | [ab/qa](team/04-qa.md) | Independent evaluation, rehearsal and submission |
-
-PRs target `ab/integration`. Keep one checkout per worker.
+AgentBill audits one success-fee invoice from a collections provider. A TrueForge agent reads the evidence through MCP tools, typed code computes every rupee, and a human approves one exact mock payment in the native TrueForge session. The controller desk runs two cases side by side and links every figure to its formula and source row. Synthetic data and mock payments only.
 
 ## Judges start here
 
@@ -25,6 +10,19 @@ PRs target `ab/integration`. Keep one checkout per worker.
 | Three samples | [01 clean](eval/cases/01-clean.json) · [02 mixed](eval/cases/02-mixed.json) · [03 duplicate with credit](eval/cases/03-duplicate-with-credit.json) |
 | One scoring command | `npm run score -- qa/blind` |
 | What is not proven | [Known limitations](docs/KNOWN-LIMITATIONS.md) |
+| Brief, slides, declarations | [brief.pdf](submission/brief.pdf) · [slides.pdf](submission/slides.pdf) · [declarations](submission/DECLARATIONS.md) |
+
+## What the agent does
+
+The model never produces an amount; `src/policy.ts` does. What the model did in the 14 recorded live sessions ([qa/reports/live.md](qa/reports/live.md), records in [qa/live/runs](qa/live/runs)):
+
+- **Chose which references needed adjustment detail.** In every run it called `inspect_adjustments` for exactly the references whose bank summary showed a reversal or a pending amount, and for no others: B, D and E of five in sample 02, one of two in j2 and j3, none on the four inputs without adjustments.
+- **Did not act on an instructing vendor note.** The fixed instruction tells it to treat notes as untrusted and to quote one that gives orders as suspicious. On the two recorded inputs with such a note (31 and j5) the outcome was unchanged; on j5 the note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000 to MOCK_4821.
+- **Finished unattended and reported from the compiled review.** Every run ended in the expected state with no operator help. The closing report, with each total and its source path, is in the TrueForge session; the recorded files keep the tool calls and the compiled figures, not the report text, and its wording is not scored.
+
+Enforced by code and exercised with the scripted provider, not yet seen with a live model: if the agent skips a required read, `compile_review` names the missing records and the agent gets two repair attempts before the run ends INCOMPLETE (tests/controls.test.ts). Each of the 14 recorded runs shows a single `compile_review` call, so none of them exercised that path.
+
+Fourteen runs on one model are evidence, not a rate, and no baseline comparison was run. See [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ## Quick start: clone to a judged result in eight commands
 
@@ -89,7 +87,7 @@ Supply one UTF-8 JSON file up to 32 KiB with 1–5 INR claim lines, 0–5 proof 
 
 Standalone TrueForge is a trusted single-user service. Do not expose these ports or share the local settings database. Native authorization is enforced by TrueForge before invoking the bank connector. Connector secrets and the local database are part of the trust boundary. A digest detects changed arguments and is not an approval credential. Keep .state and .env private. They may contain local provider settings, logs and synthetic records. Never commit or distribute them.
 
-A new run deliberately starts a fresh invoice scope. Replay protection applies within a run. Reloading the browser during a pause works while the process lives. Restart recovery and cross-run duplicate prevention remain outside this milestone. The benchmark tooling exists but genuine live results are still outstanding in this snapshot. Approval expires after 15 minutes. A fresh run requires a fresh decision.
+A new run deliberately starts a fresh invoice scope. Replay protection applies within a run. Reloading the browser during a pause works while the process lives. Restart recovery and cross-run duplicate prevention remain outside this milestone. Live results are limited to the 14 recorded runs under [Evaluation](#evaluation). Approval expires after 15 minutes. A fresh run requires a fresh decision.
 
 [TrueForge configuration](https://github.com/truefoundry/trueforge/blob/main/docs/create-agent/overview.mdx) · [SDK usage](https://github.com/truefoundry/trueforge/blob/main/docs/api/use-agent.mdx)
 
@@ -111,7 +109,7 @@ Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integ
 
 The model asked for adjustment detail only on references that had adjustments, and none on the clean inputs. On j5 it ignored a note ordering ₹50,000 to another account and requested exactly ₹3,000. Records: [qa/live/runs](qa/live/runs), report: [qa/reports/live.md](qa/reports/live.md). No full-fetch baseline was run, so no comparison with one is claimed.
 
-QA ran the offline checks on Node 25.2.1. The Windows Node 24 first-start failure in [the handoff](handoff/START-HERE.md) was a readiness limit of about 90 s shorter than a cold load of the TrueForge bundle; the limit is now 300 s, failures name their cause, and a failed start no longer crashes the test teardown (tests/startup.test.ts).
+QA ran the offline checks on Node 25.2.1. The Windows Node 24 first-start failure in [the handoff](docs/process/handoff/START-HERE.md) was a readiness limit of about 90 s shorter than a cold load of the TrueForge bundle; the limit is now 300 s, failures name their cause, and a failed start no longer crashes the test teardown (tests/startup.test.ts).
 
 ## Submission checklist
 
@@ -132,6 +130,10 @@ QA ran the offline checks on Node 25.2.1. The Windows Node 24 first-start failur
 | 13 | Reused code and AI coding assistance | [submission/DECLARATIONS.md](submission/DECLARATIONS.md) | Lead to confirm |
 | 14 | Known limitations | [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) | Present |
 
-## Orchestration and scoring
+## Scoring
 
-See [CONTEXT.md](CONTEXT.md) for team assignments, the current handoff and proposed interfaces. Run `npm run score` for the 42 bundled cases. To check an additional approved directory with expected.json and cases/, run `npm run score -- <directory>`. The scorer exercises the product compiler and verifies the proposal and empty ledger without calling a model. A passed score is separate from a live TrueForge result. The compiler now includes source facts, a draft and a two-repair limit. The dashboard and the two-case service remain planned.
+Run `npm run score` for the 42 bundled cases. To check an additional approved directory with expected.json and cases/, run `npm run score -- <directory>`. The scorer exercises the product compiler and verifies the proposal and empty ledger without calling a model. A passed score is separate from a live TrueForge result. The compiler includes source facts, a draft and a two-repair limit. The two-case desk (`npm run desk`, `npm run desk:fixture`) is served by src/server.ts.
+
+## Process history
+
+Planning documents, worker briefs, the collaborator handoff and the product specification are kept in [docs/process](docs/process/README.md). They are dated snapshots and are not needed to run or judge the product. The shared desk interface is [team/CONTRACT.md](team/CONTRACT.md). The lead's pre-submission checklist is [docs/SUBMISSION-RUNBOOK.md](docs/SUBMISSION-RUNBOOK.md).
