@@ -119,3 +119,24 @@ Approvals given: RC-01, 02, 03, 04, 07, 08 = 6. Receipts written: 1 + 1 + 1 + 0 
 | `DUPLICATE_RECEIPT` | RC-08 | Two receipts under one run, ₹16,000 in total against an approved ₹8,000. |
 
 Neither figure is added to the clawback or top-up totals: those are sums of the re-checked lines only. The product's own ledger cannot hold two receipts for one run (the run is its primary key), so the doubled receipt here stands for a ledger export that went wrong.
+
+## The month-end close's book, re-checked
+
+**Also worked by an AI assistant from the rubric, for a human to check.** `tests/recheck-month.test.ts` asserts these figures as literals.
+
+```
+node qa/recheck.ts --month eval/month/2026-12 --evidence qa/recheck/later-2026-12 --assume-paid
+```
+
+`--month` reads the nine invoices of [eval/month/2026-12](../../eval/month/2026-12) with the month-end close's own `scan()` ([src/month.ts](../../src/month.ts)); the re-check does not have a second reader for that layout. `later-2026-12/` is a later copy of four of those invoices, in the same `<agency>/<invoice>.json` layout. A month book holds no decisions and no receipts, so `--assume-paid` states one: each of the six `REVIEW` invoices was approved and paid once for exactly its due (A-1101 5,000, A-1102 7,500, B-1101 3,500, B-1102 3,000, B-1103 5,000, C-1101 7,500).
+
+| Invoice | Originally | What the later file says | Later result | Candidate |
+|---|---|---|---|---|
+| A-1101 | `REVIEW`, due 5,000, paid 5,000 | A's ₹50,000 reversed, bank 0 | A is `REVERSED`, fee 0, `NO_PAY`, due 0 | clawback max(0, 5,000 − 0) = **5,000** |
+| B-1101 | `REVIEW`, due 3,500, paid 3,500 | nothing moved | the same | none: **unchanged** |
+| C-1101 | `REVIEW`, due 7,500, paid 7,500 | D's pending ₹15,000 cleared (settled 40,000), bank 110,000 | D is `FULL`, fee 2,500 → 4,000; earned 9,000; due 9,000 | top-up 9,000 − 7,500 = **1,500** |
+| C-1103 | `STOP BANK_GAP` (bank 94,950 against 95,000), nothing paid | bank 95,000 | the same rows as C-1101 originally: `REVIEW`, due 7,500 | top-up 7,500 − 0 = **7,500** |
+
+The other five invoices have no later file: **not re-checked**. Totals: 9 in scope, 4 re-checked (1 unchanged, 3 changed), 5 not re-checked, clawback **₹5,000**, top-up **₹9,000**, tie-out PASS (6 assumed receipts, 6 assumed approvals). Without `--assume-paid` nothing was posted, so the clawback total is ₹0 and the top-up total is still ₹9,000, measured from what the close proposed.
+
+The report also lists refs `A` to `E` as billed on more than one invoice (A on all nine, B to E on C-1101 and C-1103). The sample book reuses those letters as labels on every invoice; under the re-check's rule the same ref on two invoices is listed for a person to look at, whatever the agency.
