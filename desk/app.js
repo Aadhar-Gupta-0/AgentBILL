@@ -25,7 +25,7 @@ const stateOf = (s) => STATES[s] ?? { text: String(s ?? "Unknown"), icon: "quest
 
 const lane = (key, label, hint) => ({
   key, label, hint, file: null, runId: null, snap: null, phase: "empty", error: null,
-  lost: null, seq: 0, ref: null, sort: false, source: null, csv: false, peek: null, arm: false,
+  lost: null, seq: 0, ref: null, sort: false, source: null, bytes: null, csv: false, peek: null, arm: false,
 });
 const lanes = { a: lane("a", "Normal case", "A routine invoice"), b: lane("b", "Hard case", "An adjustment or a contradiction") };
 let active = "a";
@@ -65,20 +65,25 @@ function restore() {
 async function take(l, file) {
   if (!file) return;
   const check = { name: file.name, size: file.size, ok: false, notes: [] };
-  l.file = check; l.error = null; l.source = null; l.csv = false;
-  if (file.size > MAX_BYTES) check.notes.push(["bad", `${num(file.size)} bytes. The limit is ${num(MAX_BYTES)}.`]);
+  l.file = check; l.error = null; l.source = null; l.bytes = null; l.csv = false;
+  if (file.size > MAX_BYTES) check.notes.push(["bad", `FORMAT · ${num(file.size)} bytes. The limit is ${num(MAX_BYTES)}.`]);
   else {
-    const text = await file.text();
+    // The server validates the exact bytes on disk, so the same bytes are posted. Decoding here is
+    // only for the preview, and is strict so a file the server would reject is not shown as valid.
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let text = null;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+    catch { check.notes.push(["bad", "FORMAT · the file is not valid UTF-8. Save it as UTF-8 and choose it again."]); }
     // The CSV template is not parsed here. The server converts it to JSON by code and validates it.
-    if (looksCsv(text)) {
-      check.ok = true; l.source = text; l.csv = true;
+    if (text !== null && looksCsv(text)) {
+      check.ok = true; l.source = text; l.bytes = bytes; l.csv = true;
       check.notes.push(["ok", `CSV template · ${num(file.size)} bytes`], ["ok", "The server converts it to JSON by code. No model reads it."]);
-    } else if (/\.(csv|tsv)$/i.test(file.name)) check.notes.push(["bad", "This file does not start with the [invoice] block of the CSV template."]);
-    else try {
+    } else if (text !== null && /\.(csv|tsv)$/i.test(file.name)) check.notes.push(["bad", "FORMAT · the file does not start with the [invoice] block of the CSV template."]);
+    else if (text !== null) try {
       const x = JSON.parse(text);
-      if (!x || typeof x !== "object" || Array.isArray(x)) check.notes.push(["bad", "The file must be one JSON object."]);
+      if (!x || typeof x !== "object" || Array.isArray(x)) check.notes.push(["bad", "FORMAT · the file must be one JSON object."]);
       else {
-        check.ok = true; l.source = text;
+        check.ok = true; l.source = text; l.bytes = bytes;
         check.notes.push(["ok", `Valid JSON · ${num(file.size)} bytes`]);
         const missing = KEYS.filter((k) => !(k in x));
         if (missing.length) check.notes.push(["warn", "Missing keys: " + missing.join(", ") + ". The server will reject this."]);
@@ -89,7 +94,7 @@ async function take(l, file) {
             lines: x.claims.slice(0, 5).map((c) => ({ ref: String(c?.ref ?? ""), amount: c?.amount })) };
         }
       }
-    } catch (e) { check.notes.push(["bad", "Not valid JSON: " + e.message]); }
+    } catch (e) { check.notes.push(["bad", "FORMAT · not valid JSON: " + e.message]); }
   }
   l.phase = check.ok ? "ready" : "empty";
   paint();
@@ -103,7 +108,7 @@ async function launch(l) {
   paint();
   let res;
   try {
-    res = await fetch("/api/runs", { method: "POST", headers: { "content-type": l.csv ? "text/csv" : "application/json" }, body: l.source });
+    res = await fetch("/api/runs", { method: "POST", headers: { "content-type": l.csv ? "text/csv" : "application/json" }, body: l.bytes ?? l.source });
     server = true;
   } catch {
     server = false;
@@ -582,7 +587,7 @@ function render() {
     $("tabs").replaceChildren(...(started ? tabs() : []));
     $("conn").replaceChildren(h("i", { "data-on": String(server) }), server === null ? "Server not contacted" : server ? "Server reachable" : "Server unreachable");
   }
-  const view = JSON.stringify([active, started, (started ? [l] : all).map((x) => ({ ...x, source: !!x.source }))]);
+  const view = JSON.stringify([active, started, (started ? [l] : all).map((x) => ({ ...x, source: !!x.source, bytes: !!x.bytes }))]);
   if (view !== lastView) {
     lastView = view;
     // Entry motion belongs to a new state landing, not to selecting a row or a poll tick.

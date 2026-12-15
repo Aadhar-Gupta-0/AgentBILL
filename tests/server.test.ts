@@ -3,7 +3,13 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -120,36 +126,43 @@ async function boot(
     body?: Uint8Array | string,
     headers: Record<string, string> = {},
   ) =>
-    new Promise<{ status: number; json: any; text: string; type: string }>((res, rej) => {
-      const req = request(
-        {
-          host: "127.0.0.1",
-          port,
-          method,
-          path,
-          headers: {
-            ...(body !== undefined
-              ? { "Content-Type": "application/json" }
-              : {}),
-            ...headers,
+    new Promise<{ status: number; json: any; text: string; type: string }>(
+      (res, rej) => {
+        const req = request(
+          {
+            host: "127.0.0.1",
+            port,
+            method,
+            path,
+            headers: {
+              ...(body !== undefined
+                ? { "Content-Type": "application/json" }
+                : {}),
+              ...headers,
+            },
           },
-        },
-        (r) => {
-          let text = "";
-          r.setEncoding("utf8");
-          r.on("data", (d) => (text += d));
-          r.on("end", () => {
-            let json: any = null;
-            try {
-              json = JSON.parse(text);
-            } catch {}
-            res({ status: r.statusCode!, json, text, type: String(r.headers["content-type"] ?? "") });
-          });
-        },
-      );
-      req.on("error", rej);
-      req.end(body);
-    });
+          (r) => {
+            let text = "";
+            r.setEncoding("utf8");
+            r.on("data", (d) => (text += d));
+            r.on("end", () => {
+              let json: any = null;
+              try {
+                json = JSON.parse(text);
+              } catch {}
+              res({
+                status: r.statusCode!,
+                json,
+                text,
+                type: String(r.headers["content-type"] ?? ""),
+              });
+            });
+          },
+        );
+        req.on("error", rej);
+        req.end(body);
+      },
+    );
   const post = async (name: string) => {
     const r = await call("POST", "/api/runs", raw(name));
     assert.equal(r.status, 202);
@@ -353,6 +366,15 @@ test("malformed uploads return FORMAT with a pointer and leave the other lane wo
       "",
     ],
     ["oversize", " ".repeat(32769), ""],
+    ["deep nesting", "[".repeat(6000) + "]".repeat(6000), ""],
+    [
+      "utf16 with bom",
+      Buffer.concat([
+        Buffer.from([0xff, 0xfe]),
+        Buffer.from(JSON.stringify(base), "utf16le"),
+      ]),
+      "",
+    ],
     [
       "nested duplicate",
       JSON.stringify(base).replace('"id":"L1"', '"id":"L1","id":"L1"'),
@@ -532,7 +554,10 @@ test("static desk files are optional, confined to desk/ and typed", async () => 
   writeFileSync(join(dir, ".secret.json"), "{}");
   writeFileSync(join(dir, "notes.txt"), "x");
   mkdirSync(join(dir, "fonts"));
-  writeFileSync(join(dir, "fonts", "Geist-Variable.woff2"), Buffer.from("wOF2"));
+  writeFileSync(
+    join(dir, "fonts", "Geist-Variable.woff2"),
+    Buffer.from("wOF2"),
+  );
   const s = await boot(runner, { desk: dir });
   assert.match((await s.call("GET", "/")).text, /desk/);
   assert.equal((await s.call("GET", "/panel.js?v=1")).status, 200);
@@ -577,6 +602,10 @@ test("D2: the safe loaders never throw and locate FORMAT faults", () => {
     [Buffer.from([0x7b, 0x22, 0xff, 0x22, 0x3a, 0x31, 0x7d]), ""],
     ["{", ""],
     ["null", ""],
+    ["[".repeat(6000) + "]".repeat(6000), ""],
+    ['{"a":'.repeat(4000) + "1" + "}".repeat(4000), ""],
+    ['{"a":'.repeat(33) + "1" + "}".repeat(33), ""],
+    ["[".repeat(33) + "]".repeat(33), ""],
     [text.replace('"rate":10', '"rate":10,"rate":10'), "/rate"],
     [text.replace('"rate":10', '"rate":10.0'), "/rate"],
     [text.replace('"rate":10', '"rate":31'), "/rate"],
