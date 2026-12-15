@@ -116,7 +116,7 @@ const MAX_RECONNECTS = 3;
 const providers = new WeakMap<TrueForge, Map<string, Promise<string>>>();
 
 /** Register the model provider once per TrueForge client and model; concurrent runs share it. */
-function providerFor(client: TrueForge, model: ModelConfig) {
+export function providerFor(client: TrueForge, model: ModelConfig) {
   let cache = providers.get(client);
   if (!cache) providers.set(client, (cache = new Map()));
   const key = createHash("sha256")
@@ -548,7 +548,7 @@ export async function run(
 }
 
 /** Final assistant text: the turn's output message, else the last model message with text. */
-function finalText(
+export function finalText(
   messages: Map<string, TrueForgeApi.ModelMessageEvent>,
   state?: TrueForgeApi.TurnState,
 ): string | null {
@@ -564,7 +564,7 @@ function finalText(
   return null;
 }
 
-function measure(
+export function measure(
   messages: Map<string, TrueForgeApi.ModelMessageEvent>,
   metrics?: TrueForgeApi.TurnMetrics,
 ): Usage {
