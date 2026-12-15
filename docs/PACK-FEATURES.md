@@ -38,7 +38,9 @@ function tools, with unprefixed names:
 - `get_openui_instructions` — no parameters.
 
 No artifact tool was offered. With both flags `false` (the audit agent's setting) neither
-`ask_user_question` nor `get_openui_instructions` is offered.
+`ask_user_question` nor `get_openui_instructions` is offered; a test checks this on the audit
+agent. With the pack connector attached the list is those three plus `read_review` and
+`submit_pack`, also unprefixed.
 
 ## (a) Ask user questions: works
 
@@ -133,6 +135,32 @@ No artifact tool was offered. With both flags `false` (the audit agent's setting
 - **Decision:** AgentBill keeps the sandbox off, so artifacts are not used. The letter is served
   by the AgentBill server and shown on the desk with copy and download controls. Nothing in the
   product claims to be a TrueForge artifact.
+
+## Three more things the probe showed
+
+- **Write tools pause for approval by default.** `McpServer.requireApprovalForTools` defaults to
+  `["@write", "@destructive"]`. `submit_pack` is annotated `readOnlyHint: false`, so with the
+  default TrueForge raised `tool.approval_required` for it. The pack agent sets
+  `requireApprovalForTools: []`: the tool only hands wording to code that verifies it, takes no
+  amount and moves nothing, and the controller is consulted through the question. If an approval
+  request appears anyway, the pack loop denies it.
+- **A tool the agent does not have cannot be called.** A scripted call to
+  `submit_mock_commission`, `compile_review` or `get_receipt` came back as the tool result
+  `Tool <name> not found in tool mapping`, produced by TrueForge with no connector involved.
+- **Connector refusals reach the model as tool errors.** A refused call arrives in
+  `tool.response.content` as `{"error":[{"type":"text","text":"…"}]}`. A `submit_pack` call with
+  an extra key such as `amount` is refused by the connector's own schema
+  (`MCP error -32602 … Unrecognized key: "amount"`) before any AgentBill code runs.
+
+## What the pack does with them
+
+| Step | TrueForge feature | Who owns the content |
+|---|---|---|
+| Agent reads the finished run | MCP connector `ab-pack`, tool `read_review` | Code: a frozen copy of the compiled result |
+| Agent asks which lines to include, and for a denied run why | `ask_user_question` → `tool.response_required` → `user.tool_response` | Agent words the question; the controller answers on the desk or in the session |
+| Agent submits lines, tone, cover note | Tool `submit_pack` (no amount field) | Agent selects, orders and words; code verifies and builds the letter |
+| Table in the session | `get_openui_instructions`, then a ` ```openui ` block in the final message | Code builds the block; the agent relays it; code compares the two |
+| Letter for the desk | none (AgentBill server) | Code |
 
 ## How to repeat the probe
 
