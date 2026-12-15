@@ -302,9 +302,10 @@ export class Runs {
     if (this.ledger === ":memory:")
       this.keptReceipts.push(...receiptsOf(entry.audit.db));
     // Bounded: the oldest plain records go first.
-    for (const id of this.kept.keys()) {
+    for (const [id, old] of this.kept) {
       if (this.kept.size <= 2000) break;
       this.kept.delete(id);
+      this.keptReceipts = this.keptReceipts.filter((r) => r.run !== old.ledger);
     }
   }
   // Every run that has finished or holds a receipt, as plain data, plus the

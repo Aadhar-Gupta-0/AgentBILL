@@ -878,12 +878,12 @@ const REASON_TEXT: Record<Reason, string> = {
   AMBIGUOUS: "More than one later file names this invoice",
 };
 // File names come from uploads. Keep them on one table row and out of markup.
-const safe = (s: string) =>
+const safe = (s: string, max = 120) =>
   [...String(s)]
     .map((c) => (c < " " || c === "\u007f" ? " " : c))
     .join("")
     .replace(/[|`<>\\]/g, "_")
-    .slice(0, 120);
+    .slice(0, max);
 const amount = (n: number | null) => (n === null ? "—" : inr(n));
 const value = (v: string | number | null) =>
   v === null ? "null" : typeof v === "number" ? String(v) : v;
@@ -1067,7 +1067,7 @@ export function renderMarkdown(
       "|---|---|---|---|---:|---:|---|",
       ...r.tieout.findings.map(
         (f) =>
-          `| ${f.code} | ${f.invoice ?? "—"} | ${f.run ? safe(f.run) : "—"} | ${f.receipts.map(safe).join(", ") || "—"} | ${f.expected ?? "—"} | ${f.actual ?? "—"} | ${f.detail} |`,
+          `| ${f.code} | ${f.invoice ?? "—"} | ${f.run ? safe(f.run) : "—"} | ${f.receipts.map(safe).join(", ") || "—"} | ${f.expected ?? "—"} | ${f.actual ?? "—"} | ${safe(f.detail, 300)} |`,
       ),
     );
   out.push(

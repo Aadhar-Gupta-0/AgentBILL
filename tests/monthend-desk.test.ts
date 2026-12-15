@@ -12,7 +12,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import type { AddressInfo } from "node:net";
 import { createApp } from "../src/server.ts";
 import { Runs } from "../src/runs/store.ts";
-import { safeLoad } from "../src/runs/intake.ts";
+import { LIMIT, safeLoad } from "../src/runs/intake.ts";
 import { refsOf } from "../src/policy.ts";
 import { digestOf, recheck } from "../src/monthend.ts";
 import type { Runner } from "../src/runs/types.ts";
@@ -272,7 +272,7 @@ test("unusable files are reported in the report, not as a failed request", async
   await s.start(raw("02-mixed"));
   const body = await s.monthEnd([
     { name: "broken.json", text: "{ nope" },
-    { name: "too-big.json", text: raw("02-mixed").toString("utf8") + " ".repeat(32768) },
+    { name: "too-big.json", text: raw("02-mixed").toString("utf8") + " ".repeat(LIMIT) },
     { name: "other.json", text: edited("02-mixed", (x) => void (x.invoice = "INV9")) },
     { name: "rate.json", text: edited("02-mixed", (x) => void (x.rate = 12)), invoice: "INV1" },
   ]);
@@ -307,7 +307,7 @@ test("the month-end routes refuse bad requests the way the run routes do", async
   assert.equal(made.status, 201);
   assert.equal((await s.call("POST", "/api/month-end/" + made.json.id, "[]")).status, 405);
   // The audit upload keeps its own, smaller limit.
-  assert.equal((await s.call("POST", "/api/runs", Buffer.alloc(32769, 32))).status, 400);
+  assert.equal((await s.call("POST", "/api/runs", Buffer.alloc(LIMIT + 1, 32))).status, 400);
 });
 
 test("the desk serves the month-end page under the same policy", async () => {

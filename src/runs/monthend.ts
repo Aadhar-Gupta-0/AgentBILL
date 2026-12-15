@@ -66,7 +66,7 @@ export function parseUpload(
       evidenceFile(
         f.name,
         Buffer.from(f.text, "utf8"),
-        typeof f.invoice === "string" ? f.invoice : null,
+        typeof f.invoice === "string" && f.invoice ? f.invoice : null,
       ),
     );
   }

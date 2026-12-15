@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Invoice } from "../src/policy.ts";
-import { safeLoad, safeParse } from "../src/runs/intake.ts";
+import { LIMIT, safeLoad, safeParse } from "../src/runs/intake.ts";
 import { evidenceFile, parseUpload, readLedger } from "../src/runs/monthend.ts";
 import {
   crossInvoiceDuplicates,
@@ -484,7 +484,7 @@ test("evidence that does not match is reported, never compared, never thrown", (
   r = one(Buffer.from(JSON.stringify({ ...template(), rate: 31 })), { for_invoice: "J-1" });
   assert.deepEqual([r.line.reason, r.line.pointer], ["FORMAT", "/rate"]);
   // Too large: the same 32,768-byte limit as an invoice upload.
-  r = one(Buffer.alloc(32769, 32), { for_invoice: "J-1" });
+  r = one(Buffer.alloc(LIMIT + 1, 32), { for_invoice: "J-1" });
   assert.deepEqual([r.line.status, r.line.reason], ["MISMATCHED", "FORMAT"]);
   // Sent for J-1 but the file names another invoice.
   r = one(template((x) => void (x.invoice = "J-9")), { for_invoice: "J-1" });
@@ -883,7 +883,7 @@ test("the upload envelope is strict and keeps each file's own checks", () => {
   const inside = env([
     { name: "dup.json", text: text.replace('"rate":10', '"rate":10,"rate":10') },
     { name: "float.json", text: text.replace('"rate":10', '"rate":10.0') },
-    { name: "big.json", text: text + " ".repeat(32768) },
+    { name: "big.json", text: text + " ".repeat(LIMIT) },
     { name: "fine.json", text },
   ]) as EvidenceFile[];
   assert.deepEqual(inside.map((f) => [f.name, f.loaded.error ?? "ok", f.loaded.invoice ? "" : f.loaded.pointer]), [
