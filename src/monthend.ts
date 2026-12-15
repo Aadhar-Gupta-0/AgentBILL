@@ -869,10 +869,12 @@ export function recheck(input: MonthEndInput): Report {
 
 const REASON_TEXT: Record<Reason, string> = {
   NO_EVIDENCE: "No later evidence was supplied. Not assumed unchanged.",
-  NO_RESULT: "The run ended without a compiled result, so there is nothing to compare.",
+  NO_RESULT:
+    "The run ended without a compiled result, so there is nothing to compare.",
   FORMAT: "The later file is not a valid input",
   WRONG_INVOICE: "The later file names a different invoice",
-  IMMUTABLE_CHANGED: "The later file changes a field that cannot change after the fact",
+  IMMUTABLE_CHANGED:
+    "The later file changes a field that cannot change after the fact",
   AMBIGUOUS: "More than one later file names this invoice",
 };
 // File names come from uploads. Keep them on one table row and out of markup.
@@ -922,7 +924,10 @@ export function noteOf(l: Line): string {
  * The report as markdown. Same report in, same text out. `notes` are scope
  * statements from the caller (which runs were in scope, what was assumed).
  */
-export function renderMarkdown(r: Report, notes: readonly string[] = []): string {
+export function renderMarkdown(
+  r: Report,
+  notes: readonly string[] = [],
+): string {
   const s = r.summary;
   const out: string[] = [
     "# Month-end re-check",

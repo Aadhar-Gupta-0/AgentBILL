@@ -108,7 +108,14 @@ export function gather(o: {
         });
       } else unpaid++;
     }
-    runs.push({ id, ledger: id, input: x, digest: digestOf(x), result, decision });
+    runs.push({
+      id,
+      ledger: id,
+      input: x,
+      digest: digestOf(x),
+      result,
+      decision,
+    });
   }
   if (assumed)
     notes.push(

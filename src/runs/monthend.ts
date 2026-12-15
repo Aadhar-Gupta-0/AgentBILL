@@ -47,8 +47,7 @@ export function parseUpload(
     );
     if (extra !== undefined)
       return {
-        pointer:
-          `/${i}/` + extra.replaceAll("~", "~0").replaceAll("/", "~1"),
+        pointer: `/${i}/` + extra.replaceAll("~", "~0").replaceAll("/", "~1"),
       };
     if (
       typeof f.name !== "string" ||
