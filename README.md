@@ -29,7 +29,7 @@ Fourteen runs on one model are evidence, not a rate, and no baseline comparison 
 Node 24.15+ within 24.x. Run from the repository root. In PowerShell use `npm.cmd` if scripts are restricted and `copy` in place of `cp`.
 
 ```sh
-git clone --branch ab/integration https://github.com/Aadhar-Gupta-0/AgentBILL.git
+git clone https://github.com/Aadhar-Gupta-0/AgentBILL.git
 cd AgentBILL
 npm ci --ignore-scripts
 cp .env.example .env
