@@ -103,6 +103,17 @@ export const recordedRun = z.strictObject({
     })
     .nullable(),
   usage: z.object({ inputTokens: int, outputTokens: int }).nullable(),
+  // Observed by run() from TrueForge events. Absent in records made before the baseline lane.
+  measured: z
+    .object({
+      modelCalls: int,
+      toolCalls: int, // tool calls TrueForge reported a response for
+      toolBytes: int.nullable(), // UTF-8 bytes of all tool-result text; null if any response was not observed
+      toApprovalMs: z.number().nullable(), // turn start to verified approval request; null = none requested
+      activeMs: z.number(), // wall time without human waiting, setup included
+    })
+    .nullable()
+    .optional(),
   cost: z
     .object({ usd: z.number().min(0), source: z.string().min(1) })
     .nullable(),
@@ -437,7 +448,7 @@ function main(dirs: string[]) {
           ),
         ]
       : [
-          "No paired live runs supplied. The full-fetch lane needs a baseline instruction from the runtime owner.",
+          "No paired live runs supplied. Record both lanes and run qa/compare.ts (docs/BASELINE.md).",
         ]),
     "",
     "## Scripted-provider (fixture) sessions",

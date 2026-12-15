@@ -98,7 +98,7 @@ To see the desk work still outside integration, use `git log --oneline origin/ab
 ## Reading order and deadline
 
 1. [Full product specification in Markdown](product/AgentBill-2-Final-PRD.md) or [21-page PDF](product/AgentBill-2-Final-PRD.pdf). These explain the intended product. Use the current code for implementation status.
-2. [Shared context](../CONTEXT.md), [Claude Ultra coordinator](../CLAUDE-ULTRA.md) and [snapshot contract](../team/CONTRACT.md). The original account packets below are planning history, not the current backlog.
+2. [Shared context](../CONTEXT.md), [Claude Ultra coordinator](../CLAUDE-ULTRA.md) and [snapshot contract](../../../team/CONTRACT.md). The original account packets below are planning history, not the current backlog.
 3. [Judge guide](https://github.com/Aadhar-Gupta-0/AgentBILL/blob/ab/integration/docs/JUDGE-RUBRIC.md), [known limitations](https://github.com/Aadhar-Gupta-0/AgentBILL/blob/ab/integration/docs/KNOWN-LIMITATIONS.md), [QA findings](https://github.com/Aadhar-Gupta-0/AgentBILL/blob/ab/integration/qa/DEFECTS.md), [live evidence](https://github.com/Aadhar-Gupta-0/AgentBILL/blob/ab/integration/qa/reports/live.md) and [declarations](https://github.com/Aadhar-Gupta-0/AgentBILL/blob/ab/integration/submission/DECLARATIONS.md). Some historic findings may already be fixed. Reproduce before changing code.
 4. [Original runtime packet](accounts/01-Runtime-CONTEXT.md) · [Server](accounts/02-Server-CONTEXT.md) · [Controller desk](accounts/03-Desk-CONTEXT.md) · [QA](accounts/04-QA-CONTEXT.md) · [Orchestrator](accounts/05-Claude-Ultra-CONTEXT.md) · [Archive review](product/AgentBill-Archive-Review.md).
 

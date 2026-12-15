@@ -44,7 +44,7 @@ Every one of the 1140 runs is in qa/reports/live.json. Runs that did not pass ar
 
 ## Adaptive agent versus full-fetch baseline (live, same input and model)
 
-No paired live runs supplied. The full-fetch lane needs a baseline instruction from the runtime owner.
+No paired live runs supplied. Record both lanes and run qa/compare.ts (docs/BASELINE.md).
 
 ## Scripted-provider (fixture) sessions
 

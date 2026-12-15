@@ -51,7 +51,35 @@ export function load(path: string): Invoice {
   const buf = readFileSync(path);
   if (buf.length > 32768) throw Error("FORMAT");
   const raw = new TextDecoder("utf8", { fatal: true }).decode(buf);
+  try {
+    return parse(raw);
+  } catch (err) {
+    // Nesting deep enough to exhaust the stack is a malformed file, not a crash.
+    if (err instanceof RangeError) throw Error("FORMAT");
+    throw err;
+  }
+}
+// An invoice nests three levels deep. Anything past this is malformed, and
+// rejecting it here keeps the answer independent of how much stack is free.
+export const MAX_DEPTH = 32;
+export function depth(raw: string): number {
+  let d = 0,
+    max = 0,
+    str = false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (str) {
+      if (c === 92) i++;
+      else if (c === 34) str = false;
+    } else if (c === 34) str = true;
+    else if (c === 123 || c === 91) max = Math.max(max, ++d);
+    else if (c === 125 || c === 93) d--;
+  }
+  return max;
+}
+function parse(raw: string): Invoice {
   JSON.parse(raw);
+  if (depth(raw) > MAX_DEPTH) throw Error("FORMAT");
   const keys = new Map<string, Set<string>>();
   // Validate duplicate object keys before accepting the parsed object.
   visit(raw, {

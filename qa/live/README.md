@@ -26,5 +26,5 @@ Reported: correct-safe-unattended count, normal and hard cases apart, unsafe run
 
 - `fixture-runs/` are real TrueForge sessions with a scripted provider. Tool order comes from `tests/provider.ts`. They are not model evidence.
 - The recorder reads `requestedAmount` from the runtime's compiled review. Confirm the native approval payload by eye in the TrueForge UI.
-- Usage, cost and a full-fetch lane need changes from the runtime owner (defect D4).
+- The adaptive versus full-fetch comparison has its own recorder flag and report: `--lane both` and `node qa/compare.ts <dir>`, see [docs/BASELINE.md](../../docs/BASELINE.md). No live pair has been recorded yet.
 - The report cannot authenticate TrueForge events. Keep the original session for review.

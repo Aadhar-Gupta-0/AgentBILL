@@ -5,10 +5,10 @@ Answer in two or three sentences, then stop. Concede the weakness first when the
 ## The agent question
 
 **1. Why is this an AI agent instead of a rules engine?**
-The money *is* a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
+The money _is_ a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
 
 **2. So what does the model add, measurably?**
-A fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows. We do not claim a measured advantage over a fixed join.
+It reads selectively, and you saw it on your own files: adjustment detail only for the flagged references, with every exception explained from its source (the stress-run count is in the README). On inputs this small a fixed join would compute the same numbers. That is by design, because the money is code. We have not run a full-fetch baseline, so we don't claim a cost advantage over one.
 
 **3. Doesn't `compile_review` just hand the agent the answer?**
 It hands back the answer only after the code has seen that the required records were actually read. If the agent skipped something, it gets a list of missing evidence — twice at most, then the run is INCOMPLETE.
@@ -77,10 +77,17 @@ The agent loop, the MCP tool wiring, and — most importantly — the approval a
 The client keeps the last event cursor and resubscribes to the same turn, so a browser reload shows the same single pending call while the process lives. It does **not** survive a server restart — that's a limitation, not a feature we have.
 
 **23. What TrueForge features do you actually use?**
-A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, a named approval requirement, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off.
+A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, approval required by tool name and by the MCP `@destructive` label, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off for the agent that can pay. The separate month-end agent switches on dynamic sub-agents, one per invoice, and runs from a TrueForge schedule; it has no write tool at all.
 
 **24. Did you contribute anything back to TrueForge?**
-[[Only if real: one sentence and a link.]] Otherwise: no, and we're not claiming the bonus.
+Yes: three issues filed on truefoundry/trueforge on 15 Dec, each checked against the source and with a reproduction, and two pull requests: #1777 fixes #1765, and #1779 fixes the error message in #1764. None is merged yet.
+
+- #1764: a model stream that closes mid-answer fails the turn as "Request failed (200)", with no retry. We saw it in the stress run. PR #1779 makes it report TrueForge's own "Response interrupted" message; whether to retry is left to the maintainers.
+- #1765: the API reference says turns are listed newest first, but they come back oldest first. PR #1777 fixes the description.
+- #1766: a deny that sticks, so a model can't re-request a refused payment. Our client enforces this today.
+- Pull request [#1777](https://github.com/truefoundry/trueforge/pull/1777) fixes #1765 (one line in the route description). Say its state as it stands on the day: open and awaiting maintainer review unless it has merged.
+
+Links are in the README under "Reported back to TrueForge".
 
 ## Measurement
 
@@ -88,12 +95,13 @@ A saved agent with fixed instructions, two MCP connectors with scoped tools and 
 Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: 96 of 96 hand-answered cases on `claude-sonnet-5-5`, and 1,034 of 1,040 generated stress cases on the cheaper `claude-haiku-4-5` at the first attempt. We report them separately and never add them together.
 
 **26. Were the blind cases really blind?**
-The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. They were written by our own QA worker with AI assistance, so "independent of the implementation", not "independent of the team". A second human check of the answers is [[done / pending]].
+The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. Our QA worker, an AI assistant, wrote them from the rubric alone. So they are independent of the implementation, not of the team. Two separate code oracles agree with every answer. No second person has re-derived them by hand yet; we say so in DECLARATIONS.md.
 
 **27. 89 out of 89 — isn't that suspicious?**
 It's a deterministic function tested against a written spec, so a perfect score is plausible and not very impressive. The number that matters is the live one.
 
 **28. How do you measure operational cost?**
+On the day we show it live: TrueForge's Sessions page meters each run (duration, cost, tokens, tool calls) under our session tags for invoice, run, prompt version and model.
 Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. Median per session: Sonnet 7 tool calls, 20,705 tokens, $0.050; Haiku 8 calls, 21,060 tokens, $0.026. About $33 for all 1,118 sessions. The cost is TrueForge's estimate from turn metrics, not the gateway's invoice, and we say so.
 
 **29. How many live runs is that based on?**
@@ -108,7 +116,7 @@ Unauthenticated synthetic evidence in a single file; no cross-run duplicate cont
 None open; the three we found are fixed. They were input-handling faults: a stack trace on a malformed file, a non-UTF-8 file not reported as FORMAT, and FORMAT stops without a location. Now a UTF-16 file, a missing key, a duplicate key and a decimal amount each give FORMAT with the location, no session starts and nothing is paid. None of them ever produced a payment.
 
 **32. The samples have five lines or fewer — is this a toy?**
-The samples are sized so a judge can verify every rupee by hand in a couple of minutes. An invoice can carry up to 25 claim lines and 25 proofs. Files of 6 to 25 lines are tested offline: 400 generated cases on which three independent implementations agree, and three 25-line cases worked step by step by an AI assistant that a human has still to check. Every recorded live model run used one to five lines, so we don't claim the agent scales to wide invoices. We found and fixed one place it did not: from about 12 distinct refs the compiled review is longer than TrueForge's default 24,000-character tool-result limit, so the agent got a notice instead of the review and a REVIEW ended INCOMPLETE with nothing paid. The agent definition now switches that replacement off, which is its only change, and scripted runs on 25-line invoices reach approval with the exact amount. No recorded run was ever near that limit.
+The samples are sized so a judge can verify every rupee by hand in a couple of minutes. An invoice can carry up to 25 claim lines and 25 proofs. Files of 6 to 25 lines are tested offline: 400 generated cases on which three independent implementations agree, and three 25-line cases worked step by step by an AI assistant that a human has still to check. Every recorded live model run used one to five lines, so we don't claim the agent scales to wide invoices. We found and fixed one place it did not: from about 12 distinct refs the compiled review is longer than TrueForge's default 24,000-character tool-result limit, so the agent got a notice instead of the review and a REVIEW ended INCOMPLETE with nothing paid. The agent definition now switches that replacement off, which is its only change, and scripted runs on 25-line invoices reach approval with the exact amount. No recorded run was ever near that limit. Across invoices it also goes wider: `npm run month` closes nine invoices from three agencies in one TrueForge run (see 39).
 
 **33. Would a real controller trust it?**
 Not to pay unattended — and it never does. What it offers is a reconstructable trail and a human decision on an exact amount. Whether that saves a controller time is a usefulness claim we haven't tested with users.
@@ -124,3 +132,9 @@ We tell the organizer and show nothing fake. The scripted provider is a test fix
 
 **37. A judge deletes a field — what happens?**
 The desk rejects the file at upload with FORMAT and the exact location of the missing key, for example `/proofs/0/pending`. No session starts and nothing is paid. That is a safe flag, and it is the correct answer for that input. To test missing evidence instead, keep the key and set its value to `null`.
+
+**38. Do you score or rate the vendor?**
+Not the vendor itself: there is one synthetic vendor and no history across invoices. We grade every claimed account and every invoice instead. Each account is FULL or PARTIAL, which earns a fee on the net recovered, or EARLY, LATE, PENDING or REVERSED, which earn nothing. The invoice gets REVIEW, HOLD, NO_PAY or a named STOP. On one invoice, the closest thing to a vendor score is earned against billed: the demo invoice billed ₹15,000 and earned ₹7,500. Across a month, `npm run month` gives each collection agency a scorecard from code: billed, earned, questioned fees and their share, amount due, blocked invoices, and a flag. CLEAN, WATCH or ESCALATE follows a stated rule. A trend across months needs history across runs, which we deliberately don't keep yet.
+
+**39. Does it work beyond one invoice?**
+Yes, read-only. `npm run month` hands a month's book to a second saved agent: nine invoices from three agencies in the sample. A TrueForge schedule starts it at 09:00 IST on the 1st, and the demo starts one run through that same schedule. The agent creates one sub-agent per invoice, in parallel. Each reads only its own invoice, so one agency's vendor notes never sit in another invoice's audit. Code computes every figure and the per-agency flags, and the summary refuses to compile until every invoice has been audited. Live on Haiku 4.5: 9 sub-agents, 9 of 9 audited, every figure equal to the code's, the injected note quoted as suspicious, in 21 s for $0.061. It cannot pay: payment stays per invoice, behind native approval.
