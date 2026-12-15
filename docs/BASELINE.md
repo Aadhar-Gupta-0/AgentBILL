@@ -19,7 +19,7 @@ The lane is written to the TrueForge session metadata (`lane`), the `run()` resu
 
 It answers: with the same model on the same input, does letting the model choose its reads cost fewer tool calls, records, bytes, tokens, dollars or seconds than telling it to read everything, and do both reach the same decision?
 
-It does not answer whether a model is needed at all. The full-fetch lane is still a model following an instruction. A fixed join written in code reads the same records with no model call and reaches the same figures, because `compile_review` is deterministic. On inputs this small (at most five claims) that remains true whatever this report shows. `npm run score -- qa/blind --report` already gives the deterministic evidence volume of both read paths with no model involved (qa/reports/offline.md, "Evidence volume").
+It does not answer whether a model is needed at all. The full-fetch lane is still a model following an instruction. A fixed join written in code reads the same records with no model call and reaches the same figures, because `compile_review` is deterministic. On inputs this small (at most five claims in the runs compared here; an invoice may now carry up to 25) that remains true whatever this report shows. `npm run score -- qa/blind --report` already gives the deterministic evidence volume of both read paths with no model involved (qa/reports/offline.md, "Evidence volume").
 
 ## Check the wiring first (free, no key)
 

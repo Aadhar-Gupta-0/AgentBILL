@@ -78,7 +78,7 @@ Three different things are measured and never added together.
 
 - One blind case existed to test the old limit. `b34-six-claims.json` is kept, unedited, with its frozen hand answer under [qa/blind/retired](qa/blind/README.md); `b34-26-claims.json` replaces it. So 46 of the 47 blind answers are the frozen hand answers and one was computed by the three implementations. No other frozen answer changed.
 - 400 generated invoices of 6 to 25 lines ([qa/stress-wide](qa/stress/README.md)): the product, the second implementation and the Python reference agree on 400 / 400 (`npm run score -- qa/stress-wide` · `python qa/stress/third.py qa/stress-wide`). Three more 25-line cases were worked step by step by an AI assistant, not by a human, and await a human check.
-- `npm test` has more tests than the 182 in the table.
+- `npm test` has more tests than the 190 in the table.
 - No live model session has been recorded on an invoice of more than 5 lines.
 - The compiled review of an invoice with about 12 or more distinct refs is longer than TrueForge's default 24,000-character tool-result limit (174 of the 400 wide cases), and behind TrueForge's replacement notice the agent could not submit a REVIEW. The agent definition now switches that replacement off; nothing else about the agent changed, and no recorded run ever came near the limit. Scripted-provider runs on 25-line invoices now reach approval with the exact amount. Details in [known limitations](docs/KNOWN-LIMITATIONS.md).
 

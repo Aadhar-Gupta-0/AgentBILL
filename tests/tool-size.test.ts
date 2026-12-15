@@ -16,6 +16,7 @@ import { join } from "node:path";
 import { Audit, reads, write } from "../src/audit.ts";
 import { MAX_ROWS, refsOf, type Invoice } from "../src/policy.ts";
 import { suite, tryLoad } from "../qa/lib.ts";
+import { audit as monthAudit, claims as monthClaims } from "../src/month.ts";
 
 /** TrueForge's default: one step's tool results up to this many characters are never touched. */
 const OLD_LIMIT = 24000;
@@ -211,4 +212,25 @@ test("the largest invoices the format allows stay inside our own bounds", () => 
     assert.ok(r.largest <= ONE_RESULT, kind + " largest " + r.largest);
     assert.ok(r.total <= WHOLE_RUN, kind + " total " + r.total);
   }
+});
+
+// The month-end agent (src/month-run.ts) keeps TrueForge's default replacement. Its per-invoice
+// tools return one row per claim line or per ref, with no evidence facts, so a 25-line invoice
+// stays under the default limit there: a sub-agent's two reads together, in one step.
+test("month-end tools stay under the default limit on 25-line invoices", () => {
+  let largest = 0;
+  for (const dir of ["qa/stress-wide", "qa/stress-wide/worked"]) {
+    const s = suite(dir);
+    for (const n of s.names) {
+      const e = {
+        id: n.replace(/\.json$/, "").toUpperCase(),
+        agency: "wide",
+        file: join(s.dir, "cases", n),
+      };
+      const both = size(monthClaims(e)) + size(monthAudit(e));
+      assert.ok(both < OLD_LIMIT, n + " " + both);
+      largest = Math.max(largest, both);
+    }
+  }
+  console.log(`month-end: largest read_claims + audit_invoice ${largest}`);
 });
