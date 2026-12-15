@@ -75,9 +75,12 @@ agent. With the pack connector attached the list is those three plus `read_revie
 - **Native UI:** the TrueForge session page shows the question as a card and, once answered,
   "Answered" with the chosen text. Checked in a browser on the probe session.
 - **Sandbox:** not needed.
-- **Not exercised:** answering from the TrueForge page instead of through the SDK. The pack
-  runner records whichever `user.tool_response` event the stream delivers, so a native answer
-  should be picked up the same way, but only the SDK route was run.
+- **Answering in the TrueForge page:** checked once by hand on a fixture desk run (scripted
+  provider). The page shows the options as radio buttons with an "Other" text box and a
+  Continue button. Choosing "Leave out D" there, while the desk also showed the question,
+  finished the pack with that answer recorded and the letter rebuilt by code for B, C and E.
+  The pack runner records whichever `user.tool_response` event the stream delivers, so either
+  place can answer. No automated test covers the page route; the tests use the SDK route.
 
 ## (b) Generative UI: works, as a renderer of the model's own message
 
