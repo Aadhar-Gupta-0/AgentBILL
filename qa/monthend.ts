@@ -1,0 +1,174 @@
+// Month-end re-check from the command line. Offline and deterministic: no model
+// is called, no server is needed and nothing is paid or recovered.
+//
+//   node qa/monthend.ts --runs <dir> --evidence <dir> [--ledger <file>] [--assume-paid] [--json]
+//
+//   --runs      a folder of *.json files. Each is either
+//                 a run record  {"id", "decision", "receipts":[{"id","amount","posted"}], "input":{…invoice…}, "result"?}
+//                 or a plain invoice case (as in eval/cases). A plain case is
+//                 taken as audited but never paid, unless --assume-paid is given.
+//   --evidence  a folder of later evidence files (same schema as an invoice).
+//               A file is matched to an invoice by the invoice id inside it.
+//   --ledger    optional JSON array of extra receipt rows
+//               [{"run","invoice","id","amount","destination","posted"}], for
+//               receipts that belong to no run record.
+//   --assume-paid  treat every plain case whose result is REVIEW as approved and
+//               paid once for exactly its due. An assumption, stated in the report.
+//   --json      print the structured report instead of markdown.
+//
+// Try it:  node qa/monthend.ts --runs qa/monthend/runs --evidence qa/monthend/evidence
+import { readFileSync, readdirSync } from "node:fs";
+import { basename, join } from "node:path";
+import {
+  digestOf,
+  outcomeOf,
+  recheck,
+  renderMarkdown,
+  type Decision,
+  type EvidenceFile,
+  type LedgerReceipt,
+  type MonthEndInput,
+  type Outcome,
+  type RunRecord,
+} from "../src/monthend.ts";
+import { safeLoad, safeParse } from "../src/runs/intake.ts";
+
+const DESTINATION = "MOCK_4821";
+const files = (dir: string) =>
+  readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort();
+const text = (v: unknown, fallback: string) =>
+  typeof v === "string" && v ? v : fallback;
+
+/** Read a runs folder and an evidence folder into the re-check's plain input. */
+export function gather(o: {
+  runs: string;
+  evidence: string;
+  ledger?: string;
+  assumePaid?: boolean;
+}): { input: MonthEndInput; notes: string[] } {
+  const runs: RunRecord[] = [];
+  const receipts: LedgerReceipt[] = [];
+  const notes: string[] = [];
+  let assumed = 0,
+    unpaid = 0;
+  for (const name of files(o.runs)) {
+    const path = join(o.runs, name);
+    const stem = basename(name, ".json");
+    let raw: unknown = null;
+    try {
+      raw = JSON.parse(readFileSync(path, "utf8").replace(/^﻿/, ""));
+    } catch {
+      // Not JSON at all: safeLoad below reports it as FORMAT.
+    }
+    const rec =
+      raw && typeof raw === "object" && !Array.isArray(raw) && "input" in raw
+        ? (raw as Record<string, unknown>)
+        : null;
+    const loaded = rec
+      ? safeParse(Buffer.from(JSON.stringify(rec.input), "utf8"))
+      : safeLoad(path);
+    if (!loaded.invoice) {
+      notes.push(
+        `Left out of scope: ${name} is not a valid input (FORMAT${loaded.pointer ? " at " + loaded.pointer : ""}).`,
+      );
+      continue;
+    }
+    const x = loaded.invoice;
+    const id = rec ? text(rec.id, stem) : stem;
+    const result = (rec?.result as Outcome | undefined) ?? outcomeOf(x);
+    let decision: Decision =
+      rec && ["approved", "denied", "none"].includes(rec.decision as string)
+        ? (rec.decision as Decision)
+        : "none";
+    const rows = rec && Array.isArray(rec.receipts) ? rec.receipts : [];
+    for (const [i, r] of rows.entries()) {
+      const q = (r ?? {}) as Record<string, unknown>;
+      receipts.push({
+        run: id,
+        invoice: text(q.invoice, x.invoice),
+        id: text(q.id, `${id}-R${i + 1}`),
+        amount: Number(q.amount),
+        destination: text(q.destination, DESTINATION),
+        posted: text(q.posted, ""),
+      });
+    }
+    if (!rec && "action" in result && result.action === "REVIEW") {
+      if (o.assumePaid) {
+        decision = "approved";
+        assumed++;
+        receipts.push({
+          run: id,
+          invoice: x.invoice,
+          id: "ASSUMED-" + id,
+          amount: result.due,
+          destination: DESTINATION,
+          posted: "assumed-" + String(assumed).padStart(5, "0"),
+        });
+      } else unpaid++;
+    }
+    runs.push({ id, ledger: id, input: x, digest: digestOf(x), result, decision });
+  }
+  if (assumed)
+    notes.push(
+      `Assumption (--assume-paid): ${assumed} plain case(s) with a REVIEW result are treated as approved and paid once for exactly their due. No such receipt exists.`,
+    );
+  if (unpaid)
+    notes.push(
+      `${unpaid} plain case(s) with a REVIEW result are treated as audited but never paid. Use run records or --assume-paid to say otherwise.`,
+    );
+  if (o.ledger) {
+    const extra = JSON.parse(readFileSync(o.ledger, "utf8")) as unknown;
+    if (!Array.isArray(extra)) throw Error("--ledger must be a JSON array");
+    for (const [i, r] of extra.entries()) {
+      const q = (r ?? {}) as Record<string, unknown>;
+      receipts.push({
+        run: text(q.run, ""),
+        invoice: text(q.invoice, ""),
+        id: text(q.id, `LEDGER-${i + 1}`),
+        amount: Number(q.amount),
+        destination: text(q.destination, DESTINATION),
+        posted: text(q.posted, ""),
+      });
+    }
+  }
+  const evidence: EvidenceFile[] = files(o.evidence).map((name) => ({
+    name,
+    loaded: safeLoad(join(o.evidence, name)),
+  }));
+  return { input: { runs, receipts, evidence }, notes };
+}
+
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  const opt = (k: string) => {
+    const i = args.indexOf(k);
+    return i >= 0 && args[i + 1] && !args[i + 1].startsWith("--")
+      ? args[i + 1]
+      : undefined;
+  };
+  const runs = opt("--runs"),
+    evidence = opt("--evidence");
+  if (!runs || !evidence) {
+    console.error(
+      "Usage: node qa/monthend.ts --runs <dir> --evidence <dir> [--ledger <file>] [--assume-paid] [--json]",
+    );
+    process.exit(2);
+  }
+  const { input, notes } = gather({
+    runs,
+    evidence,
+    ledger: opt("--ledger"),
+    assumePaid: args.includes("--assume-paid"),
+  });
+  const report = recheck(input);
+  console.log(
+    args.includes("--json")
+      ? JSON.stringify({ notes, report }, null, 2)
+      : renderMarkdown(report, [
+          `Scope: run records in ${runs.replaceAll("\\", "/")}, later evidence in ${evidence.replaceAll("\\", "/")}.`,
+          ...notes,
+        ]),
+  );
+}
