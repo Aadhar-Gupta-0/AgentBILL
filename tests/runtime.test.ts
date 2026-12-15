@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import { TrueForge } from "@truefoundry/trueforge-sdk";
 import { runtime } from "../src/runtime.ts";
+import { forgeRunner, redact } from "../src/runs/forge-runner.ts";
 import {
   run,
   defaultParams,
@@ -60,6 +61,9 @@ const playbook =
 /** OpenAI-compatible streaming endpoint driven by the current plan. */
 async function scripted() {
   let plan: Plan = playbook();
+  // When set, every model request is refused with this HTTP status and body, as a live
+  // provider does for a bad key, an unsupported parameter or an outage.
+  let refuse: { status: number; body: unknown } | null = null;
   // Provider parameters of every model request as TrueForge sent them (messages/tools omitted).
   const requests: Record<string, unknown>[] = [];
   const server: Server = createServer(async (req, res) => {
@@ -68,6 +72,10 @@ async function scripted() {
     const data = JSON.parse(body);
     const { messages: _m, tools: _t, ...sent } = data;
     requests.push(sent);
+    if (refuse) {
+      res.writeHead(refuse.status, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify(refuse.body));
+    }
     const msgs: any[] = data.messages ?? [];
     const tools: string[] = (data.tools ?? []).map((t: any) => t.function.name);
     const toolCalls = msgs.flatMap((m) => m.tool_calls ?? []);
@@ -137,6 +145,10 @@ async function scripted() {
     requests,
     use(p: Plan) {
       plan = p;
+      refuse = null;
+    },
+    refuse(status: number, body: unknown) {
+      refuse = { status, body };
     },
   };
 }
@@ -151,9 +163,11 @@ before(async () => {
   fake = await scripted();
 });
 after(() => {
-  rt.close();
-  fake.server.closeAllConnections();
-  fake.server.close();
+  // Startup can fail (see tests/startup.test.ts); report that failure, not a teardown crash.
+  (rt as typeof rt | undefined)?.close();
+  const f = fake as typeof fake | undefined;
+  f?.server.closeAllConnections();
+  f?.server.close();
 });
 
 async function go(
@@ -578,4 +592,49 @@ test("MODEL_PARAMS overrides the default on the wire; null removes temperature",
   assert.deepEqual(bare.r.params, {});
   assert.ok(bare.sent.length > 0);
   for (const s of bare.sent) assert.equal("temperature" in s, false, JSON.stringify(s));
+});
+
+test("a provider that refuses the call ends the run with its error: no throw, no payment, one terminal", async () => {
+  const a = audit("02-mixed");
+  fake.refuse(400, {
+    error: { message: "Unsupported value: 'temperature' does not support 0", type: "invalid_request_error" },
+  });
+  const seen: RunEvent[] = [];
+  const r = await run(rt.client, a, model(), null, rt.baseUrl, (e) => seen.push(e));
+  assert.equal(r.status, "error");
+  assert.match(String(r.error), /400.*temperature/);
+  assert.equal(a.receipt(), null);
+  assert.equal(seen.filter((e) => e.kind === "terminal").length, 1);
+  assert.equal(seen.some((e) => e.kind === "pending"), false);
+  fake.use(playbook());
+  a.db.close();
+});
+
+test("desk runner: a provider failure reaches the operator's terminal, so the live smoke is diagnosable", async () => {
+  const a = audit("01-clean");
+  fake.refuse(401, {
+    error: { message: "Invalid API key provided: sk-proj-AbC1****xYz9", type: "authentication_error" },
+  });
+  const logged: string[] = [];
+  const original = console.error;
+  console.error = (...xs: unknown[]) => void logged.push(xs.map(String).join(" "));
+  try {
+    const r = await forgeRunner(rt.client, model(), rt.baseUrl)(a, () => {});
+    assert.equal(r.status, "error");
+  } finally {
+    console.error = original;
+  }
+  assert.ok(logged.some((l) => /401/.test(l) && /Invalid API key/.test(l)), logged.join("\n"));
+  assert.ok(!logged.join("\n").includes("sk-proj"), "a key-like string reached the log");
+  assert.equal(a.receipt(), null);
+  fake.use(playbook());
+  a.db.close();
+});
+
+test("redact: removes the configured key and key-like strings, keeps the reason", () => {
+  const k = "tfy-0123456789abcdef";
+  const out = redact(`401 for ${k}; also sk-live_ABCDEF123456 rejected: temperature unsupported`, k);
+  assert.ok(!out.includes(k) && !out.includes("sk-live"), out);
+  assert.match(out, /temperature unsupported/);
+  assert.ok(redact("x".repeat(500)).length <= 300);
 });
