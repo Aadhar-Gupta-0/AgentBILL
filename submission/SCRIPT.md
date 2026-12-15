@@ -59,7 +59,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 > "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. Duplicate protection is per run, not across runs. We check contract eligibility; we make no claim the vendor caused anyone to pay.
 >
-> [If a real upstream TrueForge contribution exists, one sentence here. Otherwise skip.]
+> We also reported back to TrueForge: three issues filed upstream from what we hit, each with a reproduction. A model stream that drops mid-answer fails the turn without a retry, the turn order is documented wrong, and a refused payment should stay refused.
 >
 > The agent investigates, code computes, the controller authorizes. Thank you — both your runs are still on screen for questions."
 

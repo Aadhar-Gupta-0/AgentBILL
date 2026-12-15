@@ -16,7 +16,7 @@ All product inference is routed through TrueForge. No financial figure is produc
 
 | Tool | Used for |
 |---|---|
-| Claude Code with Claude Opus 5.5 (Anthropic) | All coding assistance, independent QA (blind and stress cases, scorer, reports), README, rubric, brief, slides, script and Q&A drafts, and the orchestrator role described in `CLAUDE-ULTRA.md` (coordination and review across worker branches) |
+| Claude Code with Claude Opus 5.5 (Anthropic) | All coding assistance, independent QA (blind and stress cases, scorer, reports), README, rubric, brief, slides, script and Q&A drafts, drafting and reproducing the three upstream TrueForge issues (#1764, #1765, #1766; reviewed and approved for filing by a team member), and the orchestrator role described in `CLAUDE-ULTRA.md` (coordination and review across worker branches) |
 | Other assistants | None. The team lead confirms Claude Opus 5.5 was the only AI tool used by any team member |
 
 Humans reviewed AI-assisted changes and remain accountable for merges, paid runs and submission. Coding assistants were not used to run competition inference.

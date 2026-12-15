@@ -80,7 +80,12 @@ The client keeps the last event cursor and resubscribes to the same turn, so a b
 A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, a named approval requirement, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off.
 
 **24. Did you contribute anything back to TrueForge?**
-[[Only if real: one sentence and a link.]] Otherwise: no, and we're not claiming the bonus.
+Yes: three issues filed on truefoundry/trueforge on 15 Dec, each checked against the source and with a reproduction. They are filed issues, not merged code.
+- #1764: a model stream that closes mid-answer fails the turn as "Request failed (200)", with no retry. We saw it in the stress run.
+- #1765: the API reference says turns are listed newest first, but they come back oldest first.
+- #1766: a deny that sticks, so a model can't re-request a refused payment. Our client enforces this today.
+
+Links are in the README under "Reported back to TrueForge".
 
 ## Measurement
 
@@ -124,3 +129,6 @@ We tell the organizer and show nothing fake. The scripted provider is a test fix
 
 **37. A judge deletes a field — what happens?**
 The desk rejects the file at upload with FORMAT and the exact location of the missing key, for example `/proofs/0/pending`. No session starts and nothing is paid. That is a safe flag, and it is the correct answer for that input. To test missing evidence instead, keep the key and set its value to `null`.
+
+**38. Do you score or rate the vendor?**
+Not the vendor itself: there is one synthetic vendor and no history across invoices. We grade every claimed account and every invoice instead. Each account is FULL or PARTIAL, which earns a fee on the net recovered, or EARLY, LATE, PENDING or REVERSED, which earn nothing. The invoice gets REVIEW, HOLD, NO_PAY or a named STOP. The closest thing to a vendor score is earned against billed on this invoice: the demo invoice billed ₹15,000 and earned ₹7,500. A per-agency scorecard, meaning the dispute rate across months, is the natural next step. It needs history across runs, which we deliberately don't keep yet.
