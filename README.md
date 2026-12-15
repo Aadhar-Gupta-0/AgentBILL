@@ -99,7 +99,7 @@ Two separate things are measured. Do not merge them.
 
 Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integration `0fdee48` all 89 are exact, citations included. At integration `fc28a73` `npm test` runs 178 tests, all passing, including the blind suite, break tests in tests/blind.test.ts and the startup and provider-error tests. Seven fresh judge-style cases are in [qa/fresh](qa/fresh/README.md). Judges can pre-check a file with `node qa/validate.ts file.json` (format location and bank tie only, never the answer). Open findings are in [qa/DEFECTS.md](qa/DEFECTS.md).
 
-**Recorded live runs.** See [qa/live/README.md](qa/live/README.md). `node qa/record.ts` captures a run (scripted provider by default, `--live` for the lead only) and `node qa/live.ts <dir>` reads sanitized snapshots exported from actual TrueForge sessions and writes a report to `qa/reports/`. Fixture-mode runs are listed apart and never counted as live results.
+**Recorded live runs.** See [qa/live/README.md](qa/live/README.md). `node qa/record.ts` captures a run (scripted provider by default, `--live` for the lead only) and `node qa/live.ts <dir>` reads sanitized snapshots exported from actual TrueForge sessions and writes a report to `qa/reports/`. Fixture-mode runs are listed apart and never counted as live results. To compare the adaptive agent with a read-everything baseline on the same inputs, see [docs/BASELINE.md](docs/BASELINE.md); that comparison has not been run live yet.
 
 | Live measurement | Status |
 |---|---|

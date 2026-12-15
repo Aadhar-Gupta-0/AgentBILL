@@ -1,5 +1,6 @@
 // Capture sanitized recorded runs from real TrueForge sessions.
-//   node qa/record.ts [--decision allow|deny] [--parallel] [--out <dir>] <suite> <case.json> [...]
+//   node qa/record.ts [--decision allow|deny] [--lane adaptive|full|both] [--parallel] [--out <dir>] <suite> <case.json> [...]
+// --lane full records the full-fetch baseline; both records each case in each lane (docs/BASELINE.md).
 //   node --env-file-if-exists=.env qa/record.ts --live ...      LEAD ONLY. SPENDS MODEL CREDITS.
 // Default is the scripted protocol provider (mode "fixture"), which costs nothing and
 // proves wiring only. --live uses MODEL_BASE_URL / MODEL_ID / MODEL_API_KEY exactly as
@@ -9,7 +10,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runtime } from "../src/runtime.ts";
-import { run } from "../src/forge.ts";
+import { run, parseLane, type Lane } from "../src/forge.ts";
 import { Audit, write } from "../src/audit.ts";
 import { safeLoad } from "../src/runs/intake.ts";
 import { inputDigest, type RecordedRun } from "./live.ts";
@@ -27,13 +28,27 @@ const flag = (name: string) => {
 const live = flag("--live"),
   parallel = flag("--parallel");
 const decision = (opt("--decision") ?? "deny") as "allow" | "deny";
+const laneArg = opt("--lane") ?? "adaptive";
+const laneList: Lane[] = laneArg === "both" ? ["adaptive", "full-fetch"] : [parseLane(laneArg)];
 const out = opt("--out") ?? (live ? "qa/live/runs" : "qa/live/fixture-runs");
 const [suiteDir, ...cases] = argv;
 if (!suiteDir || !cases.length || !["allow", "deny"].includes(decision))
   throw Error(
-    "Usage: node qa/record.ts [--live] [--decision allow|deny] [--parallel] [--out dir] <suite> <case.json> [...]",
+    "Usage: node qa/record.ts [--live] [--decision allow|deny] [--lane adaptive|full|both] [--parallel] [--out dir] <suite> <case.json> [...]",
   );
-const { MODEL_BASE_URL: url, MODEL_ID: id, MODEL_API_KEY: key } = process.env;
+const {
+  MODEL_BASE_URL: url,
+  MODEL_ID: id,
+  MODEL_API_KEY: key,
+  MODEL_PARAMS: rawParams,
+} = process.env;
+// Same MODEL_PARAMS handling as src/main.ts, so recorded runs use the parameters of npm start.
+let params: Record<string, unknown> | undefined;
+if (live && rawParams) {
+  params = JSON.parse(rawParams);
+  if (!params || typeof params !== "object" || Array.isArray(params))
+    throw Error("MODEL_PARAMS must be a JSON object");
+}
 if (live) {
   if (!url || !id || !key)
     throw Error("--live needs MODEL_BASE_URL, MODEL_ID and MODEL_API_KEY");
@@ -44,14 +59,19 @@ if (live) {
   );
 }
 const rt = await runtime(!live);
-const fake = live
-  ? undefined
-  : await (await import("../tests/provider.ts")).provider();
-const model = fake
-  ? { url: fake.url, id: "fixture", key: "fixture" }
-  : { url: url!, id: id!, key: key! };
+// One scripted provider per lane: each replays that lane's tool order (tests/provider.ts).
+const fakes = new Map<Lane, { url: string; server: import("node:http").Server }>();
+if (!live) {
+  const { provider } = await import("../tests/provider.ts");
+  for (const l of laneList) fakes.set(l, await provider(l));
+}
+const modelFor = (lane: Lane) =>
+  live
+    ? { url: url!, id: id!, key: key!, params }
+    : { url: fakes.get(lane)!.url, id: "fixture", key: "fixture" };
 
-async function one(name: string): Promise<RecordedRun> {
+async function one(name: string, lane: Lane): Promise<RecordedRun> {
+  const model = modelFor(lane);
   const path = join(suiteDir, "cases", name);
   const base = {
     schema: "agentbill.recorded-run.v1" as const,
@@ -59,7 +79,7 @@ async function one(name: string): Promise<RecordedRun> {
     case: name,
     inputSha256: inputDigest(path),
     mode: live ? ("live" as const) : ("fixture" as const),
-    lane: "adaptive" as const,
+    lane,
     model: live ? id! : "fixture (scripted provider, tests/provider.ts)",
     operatorInterventions: 0,
   };
@@ -87,7 +107,15 @@ async function one(name: string): Promise<RecordedRun> {
   const audit = new Audit(x);
   const started = Date.now();
   try {
-    const r = await run(rt.client, audit, model, async () => decision);
+    const r = await run(
+      rt.client,
+      audit,
+      model,
+      async () => decision,
+      undefined,
+      undefined,
+      lane,
+    );
     const p = audit.last ? JSON.parse(JSON.stringify(audit.last)) : null;
     const ledger = (
       audit.db
@@ -158,8 +186,10 @@ async function one(name: string): Promise<RecordedRun> {
         decidedMs: requests ? review + r.timing.humanWaitMs : null,
         terminalMs: started + r.timing.totalMs - r.timing.setupMs,
       },
+      // The scripted provider meters nothing and TrueForge then reports 0 tokens: that is
+      // "not recorded", not zero. A real model call never uses 0 tokens.
       usage:
-        r.usage.source === "none"
+        r.usage.source === "none" || r.usage.inputTokens + r.usage.outputTokens === 0
           ? null
           : {
               inputTokens: r.usage.inputTokens,
@@ -172,6 +202,15 @@ async function one(name: string): Promise<RecordedRun> {
               usd: r.usage.costUsd,
               source: "TrueForge estimate via " + r.usage.source,
             },
+      measured: {
+        modelCalls: r.usage.modelCalls,
+        toolCalls: r.calls.length,
+        toolBytes: r.calls.some((c) => c.bytes === null)
+          ? null
+          : r.calls.reduce((n, c) => n + c.bytes!, 0),
+        toApprovalMs: r.timing.toApprovalMs,
+        activeMs: r.timing.activeMs,
+      },
       notes: `From run(): ${r.usage.modelCalls} model calls, ${r.calls.length} observed tool calls, setup ${r.timing.setupMs} ms, ${r.reconnects} reconnects. requestedAmount is read from the observed native tool call.`,
     };
   } catch (e) {
@@ -212,8 +251,13 @@ async function one(name: string): Promise<RecordedRun> {
 }
 try {
   mkdirSync(out, { recursive: true });
-  const records = parallel ? await Promise.all(cases.map(one)) : [];
-  if (!parallel) for (const c of cases) records.push(await one(c));
+  // Case by case, so paired runs sit next to each other in time. The lane that goes first
+  // alternates per case: whichever runs first pays any warm-up, and neither lane always does.
+  const jobs = cases.flatMap((c, i) =>
+    (i % 2 ? [...laneList].reverse() : laneList).map((l) => [c, l] as const),
+  );
+  const records = parallel ? await Promise.all(jobs.map(([c, l]) => one(c, l))) : [];
+  if (!parallel) for (const [c, l] of jobs) records.push(await one(c, l));
   for (const rec of records) {
     const file = join(
       out,
@@ -226,10 +270,12 @@ try {
         ".json",
     );
     writeFileSync(file, JSON.stringify(rec, null, 2) + "\n");
-    console.log("Recorded", file, rec.snapshot?.state ?? "REJECTED");
+    console.log("Recorded", file, rec.mode, rec.lane, rec.snapshot?.state ?? "REJECTED");
   }
 } finally {
   rt.close();
-  fake?.server.closeAllConnections();
-  fake?.server.close();
+  for (const f of fakes.values()) {
+    f.server.closeAllConnections();
+    f.server.close();
+  }
 }

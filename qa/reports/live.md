@@ -40,7 +40,7 @@ Live-model runs recorded: **14**. Model(s): tfy-managed/claude-sonnet-5-5.
 
 ## Adaptive agent versus full-fetch baseline (live, same input and model)
 
-No paired live runs supplied. The full-fetch lane needs a baseline instruction from the runtime owner.
+No paired live runs supplied. Record both lanes and run qa/compare.ts (docs/BASELINE.md).
 
 ## Scripted-provider (fixture) sessions
 
