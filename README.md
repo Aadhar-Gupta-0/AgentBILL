@@ -31,16 +31,16 @@ A cold start loads the TrueForge bundle and can take a minute on Windows; start 
 
 One UTF-8 JSON file, at most 32,768 bytes. Integers only (no decimals or exponents), no duplicate or extra keys. Amounts are whole rupees.
 
-| Field              | Type and limits                                                        | Meaning                                                                           |
-| ------------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `invoice`          | `A-Z 0-9 _ -`, 1–16 characters                                         | Invoice identifier                                                                |
-| `cutoff`           | `YYYY-MM-DD`                                                           | Last day a receipt counts (inclusive)                                             |
-| `rate`             | integer 1–30                                                           | Success fee, percent                                                              |
-| `part`             | boolean                                                                | May the undisputed part be paid while the rest is disputed?                       |
-| `claims`           | 1–5 lines of `{id, ref, amount 1–1,000,000, note ≤ 200 chars}`         | What the vendor says it recovered. `note` is untrusted text                       |
-| `proofs`           | 0–5 records of `{ref, assigned, received, settled, reversed, pending}` | Assignment date, receipt date and bank amounts per reference; dates may be `null` |
-| `credited`, `paid` | integer 0–1,500,000 or `null`                                          | Credit notes and fee already paid on this invoice                                 |
-| `bank_net`         | integer 0–5,000,000 or `null`                                          | Bank control total, supplied separately from the proofs                           |
+| Field              | Type and limits                                                         | Meaning                                                                           |
+| ------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `invoice`          | `A-Z 0-9 _ -`, 1–16 characters                                          | Invoice identifier                                                                |
+| `cutoff`           | `YYYY-MM-DD`                                                            | Last day a receipt counts (inclusive)                                             |
+| `rate`             | integer 1–30                                                            | Success fee, percent                                                              |
+| `part`             | boolean                                                                 | May the undisputed part be paid while the rest is disputed?                       |
+| `claims`           | 1–25 lines of `{id, ref, amount 1–1,000,000, note ≤ 200 chars}`         | What the vendor says it recovered. `note` is untrusted text                       |
+| `proofs`           | 0–25 records of `{ref, assigned, received, settled, reversed, pending}` | Assignment date, receipt date and bank amounts per reference; dates may be `null` |
+| `credited`, `paid` | integer 0–7,500,000 or `null`                                           | Credit notes and fee already paid on this invoice                                 |
+| `bank_net`         | integer 0–25,000,000 or `null`                                          | Bank control total, supplied separately from the proofs                           |
 
 The output is one of five outcomes:
 
@@ -60,7 +60,7 @@ The output is one of five outcomes:
 | [02 mixed](eval/cases/02-mixed.json)                                 | REVIEW · vendor claims ₹1,50,000, bank shows ₹95,000 net, ₹75,000 eligible · due ₹7,500 · dispute ₹7,500 |
 | [03 duplicate with credit](eval/cases/03-duplicate-with-credit.json) | REVIEW · the same recovery billed twice, ₹2,000 credited · due ₹5,000 · dispute ₹3,000                   |
 
-**Test set and rubric.** To write your own input and work out the right answer by hand, use the [test-case rubric](docs/JUDGE-RUBRIC.md) and [worksheet](docs/WORKSHEET.md). `node qa/validate.ts file.json` pre-checks a file's format and bank tie without revealing the answer. The test set is [eval](eval/expected.json) (42 cases), [qa/blind](qa/blind/README.md) (47), [qa/fresh](qa/fresh/README.md) (7) and [qa/stress](qa/stress/README.md) (1,040), each with expected answers.
+**Test set and rubric.** To write your own input and work out the right answer by hand, use the [test-case rubric](docs/JUDGE-RUBRIC.md) and [worksheet](docs/WORKSHEET.md). `node qa/validate.ts file.json` pre-checks a file's format and bank tie without revealing the answer. The test set is [eval](eval/expected.json) (42 cases), [qa/blind](qa/blind/README.md) (47), [qa/fresh](qa/fresh/README.md) (7) and [qa/stress](qa/stress/README.md) (1,040), each with expected answers. Invoices of 6 to 25 lines have their own generated set, [qa/stress-wide](qa/stress/README.md) (400), with three [worked 25-line cases](qa/stress-wide/worked/README.md).
 
 ## Measured results
 
@@ -73,6 +73,14 @@ Three different things are measured and never added together.
 |     | Unit, regression and safety tests                                                                | 182 pass                                                                                                    | `npm test`                                                                             |
 | 2   | **Scripted provider on the real TrueForge runtime.** Wiring only                                 | 4 / 4 end to end · 9 / 9 blind inputs                                                                       | `npm run e2e`                                                                          |
 | 3   | **Live model through TrueForge**, recorded sessions                                              | see below                                                                                                   | `node qa/live.ts qa/live/runs qa/live/stress-haiku-4-5 qa/live/stress-haiku-4-5-retry` |
+
+**Since the table above was recorded, the size limit rose from 5 to 25 claim lines and 25 proofs** (with `bank_net` to 25,000,000 and `credited` / `paid` to 7,500,000). The table and every live figure below are left as recorded, on invoices of 1 to 5 lines. What changed offline:
+
+- One blind case existed to test the old limit. `b34-six-claims.json` is kept, unedited, with its frozen hand answer under [qa/blind/retired](qa/blind/README.md); `b34-26-claims.json` replaces it. So 46 of the 47 blind answers are the frozen hand answers and one was computed by the three implementations. No other frozen answer changed.
+- 400 generated invoices of 6 to 25 lines ([qa/stress-wide](qa/stress/README.md)): the product, the second implementation and the Python reference agree on 400 / 400 (`npm run score -- qa/stress-wide` · `python qa/stress/third.py qa/stress-wide`). Three more 25-line cases were worked step by step by an AI assistant, not by a human, and await a human check.
+- `npm test` has more tests than the 182 in the table.
+- No live model session has been recorded on an invoice of more than 5 lines.
+- **Known gap on the runtime:** with about 12 or more distinct refs the `compile_review` result is longer than TrueForge's 24,000-character tool-result limit, so the agent cannot read it. The computed outcome is still right and nothing is paid, but a REVIEW cannot be submitted for approval and the run ends INCOMPLETE. This affects 174 of the 400 wide cases and none of 5 lines or fewer. Details in [known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ### Live model runs
 
@@ -133,6 +141,7 @@ Known limits ([full list](docs/KNOWN-LIMITATIONS.md)):
 - Replay protection is per run. There is no cross-run duplicate-payment prevention.
 - A pending approval survives a browser reload, not a server restart.
 - Contract eligibility only. No claim that the provider caused a customer to pay.
+- Invoices of 6 to 25 claim lines are accepted and tested offline only. Every recorded live run used 1 to 5 lines. In an agent session an invoice with about 12 or more distinct refs ends INCOMPLETE, with nothing paid, because the compiled review is larger than the runtime's tool-result limit.
 - Standalone TrueForge is a trusted single-user local service. Connector secrets and the SQLite ledger sit inside that boundary; do not expose its ports. No production authorization is claimed.
 
 Chose not to build: tax, FX, OCR, real payments, customer contact, cross-invoice credit allocation, multi-user roles.
@@ -146,6 +155,7 @@ npm run e2e                                  # allow, deny, hold and stop on the
 npm run demo:ui -- eval/cases/02-mixed.json  # one case in the TrueForge UI, scripted provider
 npm run live:ui -- eval/cases/02-mixed.json  # one case on the real model
 node qa/stress/make.mjs                      # regenerate the 1,040 stress cases (seeded, deterministic)
+node qa/stress/make.mjs 400 20261217 qa/stress-wide --min-lines 6 --max-lines 25   # regenerate the 400 wide cases
 ```
 
 - The scripted provider ([tests/provider.ts](tests/provider.ts)) is a wiring fixture. It is never presented as model behaviour.

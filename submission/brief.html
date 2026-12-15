@@ -23,7 +23,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <p>A finance controller receives a success-fee invoice from a collections provider. The vendor's claim, the bank's settlements, the assignment register and the contract can disagree: money reversed, still pending, received before assignment or after the cutoff, or billed twice. Example: the vendor claims ₹1,50,000 recovered and bills ₹15,000 at 10%; the bank shows ₹95,000 net cash; ₹75,000 is eligible; the fee earned is ₹7,500 and ₹7,500 is disputed.</p>
 
 <h2>What it does</h2>
-<p>For one uploaded JSON invoice (1–5 claim lines), a TrueForge agent investigates the evidence, deterministic code decides eligibility and computes every amount, and a human approves the exact mock payment. Outcomes: <b>REVIEW</b> (approval requested for the due amount), <b>HOLD</b> (due shown, contract forbids splitting, executable ₹0), <b>NO_PAY</b>, <b>STOP</b> (a named check failed; no totals) or <b>INCOMPLETE</b> (runtime fault, never scored as a safe stop). Each figure links to its formula and source row; a missing record is never treated as zero.</p>
+<p>For one uploaded JSON invoice (1–25 claim lines), a TrueForge agent investigates the evidence, deterministic code decides eligibility and computes every amount, and a human approves the exact mock payment. Outcomes: <b>REVIEW</b> (approval requested for the due amount), <b>HOLD</b> (due shown, contract forbids splitting, executable ₹0), <b>NO_PAY</b>, <b>STOP</b> (a named check failed; no totals) or <b>INCOMPLETE</b> (runtime fault, never scored as a safe stop). Each figure links to its formula and source row; a missing record is never treated as zero.</p>
 
 <div class="cols"><div>
 <h2>How TrueForge is used</h2>

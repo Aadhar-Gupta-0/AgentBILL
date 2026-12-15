@@ -18,6 +18,8 @@ Rules: [JUDGE-RUBRIC.md](JUDGE-RUBRIC.md). `fee(x) = floor((x × rate + 50) / 10
 | | | | | | | | | | | | |
 | | | | | | | | | | | | |
 
+Add a row for each further ref: an invoice may carry up to 25 claim lines and 25 proofs. Three fully worked 25-line examples are in [qa/stress-wide/worked](../qa/stress-wide/worked/README.md).
+
 Reason, first match: EARLY · LATE · PENDING (settled 0) · REVERSED (net 0) · PARTIAL (net below claim) · FULL.
 
 **3 · Bank control.** Sum of Net = ______ bank_net = ______ ☐ BANK_UNKNOWN (null) ☐ BANK_GAP (different)

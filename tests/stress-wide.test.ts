@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { refsOf, solve, type Invoice } from "../src/policy.ts";
 import { suite, tryLoad, investigate, payable, isStop } from "../qa/lib.ts";
+import { Audit, reads } from "../src/audit.ts";
 
 const wide = suite("qa/stress-wide");
 const plain = (v: unknown) => JSON.parse(JSON.stringify(v));
@@ -121,4 +122,57 @@ test("the three worked 25-line cases: product and worksheets equal the frozen wo
     worked.names.map((n) => (worked.gold[n] as { action: string }).action),
     ["REVIEW", "HOLD", "NO_PAY"],
   );
+});
+
+// KNOWN LIMIT, not a feature. TrueForge replaces a tool result longer than 24,000 characters
+// (its default large-tool-response limit of 6,000 tokens) with a short notice, so on these
+// invoices the agent cannot read compile_review: it cannot report the figures or submit a
+// REVIEW for approval, and the run ends INCOMPLETE with nothing paid. The computed outcome is
+// unaffected. If a fix changes these numbers, update docs/KNOWN-LIMITATIONS.md with it.
+test("known limit: the compiled review outgrows the runtime's tool-result limit from about 12 refs", () => {
+  const LIMIT = 24000;
+  const size = (x: Invoice) => {
+    const a = new Audit(x);
+    try {
+      const refs = refsOf(x);
+      for (const tool of reads.slice(0, 7))
+        a.read(tool, /^(get_|inspect_)/.test(tool) ? refs : undefined);
+      return JSON.stringify(a.compile()).length;
+    } finally {
+      a.db.close();
+    }
+  };
+  const over: Record<string, number> = {};
+  let fewest = Infinity,
+    most = 0,
+    largest = 0;
+  for (const [n, x] of cases) {
+    const g = wide.gold[n];
+    if (isStop(g)) {
+      assert.ok(size(x) <= LIMIT, n + " a stop is always short");
+      continue;
+    }
+    const len = size(x),
+      refs = refsOf(x).length;
+    largest = Math.max(largest, len);
+    if (len > LIMIT) {
+      over[g.action] = (over[g.action] ?? 0) + 1;
+      fewest = Math.min(fewest, refs);
+    } else most = Math.max(most, refs);
+  }
+  assert.deepEqual(over, { REVIEW: 101, HOLD: 60, NO_PAY: 13 });
+  assert.deepEqual(
+    { fewest, most, largest },
+    { fewest: 12, most: 14, largest: 42163 },
+  );
+  // Nothing of 5 lines or fewer comes near the limit: the recorded live runs never met it.
+  // (qa/stress, measured once outside the tests: largest 10,554 bytes over 1,040 cases.)
+  for (const dir of ["eval", "qa/blind", "qa/fresh"]) {
+    const s = suite(dir);
+    for (const n of s.names) {
+      const l = tryLoad(join(s.dir, "cases", n));
+      if ("x" in l && l.x.claims.length <= 5)
+        assert.ok(size(l.x) < LIMIT / 2, dir + "/" + n);
+    }
+  }
 });

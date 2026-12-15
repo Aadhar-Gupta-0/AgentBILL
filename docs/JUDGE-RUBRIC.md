@@ -24,12 +24,12 @@ One UTF-8 JSON object, at most 32,768 bytes. Every key below is required and no 
 | `cutoff` | Real calendar date `YYYY-MM-DD` | Last eligible attempt date, inclusive. |
 | `rate` | Integer 1–30 | Commission percent. |
 | `part` | `true` or `false` | May the undisputed part of a disputed invoice be paid? |
-| `claims` | 1–5 rows, `amount` whole ₹1–10,00,000, `note` 0–200 characters | What the vendor says it recovered. The note is untrusted text. |
-| `proofs` | 0–5 rows | Independent evidence per ref. Array order has no meaning. |
+| `claims` | 1–25 rows, `amount` whole ₹1–10,00,000, `note` 0–200 characters | What the vendor says it recovered. The note is untrusted text. |
+| `proofs` | 0–25 rows | Independent evidence per ref. Array order has no meaning. |
 | `assigned`, `received` | Date or `null` | Assignment date and bank attempt date. `null` means the proof is missing. |
 | `settled`, `reversed`, `pending` | Whole ₹0–10,00,000 each | Gross settled, reversed against it, still pending. |
-| `bank_net` | Whole ₹0–50,00,000 or `null` | Separately supplied bank total for the distinct claimed refs. |
-| `credited`, `paid` | Whole ₹0–15,00,000 or `null` | Commission credits already posted, commission cash already paid. `0` means verified none. `null` means unknown. |
+| `bank_net` | Whole ₹0–2,50,00,000 or `null` | Separately supplied bank total for the distinct claimed refs. |
+| `credited`, `paid` | Whole ₹0–75,00,000 or `null` | Commission credits already posted, commission cash already paid. `0` means verified none. `null` means unknown. |
 
 Numbers must be written as plain integers. `100.0`, `1e3`, `"100"` and `true` are rejected.
 

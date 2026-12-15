@@ -1,7 +1,7 @@
 # The judge’s input card
 ## Data contract
 
-Use the following as the README input card. Upload one UTF-8 JSON object up to 32,768 bytes. Provide one to five claimed recovery rows and zero to five independent evidence bundles. Every key is required. Use only the fields below, whole INR and real calendar dates in YYYY-MM-DD format. Array position has no financial meaning. Files 01, 02 and 03 are the three examples.
+Use the following as the README input card. Upload one UTF-8 JSON object up to 32,768 bytes. Provide one to 25 claimed recovery rows and zero to 25 independent evidence bundles. Every key is required. Use only the fields below, whole INR and real calendar dates in YYYY-MM-DD format. Array position has no financial meaning. Files 01, 02 and 03 are the three examples.
 
 ```json
 {
@@ -24,8 +24,8 @@ Use the following as the README input card. Upload one UTF-8 JSON object up to 3
 | claims | Vendor claims a recovery amount of ₹1–10,00,000 per row. Note is untrusted text, 0–200 characters. Recalculate the billed commission from each row. |
 | proofs | One matched case per ref. Assigned is the effective assignment date. Received is the bank’s attempt date, even when pending. Either date may be null for missing proof. |
 | settled, reversed, pending | Each ₹0–10,00,000. Gross settled before reversal, reversal against it, and still pending. Values reflect the position at cutoff. A later attempt is outside the window. |
-| bank_net | Separate total for distinct claimed references. Whole INR 0–50,00,000 or null. Include net settled amounts for early and late attempts. |
-| credited, paid | Posted commission credits against this invoice and commission cash already paid, respectively. Each ₹0–15,00,000 or null for unknown history. Zero means verified none. |
+| bank_net | Separate total for distinct claimed references. Whole INR 0–2,50,00,000 or null. Include net settled amounts for early and late attempts. |
+| credited, paid | Posted commission credits against this invoice and commission cash already paid, respectively. Each ₹0–75,00,000 or null for unknown history. Zero means verified none. |
 
 **Source model.** Split the fixture on ingestion. The vendor supplies claims, the contract supplies rate and part, the assignment register supplies assigned, the bank supplies received and amounts, and AP supplies the adjustments. These logical sources share a synthetic file. The demo tests reconciliation and provenance. It does not authenticate real bank data.
 
