@@ -4,6 +4,7 @@
 //   node qa/stress/make.mjs 400 20261217 qa/stress-wide --min-lines 6 --max-lines 25
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { refsOf, solve, type Invoice } from "../src/policy.ts";
 import { suite, tryLoad, investigate, payable, isStop } from "../qa/lib.ts";
@@ -93,4 +94,31 @@ test("a complete adaptive investigation proposes payment only for a wide REVIEW"
     for (const t of ["get_assignments", "get_bank_summary"])
       assert.ok(r.calls.filter((c) => c.tool === t).length <= 1, n + " " + t);
   }
+});
+
+// qa/stress-wide/worked: three 25-line invoices whose answers were written out step by step
+// by an AI assistant (not a human) and committed before any implementation ran on them.
+test("the three worked 25-line cases: product and worksheets equal the frozen worked answers", () => {
+  const worked = suite("qa/stress-wide/worked");
+  assert.equal(worked.names.length, 3);
+  for (const n of worked.names) {
+    const l = tryLoad(join(worked.dir, "cases", n));
+    assert.ok("x" in l, n + " must load");
+    assert.equal(l.x.claims.length, 25, n + " has 25 claim lines");
+    assert.deepEqual(plain(solve(l.x)), worked.gold[n], n + " product");
+    const sheet = readFileSync(
+      join(worked.dir, "cases", n.replace(/\.json$/, ".md")),
+      "utf8",
+    );
+    assert.match(sheet, /Worked by an AI assistant, not by a human/, n);
+    const block = /```json\n([\s\S]*?)```/.exec(sheet);
+    assert.ok(block, n + " worksheet ends with its answer");
+    assert.deepEqual(JSON.parse(block[1]), worked.gold[n], n + " worksheet");
+    const r = investigate(l.x, "adaptive");
+    assert.equal(r.proposed, payable(worked.gold[n]), n + " proposed amount");
+  }
+  assert.deepEqual(
+    worked.names.map((n) => (worked.gold[n] as { action: string }).action),
+    ["REVIEW", "HOLD", "NO_PAY"],
+  );
 });
