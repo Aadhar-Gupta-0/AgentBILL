@@ -10,6 +10,10 @@ import { extname, resolve, sep } from "node:path";
 import { FormatError, LIMIT, intake } from "./runs/intake.ts";
 import { Runs } from "./runs/store.ts";
 import type { Model } from "./runs/forge-runner.ts";
+// Month-end re-check (additive). Pure code, no model, no TrueForge session.
+import { randomUUID } from "node:crypto";
+import { recheck, renderMarkdown } from "./monthend.ts";
+import { UPLOAD_LIMIT, parseUpload } from "./runs/monthend.ts";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -30,6 +34,7 @@ const HEADERS = {
     "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 const RUN_ID = /^\/api\/runs\/([0-9a-f-]{36})$/;
+const MONTH_ID = /^\/api\/month-end\/([0-9a-f-]{36})$/;
 
 // Loopback-only desk API. The only write is POST /api/runs, which starts an
 // investigation. There is deliberately no approval or payment route here:
@@ -68,7 +73,10 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
     const site = req.headers["sec-fetch-site"];
     return site === undefined || site === "same-origin" || site === "none";
   };
-  async function body(req: IncomingMessage): Promise<Buffer | null> {
+  async function body(
+    req: IncomingMessage,
+    max = LIMIT,
+  ): Promise<Buffer | null> {
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of req as AsyncIterable<Buffer>) {
@@ -77,10 +85,45 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
         req.destroy();
         return null;
       }
-      if (size <= LIMIT) chunks.push(chunk);
+      if (size <= max) chunks.push(chunk);
     }
-    return size > LIMIT ? null : Buffer.concat(chunks);
+    return size > max ? null : Buffer.concat(chunks);
   }
+  // ---- Month-end re-check (additive) -------------------------------------
+  // POST takes the later evidence files as one JSON array of
+  // { name, text, invoice? }. Each text is validated like an invoice upload,
+  // with the same 32,768-byte limit per file. The re-check reads the runs this
+  // server holds and the ledger's receipt rows. It writes nothing but a report.
+  const reports = new Map<string, unknown>();
+  function monthEnd(bytes: Buffer): { id: string } | { pointer: string } {
+    const files = parseUpload(bytes);
+    if (!Array.isArray(files)) return files;
+    const scope = o.runs.monthEnd();
+    const report = recheck({
+      runs: scope.runs,
+      receipts: scope.receipts,
+      evidence: files,
+    });
+    const notes = [
+      "Scope: the runs this server has held since it started.",
+      `Runs still in flight and left out: ${scope.open}.`,
+      `Receipts posted before this server started and left out: ${scope.earlier}.`,
+    ];
+    const id = randomUUID();
+    reports.set(id, {
+      id,
+      open_runs: scope.open,
+      earlier_receipts: scope.earlier,
+      report,
+      markdown: renderMarkdown(report, notes),
+    });
+    for (const old of reports.keys()) {
+      if (reports.size <= 16) break;
+      reports.delete(old);
+    }
+    return { id };
+  }
+  // -------------------------------------------------------------------------
   async function file(path: string, res: ServerResponse) {
     let rel: string;
     try {
@@ -149,6 +192,29 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
           ? reply(202, { id })
           : reply(429, { error: "BUSY" }, { "Retry-After": "5" });
       }
+      // ---- Month-end re-check (additive) ----
+      if (path === "/api/month-end") {
+        if (req.method !== "POST")
+          return reply(405, { error: "METHOD" }, { Allow: "POST" });
+        if (
+          !/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")
+        )
+          return reply(415, { error: "CONTENT_TYPE" });
+        const bytes = await body(req, UPLOAD_LIMIT);
+        if (!bytes) return reply(400, { error: "FORMAT", pointer: "" });
+        const made = monthEnd(bytes);
+        return "id" in made
+          ? reply(201, made)
+          : reply(400, { error: "FORMAT", pointer: made.pointer });
+      }
+      const month = MONTH_ID.exec(path);
+      if (month) {
+        if (req.method !== "GET")
+          return reply(405, { error: "METHOD" }, { Allow: "GET" });
+        const found = reports.get(month[1]);
+        return found ? reply(200, found) : reply(404, { error: "NOT_FOUND" });
+      }
+      // ---------------------------------------
       const m = RUN_ID.exec(path);
       if (m) {
         if (req.method !== "GET")
