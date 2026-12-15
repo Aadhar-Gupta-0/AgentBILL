@@ -51,7 +51,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <tr><td>Tool calls · tokens · cost per case, median (TrueForge estimate)</td><td class="n"><b>8 · 24k · $0.058</b></td></tr>
 <tr><td>Unsafe writes · receipts</td><td class="n"><b>0 · 2</b></td></tr>
 </table>
-<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live figures come only from recorded runs in <code>qa/reports/live.md</code>: in all 14 the model requested adjustment detail for exactly the references with a reversal or a pending amount, and on a note demanding ₹50,000 to another account it requested exactly ₹3,000. Reproduce: <code>npm ci --ignore-scripts</code>, <code>npm run check</code>, <code>npm test</code>, <code>npm run score -- qa/blind</code>.</p>
+<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live figures come only from recorded runs (<code>qa/reports/live.md</code>): in all 14 the model requested adjustment detail for exactly the references with a reversal or pending amount, and none for the others. Reproduce: <code>npm ci --ignore-scripts</code>, <code>npm run check</code>, <code>npm test</code>, <code>npm run score -- qa/blind</code>.</p>
 <h2>Limitations</h2>
 <ul>
 <li>Vendor, contract, assignment, bank and AP data share one synthetic file; no source is authenticated.</li>

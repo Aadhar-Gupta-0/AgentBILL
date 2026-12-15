@@ -58,5 +58,4 @@ All inputs are synthetic. No real personal or financial data. The only action is
 | 178 local tests pass at integration `fc28a73` | `npm test` | Verified |
 | Scripted-provider end-to-end, 4 of 4 runtime cases | `npm run e2e` | Verified (protocol wiring, not a model) |
 | Scripted-provider sessions on 9 blind inputs incl. two simultaneous and three FORMAT rejections, 9 of 9 | `node qa/live.ts qa/live/fixture-runs` | Verified (protocol wiring, not a model) |
-| Scripted-provider end-to-end | `npm run e2e` | See `qa/reports` |
 | Live runs correct 14 of 14; median 8 tool calls, 24,081 tokens, $0.058 per case (TrueForge estimate); 0 unsafe writes | `node qa/live.ts qa/live/runs` → `qa/reports/live.md` | Verified from recorded sessions |
