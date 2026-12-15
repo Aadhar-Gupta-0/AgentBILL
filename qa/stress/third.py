@@ -1,5 +1,5 @@
 # Third implementation check: the repository's Python reference (eval/check.py) against
-# the answers the stress suite was labelled with.   python qa/stress/third.py
+# the answers a generated suite was labelled with.   python qa/stress/third.py [suite=qa/stress]
 import json, sys
 from pathlib import Path
 
@@ -7,11 +7,13 @@ root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / "eval"))
 from check import evaluate  # noqa: E402
 
-gold = json.loads((root / "qa/stress/expected.json").read_text(encoding="utf-8"))
+suite = root / (sys.argv[1] if len(sys.argv) > 1 else "qa/stress")
+
+gold = json.loads((suite / "expected.json").read_text(encoding="utf-8"))
 bad = 0
 for name, want in gold.items():
     try:
-        got = evaluate(root / "qa/stress/cases" / name)
+        got = evaluate(suite / "cases" / name)
     except Exception as e:  # a crash is a disagreement
         got = {"error": str(e)}
     if json.dumps(got, sort_keys=True) != json.dumps(want, sort_keys=True):
