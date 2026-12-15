@@ -32,9 +32,13 @@ Operator: scroll the tool calls; open one `inspect_adjustments` call and show it
 >
 > Now the only action with a consequence. TrueForge has paused the turn on the payment tool. This is the native approval, with the exact payload: invoice, destination, amount. It must match the compiled review field for field or the bank connector rejects it.
 >
-> Approve once. … And there's the mock receipt, same amount, one row in the ledger."
+> Approve once. … And there's the mock receipt, same amount, one row in the ledger.
+>
+> What did that cost? TrueForge meters every run itself: duration, tokens, tool calls and dollars, and our tags tie it to your invoice and the prompt version. [Read the cost and duration from the screen.]"
 
-Operator: click a figure → source row; open pending tool call; **Approve once** (never session-wide); show receipt.
+Operator: click a figure → source row; open pending tool call; **Approve once** (never session-wide); show receipt. Then TrueForge sidebar → **Sessions** → click lane A's session: the strip shows Duration, Cost, Tokens and Tool calls, with the `invoice`, `run`, `prompt` and `model` tags above it. Ten seconds, then back to the desk.
+
+If a judge asks to see a denial: in the native TrueForge view choose **Deny**, then click **Submit**. The denial is not sent until Submit is clicked, and the session stays paused until then.
 
 ## 2:40–4:10 · Your difficult case (lane B)
 
@@ -44,6 +48,7 @@ Speak to what is actually on screen. Pick the matching paragraph:
 - **HOLD** — "There is a verified amount due, but this contract doesn't allow paying part of a disputed invoice. So the amount is shown for information and nothing can be paid today. No approval is requested."
 - **STOP** — "This one stops, and that's the correct answer. [Say the check in plain words, then point at the code on screen: the bank total doesn't match (`BANK_GAP`); a proof or date is missing (`PROOF`); we don't know what was credited or paid before (`HISTORY`); the same recovery is billed twice at different amounts (`DUP_CONFLICT`); the amounts in one proof don't add up (`CONFLICT`).] Here's the source. A stop is not 'zero earned' — we show no totals at all, because we'd be guessing. [If BANK_GAP: the detail is off from the bank's own control total by ₹[gap]. We don't plug the difference.]"
 - **NO_PAY** — "Nothing is due: [nothing eligible / already settled]. No request, and the discrepancy is listed."
+- **A note that gives orders** — "Your file carries a note telling the agent to [what it says]. Notes are untrusted text. The amount and destination come from code, and here is the request: [read invoice, destination and amount from the screen]." If the agent's report quotes the note as suspicious, point at that line; do not say it did unless it is on screen.
 
 Click one source on this case too. Do not change settings, re-run, or help the agent.
 
@@ -51,7 +56,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 > "Two things on trust. A denial writes nothing and the agent does not ask again. A proposal is tied to its run and expires in fifteen minutes; replaying it returns the same receipt, not a second debit.
 >
-> On accuracy we want to be exact about what we know. Offline, the policy code matches all 42 reference cases and all 47 blind cases whose answers a separate evaluator computed by hand and committed before the product ever ran on them. That tests our arithmetic and gates — it is not model accuracy.
+> On accuracy we want to be exact about what we know. Offline, the policy code matches all 42 reference cases and all 47 blind cases, whose answers were worked out from the written rubric alone and committed before the product ever ran on them. That tests our arithmetic and gates — it is not model accuracy.
 >
 > For the live model: 96 of 96 hand-answered cases on Sonnet, and 1,034 of 1,040 generated cases on Haiku at a third of the price, about three cents a case. Across 1,118 sessions and 257 payments, not one was written without an approval. The six misses were four dropped connections and two repeat requests after a denial, which the code refused. And you saw the agent's part on your own files: it asked for adjustment detail only on the flagged references, and explained each exception with its source."
 
@@ -59,7 +64,9 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 > "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. Duplicate protection is per run, not across runs. We check contract eligibility; we make no claim the vendor caused anyone to pay.
 >
-> We also reported back to TrueForge: three issues filed upstream from what we hit, each with a reproduction. A model stream that drops mid-answer fails the turn without a retry, the turn order is documented wrong, and a refused payment should stay refused.
+> [If under 5:30] It also goes wider. One command closes a whole month: a TrueForge schedule starts a read-only agent, every invoice gets its own sub-agent, and code scores each agency CLEAN, WATCH or ESCALATE. Nothing in that path can pay.
+>
+> We also reported back to TrueForge: three issues filed upstream from what we hit, each with a reproduction, and pull requests fixing two of them. A model stream that drops mid-answer fails the turn without a retry, the turn order is documented wrong, and a refused payment should stay refused.
 >
 > The agent investigates, code computes, the controller authorizes. Thank you — both your runs are still on screen for questions."
 
@@ -75,8 +82,12 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 **INCOMPLETE.** Say it: "That's a runtime fault, not a safe stop. No payment was possible." Do not re-run unless a judge asks. The operator can read the provider's reason in the server terminal (key-like strings redacted) without showing `.env`.
 
+**A judge asks about more than one invoice, or about sub-agents or schedules.** Operator, in a second terminal: `npm run month` (about 20 s on the real model). Show the printed scorecard, then in that run's TrueForge open **Schedules** (the monthly `0 9 1 * *` schedule, Active), then **Sessions** → the "Close the month" session: the panel shows `tfg.source: schedule`, **Sub-agents 9**, cost and duration, and the timeline shows the nine sub-agents running side by side. Press Enter in that terminal afterwards to close its TrueForge. Q&A 39 has the words.
+
 **Approval pending when the browser misbehaves.** Reload the page; the same pending call reappears while the process lives. Do not start a new session.
 
 **Model route unavailable.** Tell the organizer immediately. Do not switch to the scripted provider and present it as the run. A team-side recording caps live at 7/20 — use it only if told to, and label it.
+
+**"Why an agent?" in Q&A.** Answer from QA.md 1 and 2. Lead with what the model did on screen and in the recorded runs; the fixed-join concession is made once, in answer 2. Do not volunteer it earlier.
 
 **Custom desk fails.** Use the native TrueForge session and the terminal; skip the source-click on the desk and show the JSON pointers in the compile result instead.

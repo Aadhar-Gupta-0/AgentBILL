@@ -42,32 +42,40 @@ export function validate(path: string): { format: string[]; notes: string[] } {
   }
   const ptr = (p: (string | number)[]) => "/" + p.join("/");
   const seen = new Map<string, Set<string>>();
-  visit(raw, {
-    onObjectBegin: (_o, _l, _a, _b, get) => {
-      seen.set(ptr(get()), new Set());
-    },
-    onObjectProperty: (k, _o, _l, _a, _b, get) => {
-      const at = ptr(get()),
-        set = seen.get(at)!;
-      if (set.has(k))
-        format.push(
-          `${at === "/" ? "" : at}/${k}: key appears twice in the same object`,
-        );
-      set.add(k);
-    },
-    onLiteralValue: (v, o, len, _a, _b, get) => {
-      if (typeof v === "number" && !/^-?\d+$/.test(raw.slice(o, o + len)))
-        format.push(
-          `${ptr(get())}: write a whole number with digits only, not ${raw.slice(o, o + len)}`,
-        );
-    },
-  });
+  try {
+    visit(raw, {
+      onObjectBegin: (_o, _l, _a, _b, get) => {
+        seen.set(ptr(get()), new Set());
+      },
+      onObjectProperty: (k, _o, _l, _a, _b, get) => {
+        const at = ptr(get()),
+          set = seen.get(at)!;
+        if (set.has(k))
+          format.push(
+            `${at === "/" ? "" : at}/${k}: key appears twice in the same object`,
+          );
+        set.add(k);
+      },
+      onLiteralValue: (v, o, len, _a, _b, get) => {
+        if (typeof v === "number" && !/^-?\d+$/.test(raw.slice(o, o + len)))
+          format.push(
+            `${ptr(get())}: write a whole number with digits only, not ${raw.slice(o, o + len)}`,
+          );
+      },
+    });
+  } catch (e) {
+    if (!(e instanceof RangeError)) throw e;
+    return { format: ["(file): nesting is too deep"], notes };
+  }
   if (format.length) return { format, notes };
   let x;
   try {
     x = load(path);
   } catch (e) {
-    if (!(e instanceof ZodError)) throw e;
+    if (!(e instanceof ZodError)) {
+      if ((e as Error).message !== "FORMAT") throw e;
+      return { format: ["(file): rejected as FORMAT"], notes };
+    }
     for (const i of e.issues) {
       const at = ptr(i.path as (string | number)[]);
       if (i.code === "unrecognized_keys")
