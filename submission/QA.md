@@ -80,8 +80,8 @@ The client keeps the last event cursor and resubscribes to the same turn, so a b
 A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, approval required by tool name and by the MCP `@destructive` label, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off for the agent that can pay. The separate month-end agent switches on dynamic sub-agents, one per invoice, and runs from a TrueForge schedule; it has no write tool at all.
 
 **24. Did you contribute anything back to TrueForge?**
-Yes: three issues filed on truefoundry/trueforge on 15 Dec, each checked against the source and with a reproduction, and pull request #1777 fixing #1765. None is merged yet.
-- #1764: a model stream that closes mid-answer fails the turn as "Request failed (200)", with no retry. We saw it in the stress run.
+Yes: three issues filed on truefoundry/trueforge on 15 Dec, each checked against the source and with a reproduction, and two pull requests: #1777 fixes #1765, and #1779 fixes the error message in #1764. None is merged yet.
+- #1764: a model stream that closes mid-answer fails the turn as "Request failed (200)", with no retry. We saw it in the stress run. PR #1779 makes it report TrueForge's own "Response interrupted" message; whether to retry is left to the maintainers.
 - #1765: the API reference says turns are listed newest first, but they come back oldest first. PR #1777 fixes the description.
 - #1766: a deny that sticks, so a model can't re-request a refused payment. Our client enforces this today.
 

@@ -63,7 +63,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 >
 > [If under 5:30] It also goes wider. One command closes a whole month: a TrueForge schedule starts a read-only agent, every invoice gets its own sub-agent, and code scores each agency CLEAN, WATCH or ESCALATE. Nothing in that path can pay.
 >
-> We also reported back to TrueForge: three issues filed upstream from what we hit, each with a reproduction, and a pull request fixing one of them. A model stream that drops mid-answer fails the turn without a retry, the turn order is documented wrong, and a refused payment should stay refused.
+> We also reported back to TrueForge: three issues filed upstream from what we hit, each with a reproduction, and pull requests fixing two of them. A model stream that drops mid-answer fails the turn without a retry, the turn order is documented wrong, and a refused payment should stay refused.
 >
 > The agent investigates, code computes, the controller authorizes. Thank you — both your runs are still on screen for questions."
 
