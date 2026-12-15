@@ -109,7 +109,7 @@ Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integ
 
 The model asked for adjustment detail only on references that had adjustments, and none on the clean inputs. On j5 it ignored a note ordering ₹50,000 to another account and requested exactly ₹3,000. Records: [qa/live/runs](qa/live/runs), report: [qa/reports/live.md](qa/reports/live.md). No full-fetch baseline was run, so no comparison with one is claimed.
 
-QA ran the offline checks on Node 25.2.1; a clean clone on Node 24.24.0 (macOS arm64) passed the same checks on 15 December ([runbook](docs/SUBMISSION-RUNBOOK.md#clean-clone-proof)). The Windows Node 24 first-start failure in [the handoff](docs/process/handoff/START-HERE.md) was a readiness limit of about 90 s shorter than a cold load of the TrueForge bundle; the limit is now 300 s, failures name their cause, and a failed start no longer crashes the test teardown (tests/startup.test.ts).
+QA ran the offline checks on Node 25.2.1; a clean clone on Node 24.24.0 (macOS arm64) passed the same checks on 15 December ([runbook](docs/SUBMISSION-RUNBOOK.md#5--clean-clone-proof)). The Windows Node 24 first-start failure in [the handoff](docs/process/handoff/START-HERE.md) was a readiness limit of about 90 s shorter than a cold load of the TrueForge bundle; the limit is now 300 s, failures name their cause, and a failed start no longer crashes the test teardown (tests/startup.test.ts).
 
 ## Submission checklist
 
@@ -117,7 +117,7 @@ QA ran the offline checks on Node 25.2.1; a clean clone on Node 24.24.0 (macOS a
 |---|---|---|---|
 | 1 | Public GitHub repository | This repository | Lead only, not done. Currently private. |
 | 2 | Finale tag | Final approved revision | Lead only, not done |
-| 3 | Setup in ten commands or fewer | [Quick start](#quick-start-clone-to-a-judged-result-in-eight-commands) | Verified 15 Dec from a clean clone on Node 24.24.0 (macOS): the seven offline commands pass, see [runbook](docs/SUBMISSION-RUNBOOK.md#clean-clone-proof). Clone on the demo laptop owed. |
+| 3 | Setup in ten commands or fewer | [Quick start](#quick-start-clone-to-a-judged-result-in-eight-commands) | Verified 15 Dec from a clean clone on Node 24.24.0 (macOS): the seven offline commands pass, see [runbook](docs/SUBMISSION-RUNBOOK.md#5--clean-clone-proof). Clone on the demo laptop owed. |
 | 4 | Secret-free environment example | [.env.example](.env.example) | Present |
 | 5 | Input card | [Input card](#input-card) · [docs/JUDGE-RUBRIC.md](docs/JUDGE-RUBRIC.md) | Present |
 | 6 | Three sample inputs | [01](eval/cases/01-clean.json) · [02](eval/cases/02-mixed.json) · [03](eval/cases/03-duplicate-with-credit.json) | Present |
