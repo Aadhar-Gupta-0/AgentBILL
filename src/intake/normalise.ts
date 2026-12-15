@@ -227,6 +227,8 @@ export const NEGATORS = new Set([
   "neither",
   "nor",
 ]);
-/** Words after a figure that scale it ("5 lakh"): the figure alone is then not the amount. */
-export const MAGNITUDE =
-  /^\s?(?:lakhs?|lacs?|crores?|cr|k|thousand|hundred|million|mn|m|billion|bn)\b/i;
+/**
+ * Words right after a figure, on the same line, that scale it ("5 lakh"): the figure alone is
+ * then not the amount. At most one plain space: a tab or a line break starts another cell.
+ */
+export const MAGNITUDE = /^ ?(?:lakhs?|lacs?|crores?|cr|k|thousand|hundred|million|mn|m|billion|bn)\b/i;
