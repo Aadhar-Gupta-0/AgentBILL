@@ -45,6 +45,15 @@ export function load(path: string): Invoice {
   const buf = readFileSync(path);
   if (buf.length > 32768) throw Error("FORMAT");
   const raw = new TextDecoder("utf8", { fatal: true }).decode(buf);
+  try {
+    return parse(raw);
+  } catch (err) {
+    // Nesting deep enough to exhaust the stack is a malformed file, not a crash.
+    if (err instanceof RangeError) throw Error("FORMAT");
+    throw err;
+  }
+}
+function parse(raw: string): Invoice {
   JSON.parse(raw);
   const keys = new Map<string, Set<string>>();
   // Validate duplicate object keys before accepting the parsed object.

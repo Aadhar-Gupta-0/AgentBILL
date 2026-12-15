@@ -350,6 +350,15 @@ test("malformed uploads return FORMAT with a pointer and leave the other lane wo
       "",
     ],
     ["oversize", " ".repeat(32769), ""],
+    ["deep nesting", "[".repeat(6000) + "]".repeat(6000), ""],
+    [
+      "utf16 with bom",
+      Buffer.concat([
+        Buffer.from([0xff, 0xfe]),
+        Buffer.from(JSON.stringify(base), "utf16le"),
+      ]),
+      "",
+    ],
     [
       "nested duplicate",
       JSON.stringify(base).replace('"id":"L1"', '"id":"L1","id":"L1"'),
@@ -574,6 +583,8 @@ test("D2: the safe loaders never throw and locate FORMAT faults", () => {
     [Buffer.from([0x7b, 0x22, 0xff, 0x22, 0x3a, 0x31, 0x7d]), ""],
     ["{", ""],
     ["null", ""],
+    ["[".repeat(6000) + "]".repeat(6000), ""],
+    ['{"a":'.repeat(4000) + "1" + "}".repeat(4000), ""],
     [text.replace('"rate":10', '"rate":10,"rate":10'), "/rate"],
     [text.replace('"rate":10', '"rate":10.0'), "/rate"],
     [text.replace('"rate":10', '"rate":31'), "/rate"],

@@ -198,20 +198,26 @@ function locate(buf: Buffer, err: unknown): { pointer: string; detail: string } 
   if (err instanceof SyntaxError) return { pointer: "", detail: "invalid JSON: " + err.message };
   let found: { pointer: string; detail: string } | undefined;
   const seen = new Map<string, Set<string>>();
-  visit(text, {
-    onObjectProperty: (k, _o, _l, _sl, _sc, path) => {
-      if (found) return;
-      const at = JSON.stringify(path());
-      const keys = seen.get(at) ?? new Set();
-      if (keys.has(k)) found = { pointer: ptr([...path(), k]), detail: "duplicate key " + JSON.stringify(k) };
-      keys.add(k);
-      seen.set(at, keys);
-    },
-    onLiteralValue: (v, o, l, _sl, _sc, path) => {
-      if (!found && typeof v === "number" && !/^-?\d+$/.test(text.slice(o, o + l)))
-        found = { pointer: ptr(path()), detail: "amounts must be whole numbers" };
-    },
-  });
+  try {
+    visit(text, {
+      onObjectProperty: (k, _o, _l, _sl, _sc, path) => {
+        if (found) return;
+        const at = JSON.stringify(path());
+        const keys = seen.get(at) ?? new Set();
+        if (keys.has(k)) found = { pointer: ptr([...path(), k]), detail: "duplicate key " + JSON.stringify(k) };
+        keys.add(k);
+        seen.set(at, keys);
+      },
+      onLiteralValue: (v, o, l, _sl, _sc, path) => {
+        if (!found && typeof v === "number" && !/^-?\d+$/.test(text.slice(o, o + l)))
+          found = { pointer: ptr(path()), detail: "amounts must be whole numbers" };
+      },
+    });
+  } catch (e) {
+    // A file nested deeply enough to exhaust the stack is malformed, not a crash.
+    if (!(e instanceof RangeError)) throw e;
+    return { pointer: "", detail: "nesting is too deep" };
+  }
   return found ?? { pointer: "", detail: (err as Error).message || "invalid input" };
 }
 

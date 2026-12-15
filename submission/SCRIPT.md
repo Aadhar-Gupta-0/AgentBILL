@@ -36,6 +36,8 @@ Operator: scroll the tool calls; open one `inspect_adjustments` call and show it
 
 Operator: click a figure → source row; open pending tool call; **Approve once** (never session-wide); show receipt.
 
+If a judge asks to see a denial: in the native TrueForge view choose **Deny**, then click **Submit**. The denial is not sent until Submit is clicked, and the session stays paused until then.
+
 ## 2:40–4:10 · Your difficult case (lane B)
 
 Speak to what is actually on screen. Pick the matching paragraph:
