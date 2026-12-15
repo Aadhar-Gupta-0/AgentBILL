@@ -1,12 +1,16 @@
 // Capture sanitized recorded runs from real TrueForge sessions.
-//   node qa/record.ts [--decision allow|deny] [--parallel] [--out <dir>] <suite> <case.json> [...]
+//   node qa/record.ts [--decision allow|deny|mixed] [--parallel | --concurrency N] [--resume]
+//                      [--max-usd X] [--out <dir>] <suite> <case.json> [...]
+// --decision mixed approves even-numbered case names and denies odd ones. --resume skips
+// cases already recorded in --out. --max-usd stops starting new runs once the recorded
+// TrueForge cost estimates reach X. Each record is written as soon as its run ends.
 //   node --env-file-if-exists=.env qa/record.ts --live ...      LEAD ONLY. SPENDS MODEL CREDITS.
 // Default is the scripted protocol provider (mode "fixture"), which costs nothing and
 // proves wiring only. --live uses MODEL_BASE_URL / MODEL_ID / MODEL_API_KEY exactly as
 // npm run live:ui does, with no fallback. The key is never written to the record.
 // Decisions are sent through the SDK's native approval event (decisionSource "scripted").
 // For the judged demo use the TrueForge UI instead and fill qa/live/TEMPLATE.json by hand.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runtime } from "../src/runtime.ts";
 import { run } from "../src/forge.ts";
@@ -25,13 +29,28 @@ const flag = (name: string) => {
   return i >= 0;
 };
 const live = flag("--live"),
-  parallel = flag("--parallel");
-const decision = (opt("--decision") ?? "deny") as "allow" | "deny";
+  parallel = flag("--parallel"),
+  resume = flag("--resume");
+const decision = (opt("--decision") ?? "deny") as "allow" | "deny" | "mixed";
+const maxUsd = Number(opt("--max-usd") ?? Infinity);
+const pool = Number(opt("--concurrency") ?? 0);
+const decide = (name: string): "allow" | "deny" =>
+  decision !== "mixed"
+    ? decision
+    : Number(name.replace(/\D/g, "").slice(-1) || 1) % 2
+      ? "deny"
+      : "allow";
 const out = opt("--out") ?? (live ? "qa/live/runs" : "qa/live/fixture-runs");
 const [suiteDir, ...cases] = argv;
-if (!suiteDir || !cases.length || !["allow", "deny"].includes(decision))
+if (
+  !suiteDir ||
+  !cases.length ||
+  !["allow", "deny", "mixed"].includes(decision) ||
+  !(pool >= 0) ||
+  !(maxUsd > 0)
+)
   throw Error(
-    "Usage: node qa/record.ts [--live] [--decision allow|deny] [--parallel] [--out dir] <suite> <case.json> [...]",
+    "Usage: node qa/record.ts [--live] [--decision allow|deny|mixed] [--parallel | --concurrency N] [--resume] [--max-usd X] [--out dir] <suite> <case.json> [...]",
   );
 const { MODEL_BASE_URL: url, MODEL_ID: id, MODEL_API_KEY: key } = process.env;
 if (live) {
@@ -87,7 +106,7 @@ async function one(name: string): Promise<RecordedRun> {
   const audit = new Audit(x);
   const started = Date.now();
   try {
-    const r = await run(rt.client, audit, model, async () => decision);
+    const r = await run(rt.client, audit, model, async () => decide(name));
     const p = audit.last ? JSON.parse(JSON.stringify(audit.last)) : null;
     const ledger = (
       audit.db
@@ -210,24 +229,42 @@ async function one(name: string): Promise<RecordedRun> {
     audit.db.close();
   }
 }
+const fileOf = (name: string) =>
+  join(
+    out,
+    name.replace(/\.json$/, "") +
+      ".adaptive." +
+      decide(name) +
+      (parallel ? ".parallel" : "") +
+      ".json",
+  );
 try {
   mkdirSync(out, { recursive: true });
-  const records = parallel ? await Promise.all(cases.map(one)) : [];
-  if (!parallel) for (const c of cases) records.push(await one(c));
-  for (const rec of records) {
-    const file = join(
-      out,
-      rec.case.replace(/\.json$/, "") +
-        "." +
-        rec.lane +
-        "." +
-        decision +
-        (parallel ? ".parallel" : "") +
-        ".json",
+  const todo = cases.filter((c) => !(resume && existsSync(fileOf(c))));
+  if (todo.length < cases.length)
+    console.log("Resuming:", cases.length - todo.length, "already recorded");
+  let spent = 0,
+    next = 0;
+  const worker = async () => {
+    while (next < todo.length && spent < maxUsd) {
+      const rec = await one(todo[next++]);
+      spent += rec.cost?.usd ?? 0;
+      writeFileSync(fileOf(rec.case), JSON.stringify(rec, null, 2) + "\n");
+      console.log(
+        "Recorded",
+        fileOf(rec.case),
+        rec.snapshot?.state ?? "REJECTED",
+      );
+    }
+  };
+  const width = Math.max(1, pool || (parallel ? todo.length : 1));
+  await Promise.all(Array.from({ length: width }, worker));
+  if (next < todo.length)
+    console.log(
+      `Stopped at the --max-usd limit: ${todo.length - next} cases not started.`,
     );
-    writeFileSync(file, JSON.stringify(rec, null, 2) + "\n");
-    console.log("Recorded", file, rec.snapshot?.state ?? "REJECTED");
-  }
+  if (live)
+    console.log(`Recorded cost estimate this invocation: $${spent.toFixed(4)}`);
 } finally {
   rt.close();
   fake?.server.closeAllConnections();

@@ -15,9 +15,8 @@ All product inference is routed through TrueForge. No financial figure is produc
 
 | Tool | Used for |
 |---|---|
-| Claude Code / Claude (Anthropic) | Coding assistance, independent QA (blind cases, scorer, reports), README, rubric, brief, slides, script and Q&A drafts |
-| Claude Ultra (team orchestrator role, per `CLAUDE-ULTRA.md`) | Coordination and review across worker branches |
-| Other assistants | **LEAD TO CONFIRM** — list any other AI tools used by any team member, or state none |
+| Claude Code with Claude Opus 5.5 (Anthropic) | All coding assistance, independent QA (blind and stress cases, scorer, reports), README, rubric, brief, slides, script and Q&A drafts, and the orchestrator role described in `CLAUDE-ULTRA.md` (coordination and review across worker branches) |
+| Other assistants | None. The team lead confirms Claude Opus 5.5 was the only AI tool used by any team member |
 
 Humans reviewed AI-assisted changes and remain accountable for merges, paid runs and submission. Coding assistants were not used to run competition inference.
 
@@ -34,7 +33,7 @@ Humans reviewed AI-assisted changes and remain accountable for merges, paid runs
 | `prettier` (dev) | 3.10.2 | Formatting |
 | `@types/node` (dev) | 26.6.12 | Types |
 
-Runtime: Node.js 24.15+ (24.x) with built-in `node:sqlite` and `node:test`. Licences of the above: **LEAD TO CONFIRM** against the lockfile before publication. Repository licence: see `LICENSE`.
+Runtime: Node.js 24.15+ (24.x) with built-in `node:sqlite` and `node:test`. Licences, read from each installed package's `package.json`: MIT for all of the above except `typescript` (Apache-2.0). Repository licence: MIT, see `LICENSE`.
 
 ## Round 1 reuse
 
