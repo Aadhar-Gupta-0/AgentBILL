@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { load, solve, type Invoice } from "../src/policy.ts";
+import { load, solve } from "../src/policy.ts";
 import { explain, INVOICE_LEVEL } from "../src/evidence.ts";
 import {
   ALL_LINES,
@@ -18,18 +18,14 @@ import {
   packable,
   type Review,
 } from "../src/pack.ts";
+import { eligible, reviewOf, RUN_ID } from "./pack-helpers.ts";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { PackJob } from "../src/pack-job.ts";
+import { exposePack, packTools } from "../src/pack-mcp.ts";
+import { reads, write } from "../src/audit.ts";
 
-const stateOf = (p: any) => (p.stop ? "STOP" : p.action === "REVIEW" ? "SUBMITTED" : p.action);
-export function reviewOf(x: Invoice, state?: string) {
-  const projection = solve(x);
-  const evidence = projection.stop && !["BANK_GAP", "BANK_UNKNOWN", "CREDIT", "PAID"].includes(projection.stop) ? null : explain(x, projection);
-  return buildReview({ runId: "00000000-0000-4000-8000-000000000000", state: state ?? stateOf(projection), projection, evidence, x });
-}
-const ok = (path: string, state?: string) => {
-  const r = reviewOf(load(path), state);
-  assert.ok(!("ok" in r), "expected an eligible run: " + path);
-  return r as Review;
-};
+const ok = (path: string, state?: string) => eligible(load(path), state);
 const code = (fn: () => unknown) => {
   try {
     fn();
@@ -203,6 +199,57 @@ test("openuiBlock reads the fenced table and ignores line-ending noise", () => {
   assert.equal(openuiBlock("Done.\r\n\r\n```openui\r\n" + table.replace(/\n/g, "  \r\n") + "\r\n```\r\n"), table);
   assert.equal(openuiBlock("no table here"), null);
   assert.notEqual(openuiBlock("```openui\n" + table.replace("5000", "5001") + "\n```"), table);
+});
+
+test("the pack connector serves two tools for one run behind its own bearer secret", async () => {
+  const review = ok("eval/cases/02-mixed.json");
+  const job = new PackJob(review);
+  const { http, connector } = await exposePack(job);
+  const call = (init: RequestInit, path = "/pack") =>
+    fetch(connector.url.replace(/\/pack$/, path), init).then((r) => r.status);
+  const client = new Client({ name: "pack-test", version: "0" });
+  try {
+    const auth = connector.auth.headers.Authorization;
+    assert.match(auth, /^Bearer [0-9a-f]{64}$/);
+    const post = { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: "{}" };
+    assert.equal(await call(post), 403, "no bearer");
+    assert.equal(await call({ ...post, headers: { ...post.headers, authorization: "Bearer " + "0".repeat(64) } }), 403, "wrong bearer");
+    assert.equal(await call({ ...post, headers: { ...post.headers, authorization: auth, origin: "http://evil.example" } }), 403, "browser origin");
+    for (const path of ["/bank", "/evidence", "/"])
+      assert.equal(await call({ ...post, headers: { ...post.headers, authorization: auth } }, path), 403, path + " is not served here");
+    assert.equal(await call({ method: "GET" }), 405);
+    await client.connect(new StreamableHTTPClientTransport(new URL(connector.url), { requestInit: { headers: { Authorization: auth } } }));
+    const tools = (await client.listTools()).tools;
+    assert.deepEqual(tools.map((t) => t.name).sort(), [...packTools].sort());
+    assert.deepEqual(tools.map((t) => t.name).sort(), ["read_review", "submit_pack"]);
+    assert.ok(!tools.some((t) => t.name === write || reads.includes(t.name)), "no audit or payment tool");
+    const submit = tools.find((t) => t.name === "submit_pack")!.inputSchema as any;
+    assert.deepEqual(Object.keys(submit.properties).sort(), ["cover_note", "lines", "tone"], "no amount field exists");
+    assert.equal(submit.additionalProperties, false);
+    assert.equal(tools.find((t) => t.name === "read_review")!.annotations?.readOnlyHint, true);
+    const textOf = (r: any) => r.content[0].text as string;
+    const other = await client.callTool({ name: "read_review", arguments: { run_id: "11111111-1111-4111-8111-111111111111" } });
+    assert.equal(other.isError, true);
+    assert.match(textOf(other), /^REFUSED/);
+    assert.ok(!textOf(other).includes("exceptions"));
+    const mine = await client.callTool({ name: "read_review", arguments: { run_id: RUN_ID } });
+    assert.ok(!mine.isError);
+    assert.deepEqual(JSON.parse(textOf(mine)), JSON.parse(JSON.stringify(review)));
+    const paid = await client.callTool({ name: write, arguments: {} });
+    assert.equal(paid.isError, true, "the payment tool does not exist on this connector");
+    const amount = await client.callTool({ name: "submit_pack", arguments: { lines: ["B"], cover_note: "x", tone: "neutral", amount: 5 } });
+    assert.equal(amount.isError, true);
+    assert.equal(job.attempts, 0, "the schema refused it before the pack code");
+    // No controller answer yet: even a well-formed submission is refused.
+    const early = await client.callTool({ name: "submit_pack", arguments: { lines: ["B"], cover_note: "x", tone: "neutral" } });
+    assert.equal(early.isError, true);
+    assert.match(textOf(early), /Ask the controller/);
+    assert.equal(job.view().letter, null);
+  } finally {
+    await client.close().catch(() => {});
+    http.close();
+    http.closeAllConnections();
+  }
 });
 
 // Recorded live evidence (qa/live) names this hash; the audit agent must not drift from it.
