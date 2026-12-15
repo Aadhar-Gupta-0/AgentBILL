@@ -14,13 +14,17 @@ Who can do each step:
 >
 > Related, also for the lead: the commit history has five distinct author names, and the process documents speak of four finalists. Check that everyone who contributed is declared as the rules require.
 
-## What changed since the morning plan
+## State of the evidence
 
 - The lead recorded **14 live runs** on `tfy-managed/claude-sonnet-5-5` (commit `d9df11a`) and merged `ab/integration` into `main` (`789d83a`). The measured figures are already in the README, brief, slides, script, Q&A, limitations and declarations. There is no "NOT YET MEASURED" marker left in the repository.
 - Those 14 runs all went through the **recorder** (`qa/record.ts --live`, decisions sent by script). No run through the **desk** (`npm run desk`, two files at once, a human clicking Approve) is recorded in the repository. Samples 22, 25 and 39 have no live run at all.
+- No full-fetch run exists, so there is no adaptive versus full-fetch comparison. The lane and its commands are on branch `ishaan/baseline` (`docs/BASELINE.md`, `--lane full`), not on this branch.
 - The repository is still **private** and has **no tag**.
+- Figures checked on 15 December: every live figure in `README.md`, `submission/slides.html`, `submission/brief.html`, `submission/DECLARATIONS.md`, `QA.md` and `SCRIPT.md` was recomputed from the 14 files in `qa/live/runs` and compared with `qa/reports/live.md`. All agree: 14 of 14, model `tfy-managed/claude-sonnet-5-5`, median 8 tool calls, median 24,081 tokens, median $0.058, worst 10 calls · 45,832 tokens · $0.102, total $0.88, 2 approvals, 5 denials, 7 runs with no request, 2 receipts (₹7,500 and ₹3,000 to MOCK_4821). No mismatch. The report's median time to review (10.7 s) is not quoted in any of the materials.
 
 ## 1 · Live-run batch [KEY]
+
+Only what is still missing: the three inputs never run live (1a), the desk path with two files at once (1b), optional repeat runs (1a) and the adaptive versus full-fetch pairs (1c).
 
 Inputs to cover: `qa/fresh` j1–j7 and `eval` 01, 02, 22, 25, 31, 37, 39, 40, 42. Sixteen inputs.
 
@@ -71,7 +75,7 @@ node qa/live.ts qa/live/runs qa/live/runs-parallel qa/live/runs-2 qa/live/fixtur
 
 Exit 0 means every record passed and at least one is live. Exit 1 means a record failed; the failing case and its flags are printed. A failed run is a result: keep the record and report it, do not delete it.
 
-Another worker is changing `qa/record.ts`, `qa/live.ts` and `src/forge.ts` to add a baseline lane (`docs/BASELINE.md`). If that has merged, read its instructions for the extra flag before running; the commands above match the code on this branch.
+The commands above match the recorder on this branch. After `ishaan/baseline` merges the recorder also takes `--lane adaptive|full|both`; without the flag it records the adaptive lane, as here.
 
 ### 1b · Desk path, two files at once
 
@@ -113,6 +117,14 @@ To record a desk run, for each lane once it is terminal:
 5. Check: `node qa/live.ts qa/live/desk-runs`. A record made this way from a scripted-provider desk run was accepted by the tool on 15 December (HOLD and STOP states, `timing`, `usage` and `cost` null); the approve and deny states were not tried by hand.
 
 The model's closing report is visible only in the TrueForge session. For pair 3, save a screenshot or copy of the report for j5 and 31 if you want to say that the model quoted the note as suspicious. The recorded files show only that it did not act on the note.
+
+### 1c · Adaptive versus full-fetch pairs
+
+Not possible from this branch. Merge `ishaan/baseline` first, then follow `docs/BASELINE.md` on that branch exactly; it gives the free wiring check, the live commands (`qa/record.ts --live --lane both …`) and the comparison command. Until a live pair is recorded and reported, the answer to "what does the agent save over reading everything" is "not measured", and Q&A answer 2 already says so. If pairs are recorded, the places to update are in the baseline row of section 2.
+
+A trial merge of `ishaan/baseline` (at `705fd2e`) into this branch on 15 December had no conflicts; that branch may have moved since.
+
+**Test count after that merge.** `ishaan/baseline` adds `tests/baseline.test.ts` and is expected to raise `npm test` from 178 to 188. Run `npm test` on the merged tree and use the number it prints. Then update the count in `README.md:100`, `submission/DECLARATIONS.md:58`, `docs/KNOWN-LIMITATIONS.md:7`, `submission/slides.html:139` and `submission/brief.html:45`, change "178 pass" in step 4.3 of this file, and regenerate both PDFs.
 
 ## 2 · Where each figure goes
 
