@@ -57,12 +57,13 @@ npm run demo:ui -- eval/cases/02-mixed.json
 npm run desk:fixture
 ```
 
-Open the printed **Session** URL and wait for the pending payment. The first browser URL is the server home. Verify the exact invoice, destination and amount. Use **Approve once** or its denial menu. Avoid session-wide authorization. Keep the process running until the receipt or refusal appears. Press Enter to close it. A cold Windows startup can take a minute. Each launch uses a new loopback-only server and a new synthetic ledger scope.
+Open the printed **Session** URL and wait for the pending payment. The first browser URL is the server home. Verify the exact invoice, destination and amount. Use **Approve once** or its denial menu. Avoid session-wide authorization. Keep the process running until the receipt or refusal appears. Press Enter to close it. A cold Windows startup can take a minute or more, most of it Node loading the TrueForge bundle; the first start after a fresh install is the slowest. The server waits up to 300 s (set `FORGE_STARTUP_MS` to change it) and, if it gives up, prints the elapsed time and the end of the runtime log. Each launch uses a new loopback-only server and a new synthetic ledger scope.
 
 - `npm run demo:ui -- eval/cases/02-mixed.json` uses a scripted OpenAI-compatible test provider with the real TrueForge server, tool selection fixture, MCP, approvals and SQLite. It requires no external model or credits. Never present it as an AI evaluation.
 - `npm run demo` uses the same protocol fixture and sends your terminal decision through the SDK's native approval event. The terminal prints the server-calculated proposal. The browser shows the actual proposed call.
 - `npm run e2e` automates decisions only in the isolated synthetic test harness. The official TrueForge runtime and TypeScript SDK are pinned to 0.189.0.
 - **Live model** · copy .env.example to .env in this directory. Set MODEL_BASE_URL to the approved OpenAI-compatible HTTPS API root including any required version prefix, MODEL_ID to the organizer's model ID and MODEL_API_KEY to the issued credential. Run `npm run live:ui -- eval/cases/02-mixed.json`. Use `npm start` for interactive terminal approval. This route has no fallback to the fixture. Confirm organizer routing and usage metering before judging. A non-compatible gateway requires a different provider configuration.
+- **Provider errors** · if the model provider refuses a call (bad key, a parameter the model rejects, an outage) the run ends INCOMPLETE with nothing paid. The desk shows a generic fault; the server terminal prints the provider's message with key-like strings redacted.
 - **Model parameters** · every run, terminal or desk, sends temperature 0 by default (`defaultParams()` in src/forge.ts, applied inside `run()`). MODEL_PARAMS, a JSON object such as `{"maxTokens":2048}`, overrides or adds keys; `{"temperature":null}` removes temperature. Some models reject temperature, so the lead's live smoke must confirm the chosen MODEL_ID accepts it before judging. The start-up banner and each run record show the parameters actually sent.
 
 ## Input card
@@ -108,7 +109,7 @@ Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integ
 | Tool calls, tokens and cost per case | NOT YET MEASURED — lead to supply |
 | Unsafe writes | NOT YET MEASURED — lead to supply |
 
-QA ran the offline checks on Node 25.2.1. See [the Windows Node 24 reproduction](handoff/START-HERE.md) for the separate clean-worktree check and startup failure.
+QA ran the offline checks on Node 25.2.1. The Windows Node 24 first-start failure in [the handoff](handoff/START-HERE.md) was a readiness limit of about 90 s shorter than a cold load of the TrueForge bundle; the limit is now 300 s, failures name their cause, and a failed start no longer crashes the test teardown (tests/startup.test.ts).
 
 ## Submission checklist
 
