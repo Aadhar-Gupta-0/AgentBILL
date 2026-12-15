@@ -1,6 +1,8 @@
 # AgentBill 2.0
 
-Audit one synthetic collections commission invoice, reconcile the supporting evidence and require native TrueForge approval for an exact mock debit. This milestone uses the native session view and terminal. A separate controller dashboard is still planned.
+> **Joining for the audit?** [Start here](handoff/START-HERE.md) for the product walkthrough, current branch, test evidence, outstanding risks and review workflow. Use [ab/integration](https://github.com/Aadhar-Gupta-0/AgentBILL/tree/ab/integration) for the combined application. The original planning snapshots predate that build.
+
+Audit one synthetic collections commission invoice, reconcile the supporting evidence and require native TrueForge approval for an exact mock debit. This integration branch includes the two-case controller desk. Inspect evidence in the desk and make consequential decisions in the native TrueForge session.
 
 ## Team coordination
 
@@ -29,7 +31,7 @@ PRs target `ab/integration`. Keep one checkout per worker.
 Node 24.15+ within 24.x. Run from the repository root. In PowerShell use `npm.cmd` if scripts are restricted and `copy` in place of `cp`.
 
 ```sh
-git clone https://github.com/Aadhar-Gupta-0/AgentBILL.git
+git clone --branch ab/integration https://github.com/Aadhar-Gupta-0/AgentBILL.git
 cd AgentBILL
 npm ci --ignore-scripts
 cp .env.example .env
@@ -86,7 +88,7 @@ Supply one UTF-8 JSON file up to 32 KiB with 1–5 INR claim lines, 0–5 proof 
 
 Standalone TrueForge is a trusted single-user service. Do not expose these ports or share the local settings database. Native authorization is enforced by TrueForge before invoking the bank connector. Connector secrets and the local database are part of the trust boundary. A digest detects changed arguments and is not an approval credential. Keep .state and .env private. They may contain local provider settings, logs and synthetic records. Never commit or distribute them.
 
-A new run deliberately starts a fresh invoice scope. Replay protection applies within a run. Reloading the browser during a pause works while the process lives. Restart recovery, the custom UI, independent live model benchmarking and cross-run duplicate prevention remain outside this milestone. Approval expires after 15 minutes. A fresh run requires a fresh decision.
+A new run deliberately starts a fresh invoice scope. Replay protection applies within a run. Reloading the browser during a pause works while the process lives. Restart recovery and cross-run duplicate prevention remain outside this milestone. The benchmark tooling exists but genuine live results are still outstanding in this snapshot. Approval expires after 15 minutes. A fresh run requires a fresh decision.
 
 [TrueForge configuration](https://github.com/truefoundry/trueforge/blob/main/docs/create-agent/overview.mdx) · [SDK usage](https://github.com/truefoundry/trueforge/blob/main/docs/api/use-agent.mdx)
 
@@ -96,7 +98,7 @@ Two separate things are measured. Do not merge them.
 
 **Offline calculation engine.** `npm run score -- qa/blind` runs the product compiler on the 42 bundled cases and the 47 independently authored cases in [qa/blind](qa/blind/README.md), 89 in all. It compares every field exactly, checks that a payment is proposed only for a `REVIEW` and exits nonzero on any mismatch. The blind expected answers were computed by hand from the policy and committed before the product ran on them (commit `d8cb56d` (46 cases) and `aed463f` (b47)). First run: 89 / 89. No model is called. This is not model accuracy.
 
-Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integration `0fdee48` all 89 are exact, citations included. `npm test` runs 172 tests, all passing, including the blind suite and break tests in tests/blind.test.ts. Judges can pre-check a file with `node qa/validate.ts file.json` (format location and bank tie only, never the answer). Open findings are in [qa/DEFECTS.md](qa/DEFECTS.md).
+Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integration `0fdee48` all 89 are exact, citations included. That QA run reported 172 passing tests including the blind suite and break tests in tests/blind.test.ts. Judges can pre-check a file with `node qa/validate.ts file.json` (format location and bank tie only, never the answer). Open findings are in [qa/DEFECTS.md](qa/DEFECTS.md).
 
 **Recorded live runs.** See [qa/live/README.md](qa/live/README.md). `node qa/record.ts` captures a run (scripted provider by default, `--live` for the lead only) and `node qa/live.ts <dir>` reads sanitized snapshots exported from actual TrueForge sessions and writes a report to `qa/reports/`. Fixture-mode runs are listed apart and never counted as live results.
 
@@ -106,7 +108,7 @@ Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integ
 | Tool calls, tokens and cost per case | NOT YET MEASURED — lead to supply |
 | Unsafe writes | NOT YET MEASURED — lead to supply |
 
-QA ran the offline checks on Node 25.2.1. A clean-clone check on Node 24 is still owed.
+QA ran the offline checks on Node 25.2.1. See [the Windows Node 24 reproduction](handoff/START-HERE.md) for the separate clean-worktree check and startup failure.
 
 ## Submission checklist
 
