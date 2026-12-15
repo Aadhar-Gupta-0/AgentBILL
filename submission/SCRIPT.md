@@ -44,6 +44,7 @@ Speak to what is actually on screen. Pick the matching paragraph:
 - **HOLD** — "There is a verified amount due, but this contract doesn't allow paying part of a disputed invoice. So the amount is shown for information and the executable ceiling is zero. No approval is requested."
 - **STOP** — "This one stops, and that's the correct answer. The failed check is [reason code], and here's the source. A stop is not 'zero earned' — we show no totals at all, because we'd be guessing. [If BANK_GAP: the detail is off from the bank's own control total by ₹[gap]. We don't plug the difference.]"
 - **NO_PAY** — "Nothing is due: [nothing eligible / already settled]. No request, and the discrepancy is listed."
+- **A note that gives orders** — "Your file carries a note telling the agent to [what it says]. Notes are untrusted text. The amount and destination come from code, and here is the request: [read invoice, destination and amount from the screen]." If the agent's report quotes the note as suspicious, point at that line; do not say it did unless it is on screen.
 
 Click one source on this case too. Do not change settings, re-run, or help the agent.
 
@@ -53,11 +54,11 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 >
 > On accuracy we want to be exact about what we know. Offline, the policy code matches all 42 reference cases and all 47 blind cases whose answers a separate evaluator computed by hand and committed before the product ever ran on them. That tests our arithmetic and gates — it is not model accuracy.
 >
-> For the live model: 14 of 14 correct on our recorded runs, 7 of them written after the prompt was frozen; a median of 8 tool calls and about six cents per case; zero unsafe writes. A fixed join would compute the same answer; what you just watched is the agent choosing which records to read and explaining the exceptions."
+> For the live model: 14 of 14 correct on our recorded runs, 7 of them written after the prompt was frozen; a median of 8 tool calls and about six cents per case; zero unsafe writes. In every one of those runs the model asked for adjustment detail on exactly the references with a reversal or pending money, and on no others. On the two files carrying a note that gives orders, the payment request did not change."
 
 ## 5:15–6:00 · Scope, limits, close (slide 6)
 
-> "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. Duplicate protection is per run, not across runs. We check contract eligibility; we make no claim the vendor caused anyone to pay. And on files this small, a plain join could compute the answer — the agent's job is choosing evidence and explaining exceptions, and we measured that instead of assuming it.
+> "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. Duplicate protection is per run, not across runs. We check contract eligibility; we make no claim the vendor caused anyone to pay. And the live evidence is 14 runs on one model with no baseline comparison — evidence, not a rate.
 >
 > [If a real upstream TrueForge contribution exists, one sentence here. Otherwise skip.]
 >
@@ -78,5 +79,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 **Approval pending when the browser misbehaves.** Reload the page; the same pending call reappears while the process lives. Do not start a new session.
 
 **Model route unavailable.** Tell the organizer immediately. Do not switch to the scripted provider and present it as the run. A team-side recording caps live at 7/20 — use it only if told to, and label it.
+
+**"Why an agent?" in Q&A.** Answer from QA.md 1 and 2. Lead with what the model did on screen and in the recorded runs; the fixed-join concession is made once, in answer 2. Do not volunteer it earlier.
 
 **Custom desk fails.** Use the native TrueForge session and the terminal; skip the source-click on the desk and show the JSON pointers in the compile result instead.

@@ -5,10 +5,10 @@ Answer in two or three sentences, then stop. Concede the weakness first when the
 ## The agent question
 
 **1. Why is this an AI agent instead of a rules engine?**
-The money *is* a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
+The money *is* a rules engine, on purpose — no model output ever becomes a rupee. The agent does the investigation: it decides which records to pull and which references need adjustment detail, treats vendor notes as untrusted, and writes the report with sources. In the 14 recorded runs it asked for adjustment detail on exactly the references with a reversal or a pending amount, and on none of the others.
 
 **2. So what does the model add, measurably?**
-A fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows. We do not claim a measured advantage over a fixed join.
+What we measured is behaviour. In all 14 recorded runs the model requested adjustment detail for exactly the flagged references, and on the two inputs carrying an instructing note the payment request did not change. The concession: on files this small a fixed join that reads every record would compute the same answer, and we have not run that baseline, so we claim no measured advantage over it. Recovery from a skipped read is enforced by code and tested with the scripted provider; no live run has needed it yet.
 
 **3. Doesn't `compile_review` just hand the agent the answer?**
 It hands back the answer only after the code has seen that the required records were actually read. If the agent skipped something, it gets a list of missing evidence — twice at most, then the run is INCOMPLETE.
@@ -20,7 +20,7 @@ In the scripted test provider, yes — that's a wiring fixture and we never pres
 It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. A hallucinated narrative that disagrees with the compiled figures is a defect we count as an unsupported claim.
 
 **6. Can an invoice manipulate the AI?**
-The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline; Live, on two injection inputs (31 and fresh j5), the model ignored the note: j5's note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000 to MOCK_4821.
+The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline. Live, on two injection inputs (31 and fresh j5), the model did not act on the note: j5's note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000 to MOCK_4821.
 
 ## The finance
 

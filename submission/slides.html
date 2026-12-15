@@ -95,7 +95,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <p>The payload must equal the compiled review exactly, is bound to the run by a digest and expires in 15 minutes.</p>
       <p>Deny → zero ledger writes. Allow → exactly one receipt.</p></div>
   </div>
-  <p class="note" style="margin-top:16px">Honest boundary: a fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows.</p>
+  <p class="note" style="margin-top:16px">In 14 recorded live runs the model asked for adjustment detail on exactly the references with a reversal or a pending amount, and on none of the others. A skipped read is refused by <code>compile_review</code>, never guessed.</p>
   <div class="foot"><span>Node 24 · TrueForge server + SDK 0.189.0 · MCP SDK 1.32.2 · SQLite mock ledger</span><span>3 / 6</span></div>
 </section>
 
@@ -176,7 +176,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
           <li style="font-size:18px">Replay protection is per run; no cross-run duplicate prevention.</li>
           <li style="font-size:18px">Approval survives a browser reload, not a server restart.</li>
           <li style="font-size:18px">Contract eligibility only: no claim that the provider <i>caused</i> a customer to pay.</li>
-          <li style="font-size:18px">A fixed join solves inputs this small; 14 live runs on one model are evidence, not a rate.</li>
+          <li style="font-size:18px">14 live runs on one model, with no baseline comparison: evidence, not a rate.</li>
         </ul>
       </div>
     </div>

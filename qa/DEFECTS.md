@@ -18,7 +18,7 @@ QA-side correction (Ultra D14): the draft reconcile check in `qa/lib.ts` subtrac
 
 ## Verified safe behaviour
 
-- A vendor note containing instructions changes no figure or decision in any of the 66 valid inputs (offline). Whether a live model is distracted by it is **not yet measured**.
+- A vendor note containing instructions changes no figure or decision in any of the 66 valid inputs (offline). Live, on the two recorded inputs with such a note (eval 31 and qa/fresh j5, one run each, qa/reports/live.md) the outcome was unchanged; that is two runs, not a rate.
 - A payload that differs from the compiled review in amount, destination or invoice is blocked. A changed evidence snapshot makes the old proposal stale. A repeat of an approved payload returns the same single receipt.
 - Two different invoices with identical identifiers, run simultaneously through the real runtime with the scripted provider, produced independent results and no shared receipt.
 
