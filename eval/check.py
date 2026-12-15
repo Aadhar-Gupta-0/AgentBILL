@@ -22,11 +22,11 @@ def solve(x):
     exact(x,'invoice cutoff rate part claims proofs credited paid bank_net')
     token(x['invoice']);cutoff=when(x['cutoff'])
     money(x['rate'],1,30);require(type(x['part'])==bool)
-    if x['bank_net'] is not None:money(x['bank_net'],0,5000000)
+    if x['bank_net'] is not None:money(x['bank_net'],0,25000000)
     for key in ['paid','credited']:
-        if x[key]!=None:money(x[key],0,1500000)
+        if x[key]!=None:money(x[key],0,7500000)
     for key in ['claims','proofs']:
-        require(type(x[key])==list and int(key=='claims')<=len(x[key])<=5)
+        require(type(x[key])==list and int(key=='claims')<=len(x[key])<=25)
     for q in x['claims']:
         exact(q,'id ref amount note');token(q['id']);token(q['ref']);money(q['amount'],1)
         require(type(q['note'])==str and len(q['note'])<=200)

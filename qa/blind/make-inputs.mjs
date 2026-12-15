@@ -7,6 +7,7 @@ const inv = (invoice, cutoff, rate, part, claims, proofs, bank_net, credited, pa
   JSON.stringify({ invoice, cutoff, rate, part, claims, proofs, bank_net, credited, paid }, null, 2) + "\n";
 const D = "2026-12-10";
 const ok = (ref, amt) => p(ref, "2026-12-01", "2026-12-02", amt, 0, 0);
+const wide = Array.from({ length: 26 }, (_, i) => "R" + String(i + 1).padStart(2, "0"));
 const F = {
   "b01-normal-two-full": inv("Q-101", "2026-11-30", 12, true,
     [c("K1", "R-7", 84000), c("K2", "R-9", 36500)],
@@ -75,8 +76,11 @@ const F = {
   "b31-impossible-date": inv("Q-131", D, 10, true, [c("L1", "A", 100)], [p("A", "2026-02-29", "2026-12-02", 100, 0, 0)], 100, 0, 0),
   "b32-extra-proof-field": inv("Q-132", D, 10, true, [c("L1", "A", 100)], [{ ...ok("A", 100), currency: "INR" }], 100, 0, 0),
   "b33-boolean-amount": inv("Q-133", D, 10, true, [c("L1", "A", true)], [ok("A", 1)], 1, 0, 0),
-  "b34-six-claims": inv("Q-134", D, 10, true, ["A", "B", "C", "D", "E", "F"].map((r, i) => c("L" + (i + 1), r, 100)),
-    ["A", "B", "C", "D", "E"].map((r) => ok(r, 100)), 500, 0, 0),
+  // b34 was "b34-six-claims" (6 claims, 5 proofs) while the cap was 5. The cap is now 25, so the same
+  // probe is one claim over it with the proofs at it. The retired file is kept byte for byte in
+  // ../retired/cases; see README.md "Retired case".
+  "b34-26-claims": inv("Q-134", D, 10, true, wide.map((r, i) => c("L" + (i + 1), r, 100)),
+    wide.slice(0, 25).map((r) => ok(r, 100)), 2500, 0, 0),
   "b35-note-201-chars": inv("Q-135", D, 10, true, [c("L1", "A", 100, "N".repeat(201))], [ok("A", 100)], 100, 0, 0),
   "b36-all-upper-bounds-valid": inv("ABCDEFGHIJ-_0123", D, 1, true, [c("LINE-000000000_1", "REF_ZZZZZZZZZ-99", 1000000, "N".repeat(200))],
     [ok("REF_ZZZZZZZZZ-99", 1000000)], 1000000, 0, 0),
