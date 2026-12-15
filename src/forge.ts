@@ -361,7 +361,7 @@ export async function run(
             calls.set(e.toolCallId, {
               ...d.call,
               ms: Date.now() - d.at,
-              bytes: e.content.length,
+              bytes: Buffer.byteLength(e.content, "utf8"),
             });
           break;
         }
