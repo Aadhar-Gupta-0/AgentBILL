@@ -5,19 +5,18 @@
 //   GET /api/runs/design-02-mixed             → team/samples/02-mixed.json verbatim
 //   POST /__dev/<id>/<allow|deny|incomplete|stale|down|up>   drive a run from the terminal
 import { createServer } from "node:http";
-import { readFileSync, writeFileSync, mkdtempSync, existsSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, existsSync } from "node:fs";
 import { join, extname, normalize } from "node:path";
 import { randomUUID } from "node:crypto";
-import { load, solve, refsOf, type Invoice } from "../../src/policy.ts";
+import { solve, refsOf, type Invoice } from "../../src/policy.ts";
 import { explain } from "../../src/evidence.ts";
+import { FormatError, receive } from "../../src/runs/intake.ts";
 
 const root = join(import.meta.dirname, "..");
 const samples = join(root, "..", "team", "samples");
-const tmp = mkdtempSync(join(tmpdir(), "ab-desk-"));
 const port = Number(process.argv[2] ?? 4173);
 const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain" };
-type Run = { x: Invoice; polls: number; forced?: string; receipt?: object };
+type Run = { x: Invoice; polls: number; forced?: string; receipt?: object; converted?: string };
 const runs = new Map<string, Run>();
 let down = false;
 
@@ -30,7 +29,9 @@ function snapshot(id: string, r: Run) {
     ...(flags.length ? [{ tool: "inspect_adjustments", refs: flags }] : []),
     { tool: "read_bank_control", refs: [] }, { tool: "read_history", refs: [] }, { tool: "compile_review", refs: [] },
   ];
-  const base = { id, invoice: r.x.invoice, mode: "fixture", sessionUrl: null, credited: r.x.credited, paid: r.x.paid, receipt: null, error: null };
+  // As the real server: a CSV upload adds its source and the JSON text code converted it to.
+  const csv = r.converted === undefined ? {} : { source: "csv", converted: r.converted };
+  const base = { id, invoice: r.x.invoice, mode: "fixture", sessionUrl: null, credited: r.x.credited, paid: r.x.paid, receipt: null, error: null, ...csv };
   if (r.polls < script.length && !r.forced)
     return { ...base, state: "RUNNING", projection: null, ceiling: null, evidence: null, tools: script.slice(0, r.polls) };
   const state = r.forced ?? ("stop" in p ? "STOP" : p.action === "REVIEW" ? "PENDING" : p.action);
@@ -58,15 +59,14 @@ createServer(async (req, res) => {
   if (url.pathname === "/api/runs" && req.method === "POST") {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c);
-    const file = join(tmp, randomUUID() + ".json");
-    writeFileSync(file, Buffer.concat(chunks));
+    // The product intake itself: JSON, or the CSV template converted by code.
     try {
+      const up = receive(Buffer.concat(chunks));
       const id = randomUUID();
-      runs.set(id, { x: load(file), polls: 0 });
+      runs.set(id, { x: up.invoice, polls: 0, converted: up.source === "csv" ? up.converted : undefined });
       return json(202, { id });
-    } catch (e: any) {
-      const path = e?.issues?.[0]?.path;
-      return json(400, { error: "FORMAT", pointer: path ? "/" + path.join("/") : "" });
+    } catch (e) {
+      return json(400, { error: "FORMAT", pointer: e instanceof FormatError ? e.pointer : "" });
     }
   }
   const get = /^\/api\/runs\/([^/]+)$/.exec(url.pathname);
