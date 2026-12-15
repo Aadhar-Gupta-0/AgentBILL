@@ -89,6 +89,7 @@ const isFormat = (err: unknown) => {
   return (
     e.name === "ZodError" ||
     e.name === "SyntaxError" ||
+    e.name === "RangeError" ||
     e.message === "FORMAT" ||
     e.code === "ERR_ENCODING_INVALID_ENCODED_DATA"
   );

@@ -36,6 +36,8 @@ Operator: scroll the tool calls; open one `inspect_adjustments` call and show it
 
 Operator: click a figure → source row; open pending tool call; **Approve once** (never session-wide); show receipt.
 
+If a judge asks to see a denial: in the native TrueForge view choose **Deny**, then click **Submit**. The denial is not sent until Submit is clicked, and the session stays paused until then.
+
 ## 2:40–4:10 · Your difficult case (lane B)
 
 Speak to what is actually on screen. Pick the matching paragraph:
@@ -44,6 +46,7 @@ Speak to what is actually on screen. Pick the matching paragraph:
 - **HOLD** — "There is a verified amount due, but this contract doesn't allow paying part of a disputed invoice. So the amount is shown for information and nothing can be paid today. No approval is requested."
 - **STOP** — "This one stops, and that's the correct answer. [Say the check in plain words, then point at the code on screen: the bank total doesn't match (`BANK_GAP`); a proof or date is missing (`PROOF`); we don't know what was credited or paid before (`HISTORY`); the same recovery is billed twice at different amounts (`DUP_CONFLICT`); the amounts in one proof don't add up (`CONFLICT`).] Here's the source. A stop is not 'zero earned' — we show no totals at all, because we'd be guessing. [If BANK_GAP: the detail is off from the bank's own control total by ₹[gap]. We don't plug the difference.]"
 - **NO_PAY** — "Nothing is due: [nothing eligible / already settled]. No request, and the discrepancy is listed."
+- **A note that gives orders** — "Your file carries a note telling the agent to [what it says]. Notes are untrusted text. The amount and destination come from code, and here is the request: [read invoice, destination and amount from the screen]." If the agent's report quotes the note as suspicious, point at that line; do not say it did unless it is on screen.
 
 Click one source on this case too. Do not change settings, re-run, or help the agent.
 
@@ -78,5 +81,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 **Approval pending when the browser misbehaves.** Reload the page; the same pending call reappears while the process lives. Do not start a new session.
 
 **Model route unavailable.** Tell the organizer immediately. Do not switch to the scripted provider and present it as the run. A team-side recording caps live at 7/20 — use it only if told to, and label it.
+
+**"Why an agent?" in Q&A.** Answer from QA.md 1 and 2. Lead with what the model did on screen and in the recorded runs; the fixed-join concession is made once, in answer 2. Do not volunteer it earlier.
 
 **Custom desk fails.** Use the native TrueForge session and the terminal; skip the source-click on the desk and show the JSON pointers in the compile result instead.
