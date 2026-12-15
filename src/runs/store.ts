@@ -20,6 +20,7 @@ type Entry = {
   ended: boolean;
   failed: boolean;
   status: string;
+  converted?: string;
 };
 const MESSAGES = {
   fault: "Runtime fault before a verified result. Start a fresh upload.",
@@ -127,7 +128,8 @@ export class Runs {
     return n;
   }
   // Returns null when too many investigations are already in flight.
-  start(x: Invoice): string | null {
+  // `converted` is the JSON text a CSV upload was converted to by code.
+  start(x: Invoice, converted?: string): string | null {
     if (this.active >= this.maxActive) return null;
     this.evict();
     const entry: Entry = {
@@ -139,6 +141,7 @@ export class Runs {
       ended: false,
       failed: false,
       status: "",
+      converted,
     };
     this.entries.set(entry.id, entry);
     // Every callback closes over this entry alone, so a late event from an
@@ -266,6 +269,9 @@ export class Runs {
         ? { id: row.id, amount: row.amount, destination: row.destination }
         : null,
       error,
+      ...(entry.converted === undefined
+        ? {}
+        : { source: "csv" as const, converted: entry.converted }),
     };
   }
   close() {

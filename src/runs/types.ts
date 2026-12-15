@@ -37,6 +37,10 @@ export type Snapshot = {
   tools: { tool: string; refs: string[] }[];
   receipt: { id: string; amount: number; destination: string } | null;
   error: string | null;
+  // Present only when the upload was the CSV template (absent means JSON):
+  // the JSON text that code converted it to, which served pointers address.
+  source?: "csv" | "json";
+  converted?: string;
 };
 export type RunEvent =
   | { kind: "session"; url: string }

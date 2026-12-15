@@ -14,6 +14,9 @@ import { safeLoad, safeParse } from "../src/runs/intake.ts";
 import { refsOf } from "../src/policy.ts";
 import type { Audit } from "../src/audit.ts";
 import type { RunEvent, Runner, Snapshot } from "../src/runs/types.ts";
+import { resolvePointer } from "../qa/lib.ts";
+// @ts-expect-error plain JavaScript module without types
+import { render } from "../qa/csv.mjs";
 
 const raw = (name: string) => readFileSync("eval/cases/" + name + ".json");
 const KEYS = [
@@ -671,4 +674,130 @@ test("D8: a human denial stays DENIED when the runtime ends with its own status"
     assert.equal(x.projection.due, 5000);
   }
   for (const a of audits) assert.equal(a.receipt(), null);
+});
+
+// ---- CSV template uploads (src/runs/csv.ts). Converted by code, then the same path. ----
+const csvOf = (name: string): Buffer => Buffer.from(render(raw(name)) as string);
+
+test("CSV: the template uploads on the same route and reaches the same result as the JSON upload", async () => {
+  const { runner, c } = scripted();
+  const s = await boot(runner);
+  const viaJson = await s.post("02-mixed");
+  const r = await s.call("POST", "/api/runs", readFileSync("eval/csv/02-mixed.csv"), { "Content-Type": "text/csv" });
+  assert.equal(r.status, 202);
+  assert.deepEqual(Object.keys(r.json), ["id"]);
+  const j = await s.until(viaJson, "PENDING");
+  const v = await s.until(r.json.id, "PENDING");
+  // A JSON run's snapshot is exactly the contract shape. A CSV run adds two keys.
+  assert.deepEqual(Object.keys(j).sort(), KEYS);
+  assert.deepEqual(Object.keys(v).sort(), [...KEYS, "converted", "source"].sort());
+  assert.equal(v.source, "csv");
+  assert.deepEqual(JSON.parse(v.converted!), JSON.parse(raw("02-mixed").toString()));
+  const same = (x: Snapshot) => ({ ...x, id: "", sessionUrl: "", source: undefined, converted: undefined });
+  assert.deepEqual(same(v), same(j));
+  assert.equal(v.ceiling, 7500);
+  // Every served pointer resolves in the converted text to the served value.
+  const doc = JSON.parse(v.converted!);
+  let facts = 0;
+  for (const item of v.evidence!.items)
+    for (const f of item.facts) {
+      assert.equal(resolvePointer(doc, f.pointer), f.value, f.pointer);
+      facts++;
+    }
+  assert.ok(facts > 10);
+  c.decide(0, "allow");
+  c.decide(1, "allow");
+  const [dj, dv] = [await s.until(viaJson, "SUBMITTED"), await s.until(r.json.id, "SUBMITTED")];
+  assert.equal(dj.receipt?.amount, 7500);
+  assert.equal(dv.receipt?.amount, 7500);
+  assert.equal(dv.source, "csv");
+  assert.equal(dv.converted, v.converted);
+  assert.equal("source" in dj || "converted" in dj, false);
+});
+
+test("CSV: browser content types are accepted and the content, not the label, decides the format", async () => {
+  const { runner, c } = scripted();
+  const s = await boot(runner);
+  const hold = csvOf("40-no-split-mixed");
+  const excel = Buffer.from("\uFEFF" + hold.toString().replaceAll("\n", ",,,\r\n").replaceAll("true", "TRUE").replaceAll("false", "FALSE"));
+  for (const [type, body] of [
+    ["text/csv", hold],
+    ["text/csv; charset=utf-8", hold],
+    ["TEXT/CSV", hold],
+    ["application/vnd.ms-excel", excel],
+    ["application/json", hold],
+    ["text/tab-separated-values", Buffer.from(hold.toString().replaceAll(",", "\t"))],
+  ] as const) {
+    const r = await s.call("POST", "/api/runs", body, { "Content-Type": type });
+    assert.equal(r.status, 202, type);
+    const x = await s.until(r.json.id, "HOLD");
+    assert.equal(x.source, "csv", type);
+    assert.ok(x.projection && "due" in x.projection);
+    assert.equal(x.projection.due, 7500, type);
+    assert.equal(x.ceiling, 0, type);
+    assert.deepEqual(JSON.parse(x.converted!), JSON.parse(raw("40-no-split-mixed").toString()), type);
+  }
+  // A JSON body under a CSV label is still a JSON upload.
+  const j = await s.call("POST", "/api/runs", raw("40-no-split-mixed"), { "Content-Type": "text/csv" });
+  assert.equal(j.status, 202);
+  assert.deepEqual(Object.keys(await s.until(j.json.id, "HOLD")).sort(), KEYS);
+  const before = c.audits.length;
+  for (const type of ["text/plain", "application/octet-stream", "text/csvx", "application/csv", ""]) {
+    const r = await s.call("POST", "/api/runs", hold, { "Content-Type": type });
+    assert.equal(r.status, 415, type);
+    assert.deepEqual(r.json, { error: "CONTENT_TYPE" }, type);
+  }
+  assert.equal(c.audits.length, before);
+});
+
+test("CSV: a malformed or oversized template is FORMAT with a pointer and starts nothing", async () => {
+  const { runner, c } = scripted();
+  const s = await boot(runner);
+  const good = csvOf("02-mixed").toString();
+  const bad: [string, string, string][] = [
+    ["deleted column", good.replace(",reversed,pending", ",reversed").replaceAll(/^([A-E],.*),\d+$/gm, "$1"), "/proofs/0/pending"],
+    ["Excel date", good.replace("INV1,2026-12-10", "INV1,10-12-2026"), "/cutoff"],
+    ["float", good.replace("L3,C,20000,", "L3,C,20000.0,"), "/claims/2/amount"],
+    ["leading zero", good.replace("INV1,2026-12-10,10,", "INV1,2026-12-10,010,"), "/rate"],
+    ["blank amount", good.replace("L1,A,50000,", "L1,A,,"), "/claims/0/amount"],
+    ["swapped blocks", good.replace("[claims]", "[x]").replace("[proofs]", "[claims]").replace("[x]", "[proofs]"), "/claims"],
+    ["missing block", good.slice(0, good.indexOf("[proofs]")), "/proofs"],
+    ["extra column", good.replace("id,ref,amount,note", "id,ref,amount,note,memo"), "/claims/0/memo"],
+    ["ragged row", good.replace("L2,B,30000,", "L2,B,30000"), "/claims/1/note"],
+    ["text after the last block", good + "Total,95000\n", "/proofs/5/received"],
+    ["bad rate value", good.replace("INV1,2026-12-10,10,", "INV1,2026-12-10,31,"), "/rate"],
+    ["oversize", good + "\n".repeat(32769 - Buffer.byteLength(good)), ""],
+    ["invalid utf8", good + "\u00ff", ""],
+  ];
+  for (const [name, body, pointer] of bad) {
+    const bytes = name === "invalid utf8" ? Buffer.from(body, "latin1") : Buffer.from(body);
+    const r = await s.call("POST", "/api/runs", bytes, { "Content-Type": "text/csv" });
+    assert.equal(r.status, 400, name);
+    assert.deepEqual(r.json, { error: "FORMAT", pointer }, name);
+  }
+  assert.equal(c.audits.length, 0);
+  // One byte under the limit, the same file is a normal run.
+  const fits = await s.call("POST", "/api/runs", good + "\n".repeat(32768 - Buffer.byteLength(good)), { "Content-Type": "text/csv" });
+  assert.equal(fits.status, 202);
+  await s.until(fits.json.id, "PENDING");
+  c.decide(0, "deny");
+  await s.until(fits.json.id, "DENIED");
+});
+
+test("CSV: a blank bank_net stops as BANK_UNKNOWN and a blank credited as HISTORY, through the audit", async () => {
+  const { runner } = scripted();
+  const s = await boot(runner);
+  const good = csvOf("02-mixed").toString();
+  for (const [row, stop] of [
+    ["INV1,2026-12-10,10,true,0,0,", "BANK_UNKNOWN"],
+    ["INV1,2026-12-10,10,TRUE,,0,95000", "HISTORY"],
+  ]) {
+    const r = await s.call("POST", "/api/runs", good.replace("INV1,2026-12-10,10,true,0,0,95000", row), { "Content-Type": "text/csv" });
+    assert.equal(r.status, 202, stop);
+    const x = await s.until(r.json.id, "STOP");
+    assert.deepEqual(x.projection, { stop }, stop);
+    assert.equal(x.ceiling, 0);
+    assert.equal(x.receipt, null);
+    assert.equal(x.source, "csv");
+  }
 });
