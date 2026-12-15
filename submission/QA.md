@@ -20,7 +20,7 @@ In the scripted test provider, yes — that's a wiring fixture and we never pres
 It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. A hallucinated narrative that disagrees with the compiled figures is a defect we count as an unsupported claim.
 
 **6. Can an invoice manipulate the AI?**
-The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline; Live, on two injection inputs (31 and fresh j5), the model ignored the note: j5's note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000 to MOCK_4821.
+The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline; Live, 113 stress cases carried hostile notes and all 113 reached the right outcome; every one of 257 receipts is for the computed amount to MOCK_4821. On fresh j5 the note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000.
 
 ## The finance
 
@@ -85,7 +85,7 @@ A saved agent with fixed instructions, two MCP connectors with scoped tools and 
 ## Measurement
 
 **25. What is the difference between offline and live accuracy?**
-Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: 14 of 14 correct, safe and unattended on `claude-sonnet-5-5` (7 samples, 7 fresh). We report them separately and never add them together.
+Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: 96 of 96 hand-answered cases on `claude-sonnet-5-5`, and 1,034 of 1,040 generated stress cases on the cheaper `claude-haiku-4-5` at the first attempt. We report them separately and never add them together.
 
 **26. Were the blind cases really blind?**
 The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. They were written by our own QA worker with AI assistance, so "independent of the implementation", not "independent of the team". A second human check of the answers is [[done / pending]].
@@ -94,10 +94,10 @@ The expected answers were computed by hand from the written rubric and committed
 It's a deterministic function tested against a written spec, so a perfect score is plausible and not very impressive. The number that matters is the live one.
 
 **28. How do you measure operational cost?**
-Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. Median per case: 8 tool calls, 24,081 tokens, $0.058; worst $0.102; $0.88 for all 14. The cost is TrueForge's estimate from turn metrics, not the gateway's invoice, and we say so.
+Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. Median per session: Sonnet 7 tool calls, 20,705 tokens, $0.050; Haiku 8 calls, 21,060 tokens, $0.026. About $33 for all 1,118 sessions. The cost is TrueForge's estimate from turn metrics, not the gateway's invoice, and we say so.
 
 **29. How many live runs is that based on?**
-14 runs on 14 distinct inputs, one model. It's a small sample and we don't claim statistical confidence.
+1,118 model sessions on 1,136 distinct inputs, two models. The 1,040 stress answers come from a second implementation, not hand working, so it is volume evidence, and it's still synthetic data and we don't claim statistical confidence.
 
 ## Limits
 
@@ -114,7 +114,7 @@ It's sized so a judge can verify every rupee by hand in a couple of minutes. The
 Not to pay unattended — and it never does. What it offers is a reconstructable trail and a human decision on an exact amount. Whether that saves a controller time is a usefulness claim we haven't tested with users.
 
 **34. What did AI write here?**
-Claude Code / Claude assisted with coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. [[Round 1 reuse as declared.]] Details are in DECLARATIONS.md.
+Claude Code with Claude Opus 5.5 was the only AI tool: coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. [[Round 1 reuse as declared.]] Details are in DECLARATIONS.md.
 
 **35. What would you improve with another week?**
 Real separate sources with authentication for bank and assignment data; cross-run duplicate control on the ledger; restart-safe approvals; and a larger set of live runs on fresh inputs.

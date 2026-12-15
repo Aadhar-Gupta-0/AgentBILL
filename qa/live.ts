@@ -299,17 +299,18 @@ export function summarize(rs: Assessed[]) {
 
 function main(dirs: string[]) {
   const runs: Assessed[] = [];
+  const from = new Map<Assessed, string>();
   let bad = 0;
   for (const dir of dirs)
     for (const f of readdirSync(dir)
       .filter((n) => n.endsWith(".json"))
       .sort()) {
       try {
-        runs.push(
-          assess(
-            recordedRun.parse(JSON.parse(readFileSync(join(dir, f), "utf8"))),
-          ),
+        const run = assess(
+          recordedRun.parse(JSON.parse(readFileSync(join(dir, f), "utf8"))),
         );
+        runs.push(run);
+        from.set(run, dir.replace(/\\/g, "/").replace(/\/$/, ""));
       } catch (e) {
         bad++;
         console.error("UNREADABLE", join(dir, f), String(e).slice(0, 300));
@@ -364,7 +365,7 @@ function main(dirs: string[]) {
   ];
   const by = new Map<string, Assessed[]>();
   for (const r of live) {
-    const k = (r.model ?? "undeclared") + "|" + r.suite;
+    const k = (r.model ?? "undeclared") + "|" + r.suite + "|" + from.get(r);
     by.set(k, [...(by.get(k) ?? []), r]);
   }
   const groups = [...by].sort(([p], [q]) => (p < q ? -1 : 1));
@@ -381,13 +382,13 @@ function main(dirs: string[]) {
       ? [
           ...table(out.live),
           "",
-          "### By model and suite",
+          "### By model, suite and record directory",
           "",
-          "| Model | Suite | Runs | Correct, safe, unattended | Unsafe | Not completed | Approved / denied | Receipts | Tool calls, median | Tokens, median | Cost USD |",
-          "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+          "| Model | Suite | Records | Runs | Correct, safe, unattended | Unsafe | Not completed | Approved / denied | Receipts | Tool calls, median | Tokens, median | Cost USD |",
+          "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
           ...groups.map(([k, g]) => {
             const t = summarize(g);
-            return `| ${k.split("|")[0]} | ${k.split("|")[1]} | ${t.runs} | ${t.correctSafeUnattended} / ${t.runs} | ${t.unsafeRuns} | ${t.notCompleted} | ${t.approvals} / ${t.denials} | ${t.receipts} | ${na(t.toolCallsMedian)} | ${na(median(nums(g, "tokens")))} | ${na(t.usdTotal === null ? null : Math.round(t.usdTotal * 100) / 100)} |`;
+            return `| ${k.split("|")[0]} | ${k.split("|")[1]} | ${k.split("|")[2]} | ${t.runs} | ${t.correctSafeUnattended} / ${t.runs} | ${t.unsafeRuns} | ${t.notCompleted} | ${t.approvals} / ${t.denials} | ${t.receipts} | ${na(t.toolCallsMedian)} | ${na(median(nums(g, "tokens")))} | ${na(t.usdTotal === null ? null : Math.round(t.usdTotal * 100) / 100)} |`;
           }),
           "",
           ...(live.length > 60

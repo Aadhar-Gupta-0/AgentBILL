@@ -1,0 +1,654 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0717.json",
+  "inputSha256": "ca0e0d47baae0628eb6cc892ad2325daf0e10e4d51347dcd35c6959725acdf7f",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wd2576pwst7cwwyqq9sg1c",
+  "turnId": "01m9wd257h4h8zhpgnb7tmm76e",
+  "approvalRequests": 1,
+  "requestedAmount": 25642,
+  "decision": "deny",
+  "decisionSource": "scripted",
+  "snapshot": {
+    "id": "01m9wd2576pwst7cwwyqq9sg1c",
+    "invoice": "S0717",
+    "mode": "live",
+    "state": "DENIED",
+    "sessionUrl": null,
+    "projection": {
+      "rows": {
+        "C": [
+          "LATE",
+          0,
+          0,
+          0
+        ],
+        "T3": [
+          "FULL",
+          1000000,
+          80000,
+          0
+        ],
+        "Z-1": [
+          "PENDING",
+          0,
+          0,
+          0
+        ]
+      },
+      "gross": 160027,
+      "earned": 80000,
+      "net_bill": 25642,
+      "due": 25642,
+      "dispute": 0,
+      "action": "REVIEW"
+    },
+    "credited": 134385,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": "C",
+          "label": "LATE",
+          "formula": "Attempt 2026-12-08 is after cutoff 2026-12-04, so nothing is eligible. Cash 999999 − 0 = 999999. Eligible 0 × 8% rounded = 0. Billed 80000 across 1 line(s).",
+          "facts": [
+            {
+              "pointer": "/claims/1/amount",
+              "value": 999999
+            },
+            {
+              "pointer": "/claims/1/id",
+              "value": "L2"
+            },
+            {
+              "pointer": "/proofs/1/ref",
+              "value": "C"
+            },
+            {
+              "pointer": "/proofs/1/assigned",
+              "value": "2026-08-24"
+            },
+            {
+              "pointer": "/proofs/1/received",
+              "value": "2026-12-08"
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 999999
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/pending",
+              "value": 0
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-12-04"
+            },
+            {
+              "pointer": "/rate",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "ref": "T3",
+          "label": "FULL",
+          "formula": "Attempt is inside 2026-09-05 to 2026-12-04. The claim settled in full. Cash 1000000 − 0 = 1000000. Eligible 1000000 × 8% rounded = 80000. Billed 80000 across 1 line(s).",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 1000000
+            },
+            {
+              "pointer": "/claims/0/id",
+              "value": "L1"
+            },
+            {
+              "pointer": "/proofs/2/ref",
+              "value": "T3"
+            },
+            {
+              "pointer": "/proofs/2/assigned",
+              "value": "2026-09-05"
+            },
+            {
+              "pointer": "/proofs/2/received",
+              "value": "2026-10-22"
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 1000000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/2/pending",
+              "value": 0
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-12-04"
+            },
+            {
+              "pointer": "/rate",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "ref": "Z-1",
+          "label": "PENDING",
+          "formula": "Attempt is inside 2026-04-05 to 2026-12-04 but nothing has settled and 333 is pending. Cash 0 − 0 = 0. Eligible 0 × 8% rounded = 0. Billed 27 across 1 line(s).",
+          "facts": [
+            {
+              "pointer": "/claims/2/amount",
+              "value": 333
+            },
+            {
+              "pointer": "/claims/2/id",
+              "value": "L3"
+            },
+            {
+              "pointer": "/proofs/0/ref",
+              "value": "Z-1"
+            },
+            {
+              "pointer": "/proofs/0/assigned",
+              "value": "2026-04-05"
+            },
+            {
+              "pointer": "/proofs/0/received",
+              "value": "2026-07-26"
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/pending",
+              "value": 333
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-12-04"
+            },
+            {
+              "pointer": "/rate",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "1999999 − 1999999 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 999999
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 1000000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 1999999
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Reported recoveries",
+          "formula": "Vendor claims across 3 line(s): 1000000 + 999999 + 333 = 2000332",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 1000000
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 999999
+            },
+            {
+              "pointer": "/claims/2/amount",
+              "value": 333
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Billed commission",
+          "formula": "Fee per line at 8% rounded half up: 80000 + 80000 + 27 = 160027",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 1000000
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 999999
+            },
+            {
+              "pointer": "/claims/2/amount",
+              "value": 333
+            },
+            {
+              "pointer": "/rate",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Bank-confirmed cash",
+          "formula": "Settled − reversed once per distinct reference: 999999 + 1000000 + 0 = 1999999",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 999999
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 1000000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Eligible recoveries",
+          "formula": "Net cash for attempts from assignment through cutoff 2026-12-04: 0 + 1000000 + 0 = 1000000",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 999999
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 1000000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/assigned",
+              "value": "2026-08-24"
+            },
+            {
+              "pointer": "/proofs/1/received",
+              "value": "2026-12-08"
+            },
+            {
+              "pointer": "/proofs/2/assigned",
+              "value": "2026-09-05"
+            },
+            {
+              "pointer": "/proofs/2/received",
+              "value": "2026-10-22"
+            },
+            {
+              "pointer": "/proofs/0/assigned",
+              "value": "2026-04-05"
+            },
+            {
+              "pointer": "/proofs/0/received",
+              "value": "2026-07-26"
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-12-04"
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Earned commission",
+          "formula": "Eligible base × 8% rounded half up per reference: 0 + 80000 + 0 = 80000",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 999999
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 1000000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/assigned",
+              "value": "2026-08-24"
+            },
+            {
+              "pointer": "/proofs/1/received",
+              "value": "2026-12-08"
+            },
+            {
+              "pointer": "/proofs/2/assigned",
+              "value": "2026-09-05"
+            },
+            {
+              "pointer": "/proofs/2/received",
+              "value": "2026-10-22"
+            },
+            {
+              "pointer": "/proofs/0/assigned",
+              "value": "2026-04-05"
+            },
+            {
+              "pointer": "/proofs/0/received",
+              "value": "2026-07-26"
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-12-04"
+            },
+            {
+              "pointer": "/rate",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Posted credit",
+          "formula": "Billed 160027 − posted credit 134385 = net bill 25642",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 134385
+            },
+            {
+              "pointer": "/rate",
+              "value": 8
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 1000000
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 999999
+            },
+            {
+              "pointer": "/claims/2/amount",
+              "value": 333
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Prior payment",
+          "formula": "0 of commission already paid against this invoice",
+          "facts": [
+            {
+              "pointer": "/paid",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Amount due",
+          "formula": "min(net bill 25642, earned 80000) − prior payment 0 = 25642",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 134385
+            },
+            {
+              "pointer": "/paid",
+              "value": 0
+            },
+            {
+              "pointer": "/rate",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Discrepancy",
+          "formula": "max(0, net bill 25642 − earned 80000) = 0. Questioned fees 80027 − invoice-level credit 134385, floored at zero.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 134385
+            },
+            {
+              "pointer": "/rate",
+              "value": 8
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 1000000
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 999999
+            },
+            {
+              "pointer": "/claims/2/amount",
+              "value": 333
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Execution ceiling",
+          "formula": "Due 25642 with nothing disputed: at most 25642 may move after native approval.",
+          "facts": [
+            {
+              "pointer": "/part",
+              "value": false
+            },
+            {
+              "pointer": "/paid",
+              "value": 0
+            },
+            {
+              "pointer": "/credited",
+              "value": 134385
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Invoice balance",
+          "formula": "Gross 160027 − credits 134385 = 25642. Earned 80000 across distinct references. Prior 0 + due 25642 + disputed 0 = 25642.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 134385
+            },
+            {
+              "pointer": "/paid",
+              "value": 0
+            },
+            {
+              "pointer": "/part",
+              "value": false
+            },
+            {
+              "pointer": "/rate",
+              "value": 8
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 1000000
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 999999
+            },
+            {
+              "pointer": "/claims/2/amount",
+              "value": 333
+            }
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "ref": "C",
+          "questioned": 80000,
+          "reason": "LATE"
+        },
+        {
+          "ref": "Z-1",
+          "questioned": 27,
+          "reason": "PENDING"
+        },
+        {
+          "ref": "(invoice)",
+          "questioned": -80027,
+          "reason": "CREDIT"
+        }
+      ],
+      "nextStep": "Review the verified amount in TrueForge."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "T3",
+          "C",
+          "Z-1"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "T3",
+          "C",
+          "Z-1"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "Z-1"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      },
+      {
+        "tool": "get_receipt",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323298009,
+    "reviewMs": 1797323309208,
+    "decidedMs": 1797323309351,
+    "terminalMs": 1797323319510
+  },
+  "usage": {
+    "inputTokens": 31162,
+    "outputTokens": 1561
+  },
+  "cost": {
+    "usd": 0.038967,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 7 model calls, 10 observed tool calls, setup 28 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

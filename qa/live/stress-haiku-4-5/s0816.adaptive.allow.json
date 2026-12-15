@@ -1,0 +1,125 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0816.json",
+  "inputSha256": "23f238568093f33229513f58da3239d89cf8e256a0cf6cae9bdb3fa2987f2b96",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wd63302yknmed4xg4h12vb",
+  "turnId": "01m9wd6350eh6kj3e541tn79a7",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wd63302yknmed4xg4h12vb",
+    "invoice": "S0816",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "DUP_CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "DUP_CONFLICT",
+          "formula": "Request the correct amount for the repeated reference.",
+          "facts": [
+            {
+              "pointer": "/claims/0/ref",
+              "value": "M1"
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 12345
+            },
+            {
+              "pointer": "/claims/1/ref",
+              "value": "D"
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 999
+            },
+            {
+              "pointer": "/claims/2/ref",
+              "value": "Q"
+            },
+            {
+              "pointer": "/claims/2/amount",
+              "value": 33333
+            },
+            {
+              "pointer": "/claims/3/ref",
+              "value": "K"
+            },
+            {
+              "pointer": "/claims/3/amount",
+              "value": 84000
+            },
+            {
+              "pointer": "/claims/4/ref",
+              "value": "M1"
+            },
+            {
+              "pointer": "/claims/4/amount",
+              "value": 12346
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the correct amount for the repeated reference."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323426159,
+    "reviewMs": 1797323434463,
+    "decidedMs": null,
+    "terminalMs": 1797323433705
+  },
+  "usage": {
+    "inputTokens": 8540,
+    "outputTokens": 479
+  },
+  "cost": {
+    "usd": 0.010935,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 3 model calls, 5 observed tool calls, setup 758 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

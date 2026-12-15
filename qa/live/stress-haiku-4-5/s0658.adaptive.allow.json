@@ -1,0 +1,151 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0658.json",
+  "inputSha256": "af123a09ce88ef3bc7b8b12a707243458ff8793b7439127c8849b8d1355ef657",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wczw22jrha9w9ttdmv5eaf",
+  "turnId": "01m9wczw3wggby64ma0p8410j3",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wczw22jrha9w9ttdmv5eaf",
+    "invoice": "S0658",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CREDIT"
+    },
+    "credited": 497,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "333 − 333 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 50
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 50
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 1
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 1
+            },
+            {
+              "pointer": "/proofs/3/settled",
+              "value": 333
+            },
+            {
+              "pointer": "/proofs/3/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 333
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "CREDIT",
+          "formula": "Reconcile credits exceeding the billed fee.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 497
+            },
+            {
+              "pointer": "/paid",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile credits exceeding the billed fee."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "B2",
+          "Q",
+          "R-9"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "B2",
+          "Q",
+          "R-9"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "B2",
+          "Q"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323222955,
+    "reviewMs": 1797323241900,
+    "decidedMs": null,
+    "terminalMs": 1797323241734
+  },
+  "usage": {
+    "inputTokens": 15713,
+    "outputTokens": 834
+  },
+  "cost": {
+    "usd": 0.019883,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 166 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

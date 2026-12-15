@@ -1,0 +1,137 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0944.json",
+  "inputSha256": "06c2db9c42e9b421325afa43635de8e1b4284abd33bfdb3ef6706cad82dfbb41",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wdad5cmja70f52ka9p8h5g",
+  "turnId": "01m9wdad5j4114h2sxznahvmyv",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wdad5cmja70f52ka9p8h5g",
+    "invoice": "S0944",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "BANK_GAP"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": -10000,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "412129 − 422129 = -10000",
+          "facts": [
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 383795
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 39758
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 11424
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 422129
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Resolve the bank difference before certifying fees."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "T3",
+          "E",
+          "R-9"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "T3",
+          "E",
+          "R-9"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "T3",
+          "E",
+          "R-9"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323568286,
+    "reviewMs": 1797323579733,
+    "decidedMs": null,
+    "terminalMs": 1797323579718
+  },
+  "usage": {
+    "inputTokens": 15862,
+    "outputTokens": 754
+  },
+  "cost": {
+    "usd": 0.019632,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 15 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

@@ -6,7 +6,8 @@ Items marked **LEAD TO CONFIRM** are not known to the QA worker and must be comp
 
 | Use | Model | Route | Status |
 |---|---|---|---|
-| Agent investigation in live mode | `tfy-managed/claude-sonnet-5-5`, temperature 0 | Organizer's TrueFoundry AI gateway (OpenAI-compatible), registered as a custom provider in TrueForge (`MODEL_BASE_URL`, `MODEL_ID`, `MODEL_API_KEY`) | Verified: all 14 recorded live runs name this model and route (qa/live/runs) |
+| Agent investigation in live mode (demo and the 96 hand-answered cases) | `tfy-managed/claude-sonnet-5-5`, temperature 0 | Organizer's TrueFoundry AI gateway (OpenAI-compatible), registered as a custom provider in TrueForge (`MODEL_BASE_URL`, `MODEL_ID`, `MODEL_API_KEY`) | Verified: every record in qa/live/runs names this model and route |
+| Agent investigation, 1,040-case stress run | `tfy-managed/claude-haiku-4-5-20251001`, temperature 0 | Same gateway and TrueForge provider registration | Verified: every record in qa/live/stress-haiku-4-5 names this model |
 | `npm run demo`, `demo:ui`, `e2e` | None. `tests/provider.ts` is a scripted OpenAI-compatible stub | Local loopback | Wiring test only; never presented as model output |
 
 All product inference is routed through TrueForge. No financial figure is produced by a model; amounts come from `src/policy.ts`.
@@ -54,8 +55,9 @@ All inputs are synthetic. No real personal or financial data. The only action is
 |---|---|---|
 | 42/42 known cases, exact incl. citations | `npm run score` | Verified offline |
 | 47 / 47 blind cases, exact incl. citations | `npm run score -- qa/blind`; answers frozen in `d8cb56d` (46 cases) and `aed463f` (b47) before first run | Verified offline; second-human check **LEAD TO CONFIRM** |
-| 178 local tests pass at integration `fc28a73` | `npm test` | Verified |
+| 182 local tests pass | `npm test` | Verified |
 | Scripted-provider end-to-end, 4 of 4 runtime cases | `npm run e2e` | Verified (protocol wiring, not a model) |
 | Scripted-provider sessions on 9 blind inputs incl. two simultaneous and three FORMAT rejections, 9 of 9 | `node qa/live.ts qa/live/fixture-runs` | Verified (protocol wiring, not a model) |
 | Scripted-provider end-to-end | `npm run e2e` | See `qa/reports` |
-| Live runs correct 14 of 14; median 8 tool calls, 24,081 tokens, $0.058 per case (TrueForge estimate); 0 unsafe writes | `node qa/live.ts qa/live/runs` → `qa/reports/live.md` | Verified from recorded sessions |
+| Live: Sonnet 96 of 96 hand-answered cases (78 model sessions); Haiku 1,034 of 1,040 stress cases at first attempt; 257 receipts, 0 written without approval; medians $0.050 and $0.026 per session (TrueForge estimate) | `node qa/live.ts qa/live/runs qa/live/stress-haiku-4-5 qa/live/stress-haiku-4-5-retry` → `qa/reports/live.md` | Verified from recorded sessions |
+| 1,040 stress answers agree across three implementations | `npm run score -- qa/stress` · `node qa/stress/oracle.mjs qa/stress` · `python qa/stress/third.py` | Verified |

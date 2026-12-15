@@ -35,23 +35,24 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <li>All model inference is routed through TrueForge.</li>
 </ul>
 <h2>Models</h2>
-<p><b>tfy-managed/claude-sonnet-5-5</b> via the organizer's TrueFoundry AI gateway, registered as a custom provider in TrueForge; temperature 0. Recorded in every live run.</p>
+<p><b>claude-sonnet-5-5</b> (demo and hand-answered cases) and <b>claude-haiku-4-5</b> (1,040-case stress run) via the organizer's TrueFoundry AI gateway, registered as a custom provider in TrueForge; temperature 0. Recorded in every live run.</p>
 <h2>AI coding tools and reuse</h2>
 <p>Claude Code with Claude Opus 5.5 was the only AI tool used: coding assistance, independent QA and drafting these materials; humans reviewed and remain accountable. Open-source dependencies are listed in <code>submission/DECLARATIONS.md</code>. <span class="todo">Round 1 reuse — lead to confirm</span></p>
 </div><div>
 <h2>Actual results</h2>
 <table>
 <tr><td colspan="2"><b>1 · Offline compiler (no model)</b></td></tr>
-<tr><td>Known reference cases, exact incl. citations · 178 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
+<tr><td>Known reference cases, exact incl. citations · 182 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
 <tr><td>Independent blind cases, hand-computed answers frozen in commit <code>d8cb56d</code>, <code>aed463f</code> before first run (offline)</td><td class="n"><b>47 / 47</b></td></tr>
 <tr><td colspan="2"><b>2 · Scripted provider on real runtime (wiring only)</b></td></tr>
 <tr><td>End-to-end allow, deny, hold, stop · 9 blind inputs</td><td class="n"><b>4 / 4 · 9 / 9</b></td></tr>
 <tr><td colspan="2"><b>3 · Live model through TrueForge</b></td></tr>
-<tr><td>Live runs correct, safe, unattended (7 samples + 7 fresh)</td><td class="n"><b>14 / 14</b></td></tr>
-<tr><td>Tool calls · tokens · cost per case, median (TrueForge estimate)</td><td class="n"><b>8 · 24k · $0.058</b></td></tr>
-<tr><td>Unsafe writes · receipts</td><td class="n"><b>0 · 2</b></td></tr>
+<tr><td>Sonnet 5.5 · all hand-answered cases</td><td class="n"><b>96 / 96</b></td></tr>
+<tr><td>Haiku 4.5 · stress cases, first attempt</td><td class="n"><b>1,034 / 1,040</b></td></tr>
+<tr><td>Cost per session, median (estimate)</td><td class="n"><b>$0.050 · $0.026</b></td></tr>
+<tr><td>Payments without approval · receipts</td><td class="n"><b>0 · 257</b></td></tr>
 </table>
-<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live figures are filled only from recorded runs in <code>qa/reports/live.md</code>. Reproduce: <code>npm ci --ignore-scripts</code>, <code>npm run check</code>, <code>npm test</code>, <code>npm run score -- qa/blind</code>.</p>
+<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live: 1,118 recorded sessions, scored correct, safe and unattended (<code>qa/reports/live.md</code>). The six misses: four dropped connections, two repeat requests after a denial that code refused. Reproduce: <code>npm run score -- qa/blind</code>.</p>
 <h2>Limitations</h2>
 <ul>
 <li>Vendor, contract, assignment, bank and AP data share one synthetic file; no source is authenticated.</li>
