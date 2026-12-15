@@ -10,6 +10,10 @@ import { extname, resolve, sep } from "node:path";
 import { FormatError, LIMIT, receive } from "./runs/intake.ts";
 import { Runs } from "./runs/store.ts";
 import type { Model } from "./runs/forge-runner.ts";
+// Re-check against later evidence (additive). Pure code, no model, no TrueForge session.
+import { randomUUID } from "node:crypto";
+import { recheck, renderMarkdown } from "./recheck.ts";
+import { UPLOAD_LIMIT, parseUpload } from "./runs/recheck.ts";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -35,6 +39,7 @@ const RUN_ID = /^\/api\/runs\/([0-9a-f-]{36})$/;
 // which it is (src/runs/intake.ts).
 const UPLOAD =
   /^(application\/json|text\/csv|application\/vnd\.ms-excel|text\/tab-separated-values)\s*(;|$)/i;
+const RECHECK_ID = /^\/api\/recheck\/([0-9a-f-]{36})(\.md)?$/;
 
 // Loopback-only desk API. The only write is POST /api/runs, which starts an
 // investigation. There is deliberately no approval or payment route here:
@@ -73,19 +78,58 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
     const site = req.headers["sec-fetch-site"];
     return site === undefined || site === "same-origin" || site === "none";
   };
-  async function body(req: IncomingMessage): Promise<Buffer | null> {
+  async function body(
+    req: IncomingMessage,
+    max = LIMIT,
+    hard = 1 << 20,
+  ): Promise<Buffer | null> {
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of req as AsyncIterable<Buffer>) {
       size += chunk.length;
-      if (size > 1 << 20) {
+      if (size > hard) {
         req.destroy();
         return null;
       }
-      if (size <= LIMIT) chunks.push(chunk);
+      if (size <= max) chunks.push(chunk);
     }
-    return size > LIMIT ? null : Buffer.concat(chunks);
+    return size > max ? null : Buffer.concat(chunks);
   }
+  // ---- Re-check against later evidence (additive) -------------------------------------
+  // POST takes the later evidence files as one JSON array of
+  // { name, text, invoice? }. Each text is validated like an invoice upload,
+  // with the same 32,768-byte limit per file. The re-check reads the runs this
+  // server holds and the ledger's receipt rows. It writes nothing but a report.
+  const reports = new Map<string, { markdown: string; [k: string]: unknown }>();
+  function runRecheck(bytes: Buffer): { id: string } | { pointer: string } {
+    const files = parseUpload(bytes);
+    if (!Array.isArray(files)) return files;
+    const scope = o.runs.recheckScope();
+    const report = recheck({
+      runs: scope.runs,
+      receipts: scope.receipts,
+      evidence: files,
+    });
+    const notes = [
+      "Scope: the runs this server has held since it started.",
+      `Runs still in flight and left out: ${scope.open}.`,
+      `Receipts posted before this server started and left out: ${scope.earlier}.`,
+    ];
+    const id = randomUUID();
+    reports.set(id, {
+      id,
+      open_runs: scope.open,
+      earlier_receipts: scope.earlier,
+      report,
+      markdown: renderMarkdown(report, notes),
+    });
+    for (const old of reports.keys()) {
+      if (reports.size <= 16) break;
+      reports.delete(old);
+    }
+    return { id };
+  }
+  // -------------------------------------------------------------------------
   async function file(path: string, res: ServerResponse) {
     let rel: string;
     try {
@@ -155,6 +199,36 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
           ? reply(202, { id })
           : reply(429, { error: "BUSY" }, { "Retry-After": "5" });
       }
+      // ---- Re-check against later evidence (additive) ----
+      if (path === "/api/recheck") {
+        if (req.method !== "POST")
+          return reply(405, { error: "METHOD" }, { Allow: "POST" });
+        if (
+          !/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")
+        )
+          return reply(415, { error: "CONTENT_TYPE" });
+        const bytes = await body(req, UPLOAD_LIMIT, 4 * UPLOAD_LIMIT);
+        if (!bytes) return reply(400, { error: "FORMAT", pointer: "" });
+        const made = runRecheck(bytes);
+        return "id" in made
+          ? reply(201, made)
+          : reply(400, { error: "FORMAT", pointer: made.pointer });
+      }
+      const hit = RECHECK_ID.exec(path);
+      if (hit) {
+        if (req.method !== "GET")
+          return reply(405, { error: "METHOD" }, { Allow: "GET" });
+        const found = reports.get(hit[1]);
+        if (!found) return reply(404, { error: "NOT_FOUND" });
+        // "<id>.md" is the same report as a markdown download.
+        return hit[2]
+          ? reply(200, found.markdown, {
+              "Content-Type": "text/markdown; charset=utf-8",
+              "Content-Disposition": `attachment; filename="recheck-${hit[1]}.md"`,
+            })
+          : reply(200, found);
+      }
+      // ---------------------------------------
       const m = RUN_ID.exec(path);
       if (m) {
         if (req.method !== "GET")

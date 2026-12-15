@@ -162,6 +162,17 @@ The flag rule is code: ESCALATE if any invoice is blocked or questioned fees rea
 
 Limits: the month connector is served by the `npm run month` process, so a run on the 1st needs that process, or a hosted connector, to be up. The scorecard covers one month; there is no history across months yet.
 
+### Re-check against later evidence
+
+The close audits each invoice once. Money keeps moving afterwards: a payment bounces after its fee was approved, or a pending one clears. The re-check runs the same `solve()` gates again on later evidence for invoices that were already audited, and reports clawback candidates, top-up candidates, refs billed on more than one invoice, and whether the mock ledger ties to the approvals. It is code only: no model, no agent, no MCP server, and no way to write to the ledger. Every amount is a candidate for a person to review. It reads a month book through the close's own `scan()`, so there is one reader for that layout. An invoice with no later file is "not re-checked", never assumed unchanged; a later file that changes anything except the bank position is "evidence does not match the invoice", with the first differing JSON pointer. The desk has the same check for the server's own runs under "Re-check against later evidence" (`POST /api/recheck`).
+
+```sh
+node qa/recheck.ts --month eval/month/2026-12 --evidence qa/recheck/later-2026-12 --assume-paid   # clawback ₹5,000, top-up ₹9,000
+node qa/recheck.ts --runs qa/recheck/runs --evidence qa/recheck/evidence                         # eight run records with receipts
+```
+
+Hand-worked answers for both: [qa/recheck/README.md](qa/recheck/README.md).
+
 ## What ships today, and what does not
 
 Ships: the audit of one invoice end to end, the two-lane controller desk, native approval, the mock ledger, the offline scorer, the recorder and the report; and a read-only month-end close with per-agency scorecards.
