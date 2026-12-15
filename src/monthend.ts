@@ -44,7 +44,8 @@
 //               now clears offers its whole later due. A denied or unrequested
 //               REVIEW keeps its refused amount out: only the rise is offered,
 //               because "Deny writes nothing and is not retried".
-//   held      = the same rise when the later action is HOLD: shown, not payable.
+//   held      = the same difference when the later action is HOLD: due, shown,
+//               not payable. It is a position, so an unchanged HOLD still shows it.
 //   A later STOP reports the stop code and no amount: "a stop never means zero
 //   earned".
 //   `paid` in the later file must be on the same basis as the original file:
@@ -908,7 +909,7 @@ export function noteOf(l: Line): string {
     parts.push(`Was STOP ${l.original.stop}.`);
   if (l.later && l.decision === "denied" && !l.posted)
     parts.push("Denied: nothing was paid, so nothing to claw back.");
-  if (l.held) parts.push(`${inr(l.held)} more is due but held (HOLD).`);
+  if (l.held) parts.push(`${inr(l.held)} is due but held (HOLD).`);
   if (l.flags.includes("LEDGER_EXCEPTION")) parts.push("See ledger tie-out.");
   if (l.flags.includes("PAID_ROSE_BY_RECEIPT"))
     parts.push("Check paid is not counting this receipt.");

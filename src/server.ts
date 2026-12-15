@@ -34,7 +34,7 @@ const HEADERS = {
     "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 const RUN_ID = /^\/api\/runs\/([0-9a-f-]{36})$/;
-const MONTH_ID = /^\/api\/month-end\/([0-9a-f-]{36})$/;
+const MONTH_ID = /^\/api\/month-end\/([0-9a-f-]{36})(\.md)?$/;
 
 // Loopback-only desk API. The only write is POST /api/runs, which starts an
 // investigation. There is deliberately no approval or payment route here:
@@ -94,7 +94,7 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
   // { name, text, invoice? }. Each text is validated like an invoice upload,
   // with the same 32,768-byte limit per file. The re-check reads the runs this
   // server holds and the ledger's receipt rows. It writes nothing but a report.
-  const reports = new Map<string, unknown>();
+  const reports = new Map<string, { markdown: string; [k: string]: unknown }>();
   function monthEnd(bytes: Buffer): { id: string } | { pointer: string } {
     const files = parseUpload(bytes);
     if (!Array.isArray(files)) return files;
@@ -212,7 +212,14 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
         if (req.method !== "GET")
           return reply(405, { error: "METHOD" }, { Allow: "GET" });
         const found = reports.get(month[1]);
-        return found ? reply(200, found) : reply(404, { error: "NOT_FOUND" });
+        if (!found) return reply(404, { error: "NOT_FOUND" });
+        // "<id>.md" is the same report as a markdown download.
+        return month[2]
+          ? reply(200, found.markdown, {
+              "Content-Type": "text/markdown; charset=utf-8",
+              "Content-Disposition": `attachment; filename="month-end-${month[1]}.md"`,
+            })
+          : reply(200, found);
       }
       // ---------------------------------------
       const m = RUN_ID.exec(path);
