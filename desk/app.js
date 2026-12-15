@@ -7,6 +7,7 @@ import { renderPanel } from "./panel.js";
 
 const POLL_MS = 750;
 const MAX_BYTES = 32768;
+const MAX_LINES = 25; // the server accepts at most this many claim lines
 const LIVE = new Set(["RUNNING", "PENDING"]);
 const KEYS = ["invoice", "cutoff", "rate", "part", "claims", "proofs", "bank_net", "credited", "paid"];
 const STATES = {
@@ -80,7 +81,7 @@ async function take(l, file) {
           check.notes.push(["ok", `${x.claims?.length ?? 0} claim line(s) · ${x.proofs?.length ?? 0} proof bundle(s)`]);
           // What the file says, shown so the right invoice is in the right lane. Not a result.
           if (Array.isArray(x.claims)) check.sheet = { invoice: String(x.invoice), rate: x.rate, cutoff: x.cutoff,
-            lines: x.claims.slice(0, 5).map((c) => ({ ref: String(c?.ref ?? ""), amount: c?.amount })) };
+            lines: x.claims.slice(0, MAX_LINES).map((c) => ({ ref: String(c?.ref ?? ""), amount: c?.amount })) };
         }
       }
     } catch (e) { check.notes.push(["bad", "Not valid JSON: " + e.message]); }
@@ -236,7 +237,7 @@ function laneCard(l) {
     sh
       ? h("span.sheet", null,
           h("span.sheet-head", null, h("b", { title: sh.invoice }, sh.invoice), h("small", null, l.file.name)),
-          sh.lines.map((c) => h("span.sheet-line", null, h("code", null, c.ref), h("i"), h("span", null, inr(c.amount)))),
+          h("span.sheet-lines", null, sh.lines.map((c) => h("span.sheet-line", null, h("code", null, c.ref), h("i"), h("span", null, inr(c.amount))))),
           h("span.sheet-foot", null, `Claimed by the vendor · rate ${sh.rate}% · cutoff ${day(sh.cutoff)}`))
       : [icon(l.file ? "doc" : "upload"),
          h("span.drop-name", { title: l.file?.name }, l.file ? l.file.name : "Drop the invoice JSON here"),
@@ -426,7 +427,7 @@ function flow(l, s) {
       step("Bank actually received", sum("net"), "after reversals", null, total),
       step("Counts for commission", sum("base"), "received on valid dates", null, total),
       step("Commission earned", p.earned, Number.isInteger(rate) ? `${rate}% of what counts` : "of what counts", "ok", total)),
-    h("div.split", { role: "group", "aria-label": "Where the claim went, by recovery" }, b.map((x) =>
+    h("div.split", { role: "group", "aria-label": "Where the claim went, by recovery", "data-dense": b.length > 5 }, b.map((x) =>
       h("button.block", { type: "button", "data-k": "blk-" + x.ref, "aria-pressed": String(l.ref === x.ref), style: { "flex-grow": String(x.amount / total) },
         "aria-label": `${x.ref}: ${inr(x.amount)} claimed. ` + x.parts.map(([, n, t]) => `${inr(n)} ${t}`).join(", "),
         title: `${x.ref} · ${inr(x.amount)} claimed · ` + x.parts.map(([, n, t]) => `${inr(n)} ${t}`).join(" · "),

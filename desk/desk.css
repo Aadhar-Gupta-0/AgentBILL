@@ -195,6 +195,11 @@ main > section, main > header { padding-inline: 28px; }
 .block[aria-pressed="true"] .block-ref { color: var(--ink); }
 .block[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 19px; height: 3px; border-radius: 2px; background: var(--hi); }
 html[data-theme="paper"] .block[aria-pressed="true"]::after { background: var(--ink); }
+/* More than five recoveries (up to 25): blocks may get narrow, so a ref that does not fit is cut
+   with an ellipsis instead of running into its neighbour. The full ref is in the tooltip and the table. */
+.split[data-dense] { gap: 3px; }
+.split[data-dense] .block { min-width: 22px; }
+.split[data-dense] .block-ref { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .split:has(.block[aria-pressed="true"]) .block:not([aria-pressed="true"]) .block-bar { opacity: 0.35; }
 /* Solid = real money that counts. Hatched = taken back. Hollow = not here yet. Grey = does not count. */
 i.eligible { background: var(--teal); }
@@ -365,6 +370,8 @@ input:focus-visible + .drop { outline: 2px solid var(--hi); outline-offset: 3px;
 .sheet-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 6px; margin-bottom: 3px; border-bottom: 2px solid var(--ink); }
 .sheet-head b { font: 750 17px var(--display); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet-head small { margin-left: auto; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Up to six lines show as they always did. A longer invoice (the cap is 25) scrolls inside the card. */
+.sheet-lines { display: flex; flex-direction: column; gap: 3px; max-height: 145px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 .sheet-line { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; }
 .sheet-line code { font: 700 13px var(--sans); min-width: 2ch; }
 .sheet-line i { flex: 1; border-bottom: 1.5px dotted var(--line-2); transform: translateY(-3px); }
