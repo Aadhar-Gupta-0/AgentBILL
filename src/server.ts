@@ -76,12 +76,13 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
   async function body(
     req: IncomingMessage,
     max = LIMIT,
+    hard = 1 << 20,
   ): Promise<Buffer | null> {
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of req as AsyncIterable<Buffer>) {
       size += chunk.length;
-      if (size > 1 << 20) {
+      if (size > hard) {
         req.destroy();
         return null;
       }
@@ -200,7 +201,7 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
           !/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")
         )
           return reply(415, { error: "CONTENT_TYPE" });
-        const bytes = await body(req, UPLOAD_LIMIT);
+        const bytes = await body(req, UPLOAD_LIMIT, 4 * UPLOAD_LIMIT);
         if (!bytes) return reply(400, { error: "FORMAT", pointer: "" });
         const made = monthEnd(bytes);
         return "id" in made

@@ -125,7 +125,7 @@ export function renderMonthEnd(root, data) {
     t.findings.length
       ? table(null, [["Finding"], ["Invoice"], ["Expected", 1], ["Actual", 1], ["Detail"]],
           t.findings.map((f) => h("tr", { title: f.run ? "Run " + f.run : null },
-            h("th", { scope: "row" }, f.code), h("td", null, f.invoice ?? BLANK), h("td.n", null, f.expected ?? BLANK), h("td.n", null, f.actual ?? BLANK), h("td.me-note", null, f.detail))))
+            h("th", { scope: "row" }, f.code), h("td", null, f.invoice ?? BLANK), h("td.n", null, raw(f.expected ?? BLANK)), h("td.n", null, raw(f.actual ?? BLANK)), h("td.me-note", null, f.detail))))
       : null));
   root.replaceChildren(...kids.flat(Infinity).filter(Boolean));
 }

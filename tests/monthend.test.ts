@@ -893,3 +893,38 @@ test("the upload envelope is strict and keeps each file's own checks", () => {
     ["fine.json", "ok", ""],
   ]);
 });
+
+/* ---------- command line ---------- */
+
+test("the CLI prints the markdown report for the fixture month without a server", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const cli = (...args: string[]) =>
+    execFileSync(process.execPath, ["qa/monthend.ts", ...args], { encoding: "utf8" });
+  const out = cli("--runs", "qa/monthend/runs", "--evidence", "qa/monthend/evidence");
+  assert.ok(out.startsWith("# Month-end re-check\n"));
+  assert.ok(out.includes("| Clawback candidates, total | ₹5,000 |"));
+  assert.ok(out.includes("| Top-up candidates, total | ₹7,500 |"));
+  assert.equal(out, cli("--runs", "qa/monthend/runs", "--evidence", "qa/monthend/evidence"));
+  const json = JSON.parse(cli("--runs", "qa/monthend/runs", "--evidence", "qa/monthend/evidence", "--json"));
+  assert.deepEqual(json.report, recheck(month().input));
+  // A missing argument is a usage error, not a report.
+  assert.throws(() => execFileSync(process.execPath, ["qa/monthend.ts", "--runs", "qa/monthend/runs"], { stdio: "pipe" }), /Usage/);
+});
+
+test("a folder of plain cases is in scope as audited-but-unpaid unless told otherwise", () => {
+  const plain = gather({ runs: "eval/cases", evidence: "qa/monthend/evidence" });
+  // eval/expected.json answers FORMAT for cases 32, 33, 34 and 41: left out, with a note each.
+  assert.equal(plain.input.runs.length, 38);
+  assert.equal(plain.notes.filter((n) => n.startsWith("Left out of scope")).length, 4);
+  assert.ok(plain.notes.some((n) => /treated as audited but never paid/.test(n)));
+  assert.deepEqual(plain.input.receipts, []);
+  assert.ok(plain.input.runs.every((r) => r.decision === "none"));
+  const paid = gather({ runs: "eval/cases", evidence: "qa/monthend/evidence", assumePaid: true });
+  assert.ok(paid.notes.some((n) => n.startsWith("Assumption (--assume-paid)")));
+  const reviews = paid.input.runs.filter((r) => r.result && "action" in r.result && r.result.action === "REVIEW");
+  assert.equal(paid.input.receipts.length, reviews.length);
+  assert.ok(reviews.every((r) => r.decision === "approved"));
+  // Under that assumption the ledger ties out by construction, and no evidence matches.
+  const report = recheck(paid.input);
+  assert.deepEqual([report.tieout.ok, report.summary.rechecked, report.summary.in_scope], [true, 0, 38]);
+});
