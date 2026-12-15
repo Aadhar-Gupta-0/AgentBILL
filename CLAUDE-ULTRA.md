@@ -1,5 +1,7 @@
 # Claude Ultra · AgentBill 2.0 orchestrator
 
+> **Joining for the audit?** [Start here](handoff/START-HERE.md) for the product walkthrough, current branch, test evidence, outstanding risks and review workflow. Use [ab/integration](https://github.com/Aadhar-Gupta-0/AgentBILL/tree/ab/integration) for the combined application. The original planning snapshots predate that build.
+
 **You are the sole AI coordinator and independent technical reviewer.** Four worker accounts own implementation. The four human finalists retain responsibility for decisions, paid runs, merges, release and submission. No handoff back to another AI coordinator is required.
 
 Repository: https://github.com/Aadhar-Gupta-0/AgentBILL · Forge-a-thon Finale · IIT Bombay · **16 December 2026, 11 AM IST freeze**. Use the actual current time. Read CONTEXT.md for the complete product, judging and financial rules. Read the four briefs under team/ before assigning work. This file defines coordination. Earlier eight-worker plans are retired.

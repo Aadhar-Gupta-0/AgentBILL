@@ -1,5 +1,7 @@
 # AgentBill 2.0 · Shared project context
 
+> **Joining for the audit?** [Start here](handoff/START-HERE.md) for the product walkthrough, current branch, test evidence, outstanding risks and review workflow. Use [ab/integration](https://github.com/Aadhar-Gupta-0/AgentBILL/tree/ab/integration) for the combined application. The original planning snapshots predate that build.
+
 **15 December 2026 · IST · Freeze 16 December, 11 AM · TrueFoundry × Techfest, IIT Bombay**
 
 Claude Ultra is the sole AI orchestrator. Open [CLAUDE-ULTRA.md](CLAUDE-ULTRA.md) for the coordinator playbook. Each of the four worker accounts starts with its own brief and [the shared interface](team/CONTRACT.md). Earlier eight-worker plans are obsolete. The four original human finalists retain control over their work and release.
