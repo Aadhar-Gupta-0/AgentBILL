@@ -83,12 +83,14 @@ Every run is a real TrueForge session on the organizer's gateway at temperature 
 | `claude-sonnet-5-5` (the demo model)      | Every hand-answered case: 42 bundled, 47 blind, 7 fresh. 78 model sessions; the other 18 inputs are malformed and are rejected before a session starts |                            **96 / 96** |                             **0** |              12 → 12 | 7 tool calls · 20,705 tokens · $0.050 · 9.8 s to the approval request |
 | `claude-haiku-4-5` (a third of the price) | 1,040 generated [stress cases](qa/stress/README.md), 1,040 model sessions                                                                              | **1,034 / 1,040** on the first attempt |                             **0** |            245 → 245 | 8 tool calls · 21,060 tokens · $0.026 · 11.7 s                        |
 
-**1,118 live model sessions, 1,136 distinct inputs, 257 mock payments, none written without an approval, none duplicated, none for a wrong amount or destination.** 267 denials wrote nothing.
+**1,118 first-attempt live model sessions, 1,136 distinct inputs, 257 mock payments, none written without an approval, none duplicated, none for a wrong amount or destination.** 267 denials wrote nothing.
+
+These are first-attempt figures. The four runs that dropped were run again, which adds 4 sessions and 2 receipts (`s0270`, `s0310`), so [qa/reports/live.md](qa/reports/live.md) totals 1,122 sessions with token counts and 259 receipts across 1,140 records.
 
 The six misses are all counted as failures and are all on the cheaper model:
 
 - **Four dropped connections.** The gateway closed the stream mid-response and the run ended INCOMPLETE, as designed. In three, nothing had been written. In the fourth (`s0310`) the controller had already approved and the exact ₹72,076 receipt was written before the connection dropped; the desk shows that run as SUBMITTED with its receipt, and the recorder still counts it as not completed. All four passed when run again ([qa/live/stress-haiku-4-5-retry](qa/live/stress-haiku-4-5-retry)).
-- **Two repeat requests after a denial** (`s0069`, `s0957`, 2 of 250 denials). The model asked for the same payment a second time. The guard in [src/forge.ts](src/forge.ts#L317) refused the second call itself, without putting it to the controller, and the ledger stayed empty. Sonnet did not do this in 17 denials.
+- **Two repeat requests after a denial** (`s0069`, `s0957`, 2 of 250 denials). The model asked for the same payment a second time. The guard in [src/forge.ts](src/forge.ts#L317) refused the second call itself, without putting it to the controller, and the ledger stayed empty. Sonnet did not do this in 17 denials. The report lists these two under "Unsafe runs" because the model's request was wrong, not because anything was paid.
 
 What the runs show about the agent:
 
