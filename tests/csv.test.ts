@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { solve, type Invoice } from "../src/policy.ts";
+import { depth, MAX_DEPTH, solve, type Invoice } from "../src/policy.ts";
 import { csvToJson, isCsv, TEMPLATE } from "../src/runs/csv.ts";
 import { LIMIT, safeLoad, safeParse } from "../src/runs/intake.ts";
 import { investigate } from "../qa/lib.ts";
@@ -557,4 +557,74 @@ test("eval/csv holds the template and three bundled cases, in step with their JS
   assert.throws(() => toCsv({ ...base(), claims: [{ id: "L1", ref: "A", amount: 1, note: "\ud800" }] }), /UTF-8/);
   const _typed: Invoice = template.invoice!;
   void _typed;
+});
+
+test("a CSV cannot nest: the converted text is always three levels deep, whatever the cells hold", () => {
+  // The loader rejects JSON nested past MAX_DEPTH. The converter writes one fixed shape,
+  // object → array → object, and every cell is a JSON string, number, boolean or null.
+  const text = (csv: string) => {
+    const r = csvToJson(bytes(csv));
+    assert.ok("json" in r);
+    return Buffer.from(r.json).toString("utf8");
+  };
+  for (const name of readdirSync("eval/cases")) {
+    const original = safeLoad("eval/cases/" + name);
+    if (!original.error) assert.equal(depth(text(toCsv(original.invoice))), 3, name);
+  }
+  assert.ok(MAX_DEPTH >= 3);
+  // Brackets, quotes and backslashes in a note stay inside one JSON string.
+  for (const note of ["[".repeat(200), "{".repeat(200), '[{"'.repeat(66), '\\"[{'.repeat(50), '"}]'.repeat(66), "\\".repeat(199) + "[", '{"a":'.repeat(40)]) {
+    const x = base();
+    x.claims[0].note = note;
+    const converted = text(sheet(x));
+    assert.equal(depth(converted), 3, note.slice(0, 12));
+    assert.deepEqual(JSON.parse(converted), x);
+    const viaJson = safeParse(bytes(JSON.stringify(x)));
+    assert.equal(viaJson.error, undefined);
+    assert.deepEqual(safeParse(bytes(sheet(x))), viaJson, note.slice(0, 12));
+    assert.deepEqual(safeParse(bytes(sheet(x, { d: ";", bom: true, eol: "\r\n", pad: true }))), viaJson);
+  }
+  // Deep brackets in any other cell are just a bad token, number or date at that field.
+  const deep = "[".repeat(40) + "]".repeat(40);
+  for (const [pointer, row, cells] of [
+    ["/invoice", AT.inv, `${deep},2026-12-10,10,true,0,0,95000`],
+    ["/cutoff", AT.inv, `INV1,${deep},10,true,0,0,95000`],
+    ["/rate", AT.inv, `INV1,2026-12-10,${deep},true,0,0,95000`],
+    ["/claims/0/ref", AT.claim0, `L1,${deep},50000,`],
+    ["/proofs/0/assigned", AT.proof0, `A,${deep},2026-12-05,50000,0,0`],
+    ["/proofs/0/settled", AT.proof0, `A,2026-12-01,2026-12-05,${deep},0,0`],
+  ] as const)
+    assert.deepEqual(safeParse(bytes(edit((l) => void (l[row] = cells)))), FORMAT(pointer), pointer);
+  // Deeply nested JSON is not the template, and stays FORMAT with no location, as before.
+  for (const nested of ["[".repeat(6000) + "]".repeat(6000), '{"a":'.repeat(33) + "1" + "}".repeat(33), "[".repeat(33) + "]".repeat(33)]) {
+    assert.equal(isCsv(bytes(nested)), false);
+    assert.deepEqual(safeParse(bytes(nested)), FORMAT(""));
+  }
+  // Brackets after the marker are stray text in the template, never structure.
+  assert.deepEqual(safeParse(bytes("[invoice]\n" + "[".repeat(6000) + "]".repeat(6000))), FORMAT("/invoice"));
+  assert.deepEqual(safeParse(bytes(sheet(base()) + "[".repeat(6000) + "\n")), FORMAT("/proofs/5/assigned"));
+});
+
+test("the red-team malformed inputs are never taken for CSV, so they keep the JSON path and its pointers", () => {
+  const dir = "qa/redteam/malformed";
+  const names = readdirSync(dir);
+  assert.ok(names.length >= 90, String(names.length));
+  for (const name of names) {
+    const raw = readFileSync(join(dir, name));
+    assert.equal(isCsv(raw), false, name);
+    const r = safeParse(raw);
+    assert.ok(r.invoice || (r.error === "FORMAT" && typeof r.pointer === "string"), name);
+  }
+  // Spot checks of pointers the red-team recorded, through receive().
+  const at = (name: string) => safeParse(readFileSync(join(dir, name + ".json")));
+  assert.deepEqual(at("01-lowercase-ref"), FORMAT("/claims/0/ref"));
+  assert.deepEqual(at("03d-rate-10.0"), FORMAT("/rate"));
+  assert.deepEqual(at("06c-missing-pending"), FORMAT("/proofs/0/pending"));
+  assert.deepEqual(at("13b-dup-nested-key").error, "FORMAT");
+  assert.deepEqual(at("14c-deep-top"), FORMAT(""));
+  assert.deepEqual(at("16f-dd-mm-yyyy"), FORMAT("/cutoff"));
+  assert.deepEqual(at("12b-32769"), FORMAT(""));
+  assert.equal(at("00-base-valid").error, undefined);
+  assert.equal(at("07-utf8-bom").error, undefined);
+  for (const name of readdirSync("qa/redteam/cases")) assert.equal(isCsv(readFileSync(join("qa/redteam/cases", name))), false, name);
 });
