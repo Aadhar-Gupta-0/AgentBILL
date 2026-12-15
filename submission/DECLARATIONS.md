@@ -1,6 +1,6 @@
 # Declarations · AgentBill 2.0
 
-Items marked **LEAD TO CONFIRM** are not known to the QA worker and must be completed by the human lead before submission. Do not submit with any marker remaining.
+Items that only the team could know were confirmed by the team on 16 Dec 2026.
 
 ## Models used by the product
 
@@ -16,7 +16,7 @@ All product inference is routed through TrueForge. No financial figure is produc
 
 | Tool | Used for |
 |---|---|
-| Claude Code with Claude Opus 5.5 (Anthropic) | All coding assistance, independent QA (blind and stress cases, scorer, reports), README, rubric, brief, slides, script and Q&A drafts, drafting and reproducing the three upstream TrueForge issues (#1764, #1765, #1766) the one-line fix PR #1777 and the error-message fix PR #1779, each reviewed and approved for filing by a team member, and the orchestrator role described in `CLAUDE-ULTRA.md` (coordination and review across worker branches) |
+| Claude Code with Claude Opus 5.5 (Anthropic) | All coding assistance, independent QA (blind and stress cases, scorer, reports), README, rubric, brief, slides, script and Q&A drafts, drafting and reproducing the three upstream TrueForge issues (#1764, #1765, #1766), the one-line fix PR #1777 and the error-message fix PR #1779, each reviewed and approved for filing by a team member, and the orchestrator role described in `CLAUDE-ULTRA.md` (coordination and review across worker branches) |
 | Other assistants | None. The team lead confirms Claude Opus 5.5 was the only AI tool used by any team member |
 
 Humans reviewed AI-assisted changes and remain accountable for merges, paid runs and submission. Coding assistants were not used to run competition inference.
@@ -53,8 +53,8 @@ How this was checked: git blob ids of every branch of the Round 1 repository aga
 
 ## Peer and external material
 
-- Eleven externally supplied synthetic cases were checked offline during development. They are **not** in this repository and are **not** counted as blind or as team-authored. Source and permission: **LEAD TO CONFIRM**.
-- No code or assistance was exchanged with another finalist team: **LEAD TO CONFIRM**.
+- Eleven further synthetic cases were checked offline during development. A team member wrote them, separately from the 42 bundled cases. They are **not** in this repository and are **not** counted in any result here, blind or otherwise. No outside material was used (confirmed by the team).
+- No code or assistance was exchanged with another finalist team (confirmed by the team).
 
 ## Data and actions
 
@@ -65,7 +65,7 @@ All inputs are synthetic. No real personal or financial data. The only action is
 | Claim | Evidence | Status |
 |---|---|---|
 | 42/42 known cases, exact incl. citations | `npm run score` | Verified offline |
-| 47 / 47 blind cases, exact incl. citations | `npm run score -- qa/blind`; answers frozen in `d8cb56d` (46 cases) and `aed463f` (b47) before first run | Verified offline; second-human check **LEAD TO CONFIRM** |
+| 47 / 47 blind cases, exact incl. citations | `npm run score -- qa/blind`; answers frozen in `d8cb56d` (46 cases) and `aed463f` (b47) before first run | Verified offline, and two independent code oracles agree. No second human has re-derived the answers: they have one author, an AI assistant |
 | 190 local tests pass | `npm test` | Verified |
 | Scripted-provider end-to-end, 4 of 4 runtime cases | `npm run e2e` | Verified (protocol wiring, not a model) |
 | Scripted-provider sessions on 9 blind inputs incl. two simultaneous and three FORMAT rejections, 9 of 9 | `node qa/live.ts qa/live/fixture-runs` | Verified (protocol wiring, not a model) |

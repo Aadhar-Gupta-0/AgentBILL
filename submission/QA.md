@@ -93,7 +93,7 @@ Links are in the README under "Reported back to TrueForge".
 Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: 96 of 96 hand-answered cases on `claude-sonnet-5-5`, and 1,034 of 1,040 generated stress cases on the cheaper `claude-haiku-4-5` at the first attempt. We report them separately and never add them together.
 
 **26. Were the blind cases really blind?**
-The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. They were written by our own QA worker with AI assistance, so "independent of the implementation", not "independent of the team". A second human check of the answers is [[done / pending]].
+The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. Our QA worker, an AI assistant, wrote them from the rubric alone. So they are independent of the implementation, not of the team. Two separate code oracles agree with every answer. No second person has re-derived them by hand yet; we say so in DECLARATIONS.md.
 
 **27. 89 out of 89 — isn't that suspicious?**
 It's a deterministic function tested against a written spec, so a perfect score is plausible and not very impressive. The number that matters is the live one.
