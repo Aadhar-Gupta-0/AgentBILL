@@ -44,6 +44,54 @@ export const promptVersion = createHash("sha256")
   .digest("hex")
   .slice(0, 12);
 
+/**
+ * Evidence lanes. "adaptive" (the default and the product) lets the model skip reads the
+ * evidence makes unnecessary. "full-fetch" is the measurement baseline: a fixed join that
+ * reads every source for every claimed ref before compiling. Only the Investigate block
+ * differs; rules, payment and reporting are the same text. See docs/BASELINE.md.
+ */
+export type Lane = "adaptive" | "full-fetch";
+export const lanes: readonly Lane[] = ["adaptive", "full-fetch"];
+
+const INVESTIGATE_START = "Investigate. ";
+const INVESTIGATE_END = "\n\nDecide\n";
+const fullFetchInvestigate = `Investigate. Call independent tools together in one step and batch refs.
+1. Together: read_invoice, read_terms, read_history, read_bank_control.
+2. Together: get_assignments, get_bank_summary and inspect_adjustments, each for every distinct claimed ref. Read all three for every ref whatever step 1 or any other result shows: no gate, null, missing date or absent adjustment flag skips a read, and inspect_adjustments covers unflagged refs too.
+3. compile_review, only after steps 1 and 2 are complete. On NEEDS_EVIDENCE make every listed read in one step; then compile again. INCOMPLETE ends the audit.
+4. If a tool errors, retry that call once. If it fails again, report INCOMPLETE naming the tool.`;
+
+/** The baseline instruction: the adaptive text with its Investigate block replaced, nothing else. */
+export const fullFetchInstructions = (() => {
+  const start = instructions.indexOf(INVESTIGATE_START),
+    end = instructions.indexOf(INVESTIGATE_END);
+  if (start < 0 || end < start) throw Error("Investigate block not found in instructions");
+  return instructions.slice(0, start) + fullFetchInvestigate + instructions.slice(end);
+})();
+
+export const laneInstructions = (lane: Lane = "adaptive") =>
+  lane === "full-fetch" ? fullFetchInstructions : instructions;
+/** Prompt hash for a lane. The adaptive value is promptVersion, unchanged. */
+export const lanePromptVersion = (lane: Lane = "adaptive") =>
+  lane === "adaptive"
+    ? promptVersion
+    : createHash("sha256").update(fullFetchInstructions).digest("hex").slice(0, 12);
+/** Accepts "adaptive", "full-fetch" or its short form "full". Anything else is an error, never a silent default. */
+export function parseLane(value: string | undefined): Lane {
+  if (value === undefined || value === "adaptive") return "adaptive";
+  if (value === "full" || value === "full-fetch") return "full-fetch";
+  throw Error(`Unknown lane ${JSON.stringify(value)}. Use adaptive or full.`);
+}
+
+/** Remove "--lane <v>" or "--lane=<v>" from a CLI argument list and return the lane; a bare --lane is an error. */
+export function takeLane(args: string[]): Lane {
+  const i = args.findIndex((a) => a === "--lane" || a.startsWith("--lane="));
+  if (i < 0) return "adaptive";
+  const value = args[i].includes("=") ? args.splice(i, 1)[0].slice(7) : args.splice(i, 2)[1];
+  if (!value) throw Error("--lane needs a value: adaptive or full");
+  return parseLane(value);
+}
+
 /** Shared interface v1 (team/CONTRACT.md). Emitted only from observed TrueForge events. */
 export type RunEvent =
   | { kind: "session"; url: string }
@@ -152,8 +200,10 @@ export async function run(
   decide: Decide,
   baseUrl?: string,
   onEvent?: (event: RunEvent) => void,
+  lane: Lane = "adaptive",
 ) {
   const t0 = Date.now();
+  const version = lanePromptVersion(lane);
   const params = effectiveParams(model.params);
   const emit = (e: RunEvent) => {
     try {
@@ -185,7 +235,7 @@ export async function run(
         model: Object.keys(params).length
           ? { type: "fixed", name: fqn, params }
           : { type: "fixed", name: fqn },
-        instructions,
+        instructions: laneInstructions(lane),
         config: {
           sandbox: { enabled: false },
           dynamicSubAgents: { enabled: false },
@@ -212,7 +262,8 @@ export async function run(
         app: "agentbill",
         invoice: a.x.invoice,
         run: a.run,
-        prompt: promptVersion,
+        prompt: version,
+        lane,
         model: model.id,
       },
     });
@@ -430,7 +481,8 @@ export async function run(
         session: session.id,
         url,
         turn,
-        promptVersion,
+        promptVersion: version,
+        lane,
         params,
         calls: [...calls.values()],
         usage,
