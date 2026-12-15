@@ -124,12 +124,17 @@ test("the three worked 25-line cases: product and worksheets equal the frozen wo
   );
 });
 
-// KNOWN LIMIT, not a feature. TrueForge replaces a tool result longer than 24,000 characters
-// (its default large-tool-response limit of 6,000 tokens) with a short notice, so on these
-// invoices the agent cannot read compile_review: it cannot report the figures or submit a
-// REVIEW for approval, and the run ends INCOMPLETE with nothing paid. The computed outcome is
-// unaffected. If a fix changes these numbers, update docs/KNOWN-LIMITATIONS.md with it.
-test("known limit: the compiled review outgrows the runtime's tool-result limit from about 12 refs", () => {
+// TrueForge by default replaces a tool result longer than 24,000 characters (6,000 tokens) with
+// a short notice. The compiled review of a wide invoice is longer than that from about 12 refs,
+// and behind the notice the agent could not report the figures or submit a REVIEW for approval.
+// src/forge.ts therefore switches that replacement off in the agent spec (the spec cannot set a
+// threshold). The measurement is kept here; tests/tool-size.test.ts holds the bounds and shows
+// that no recorded run and no 5-line case ever met the old limit.
+test("the compiled review of a wide invoice outgrows TrueForge's default tool-result limit, so the agent spec switches it off", () => {
+  assert.match(
+    readFileSync("src/forge.ts", "utf8"),
+    /contextManagement: \{ largeToolResponse: \{ enabled: false \} \},/,
+  );
   const LIMIT = 24000;
   const size = (x: Invoice) => {
     const a = new Audit(x);
@@ -165,14 +170,4 @@ test("known limit: the compiled review outgrows the runtime's tool-result limit 
     { fewest, most, largest },
     { fewest: 12, most: 14, largest: 42163 },
   );
-  // Nothing of 5 lines or fewer comes near the limit: the recorded live runs never met it.
-  // (qa/stress, measured once outside the tests: largest 10,554 bytes over 1,040 cases.)
-  for (const dir of ["eval", "qa/blind", "qa/fresh"]) {
-    const s = suite(dir);
-    for (const n of s.names) {
-      const l = tryLoad(join(s.dir, "cases", n));
-      if ("x" in l && l.x.claims.length <= 5)
-        assert.ok(size(l.x) < LIMIT / 2, dir + "/" + n);
-    }
-  }
 });

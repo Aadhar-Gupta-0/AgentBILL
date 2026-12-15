@@ -80,7 +80,7 @@ Three different things are measured and never added together.
 - 400 generated invoices of 6 to 25 lines ([qa/stress-wide](qa/stress/README.md)): the product, the second implementation and the Python reference agree on 400 / 400 (`npm run score -- qa/stress-wide` · `python qa/stress/third.py qa/stress-wide`). Three more 25-line cases were worked step by step by an AI assistant, not by a human, and await a human check.
 - `npm test` has more tests than the 182 in the table.
 - No live model session has been recorded on an invoice of more than 5 lines.
-- **Known gap on the runtime:** with about 12 or more distinct refs the `compile_review` result is longer than TrueForge's 24,000-character tool-result limit, so the agent cannot read it. The computed outcome is still right and nothing is paid, but a REVIEW cannot be submitted for approval and the run ends INCOMPLETE. This affects 174 of the 400 wide cases and none of 5 lines or fewer. Details in [known limitations](docs/KNOWN-LIMITATIONS.md).
+- The compiled review of an invoice with about 12 or more distinct refs is longer than TrueForge's default 24,000-character tool-result limit (174 of the 400 wide cases), and behind TrueForge's replacement notice the agent could not submit a REVIEW. The agent definition now switches that replacement off; nothing else about the agent changed, and no recorded run ever came near the limit. Scripted-provider runs on 25-line invoices now reach approval with the exact amount. Details in [known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ### Live model runs
 
@@ -141,7 +141,7 @@ Known limits ([full list](docs/KNOWN-LIMITATIONS.md)):
 - Replay protection is per run. There is no cross-run duplicate-payment prevention.
 - A pending approval survives a browser reload, not a server restart.
 - Contract eligibility only. No claim that the provider caused a customer to pay.
-- Invoices of 6 to 25 claim lines are accepted and tested offline only. Every recorded live run used 1 to 5 lines. In an agent session an invoice with about 12 or more distinct refs ends INCOMPLETE, with nothing paid, because the compiled review is larger than the runtime's tool-result limit.
+- Invoices of 6 to 25 claim lines are accepted and tested offline only. Every recorded live run used 1 to 5 lines. How a live model handles a compiled review of up to 42,000 characters is unmeasured.
 - Standalone TrueForge is a trusted single-user local service. Connector secrets and the SQLite ledger sit inside that boundary; do not expose its ports. No production authorization is claimed.
 
 Chose not to build: tax, FX, OCR, real payments, customer contact, cross-invoice credit allocation, multi-user roles.

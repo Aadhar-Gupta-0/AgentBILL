@@ -204,6 +204,9 @@ export async function run(
         instructions,
         config: {
           sandbox: { enabled: false },
+          // TrueForge would replace a tool result over 24,000 characters with a notice. The compiled
+          // review of a 25-line invoice is longer, and every tool here returns a bounded result.
+          contextManagement: { largeToolResponse: { enabled: false } },
           dynamicSubAgents: { enabled: false },
           askUserQuestions: { enabled: false },
           webSearch: { enabled: false },
