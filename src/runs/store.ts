@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { Audit } from "../audit.ts";
 import type { Explanation } from "../evidence.ts";
 import type { Invoice } from "../policy.ts";
+import { buildReview } from "../pack.ts";
+import { PackJob, type Packer } from "../pack-job.ts";
 import type {
   Projection,
   RunEvent,
@@ -20,6 +22,8 @@ type Entry = {
   ended: boolean;
   failed: boolean;
   status: string;
+  // Dispute pack prepared after the run ended (src/pack-job.ts). Absent until one is started.
+  pack?: PackJob;
 };
 const MESSAGES = {
   fault: "Runtime fault before a verified result. Start a fresh upload.",
@@ -106,8 +110,10 @@ export class Runs {
   private baseUrl?: string;
   private maxActive: number;
   private maxKept: number;
+  private packer?: Packer;
   constructor(o: {
     runner: Runner;
+    packer?: Packer;
     mode: "live" | "fixture";
     ledger?: string;
     baseUrl?: string;
@@ -115,6 +121,7 @@ export class Runs {
     maxKept?: number;
   }) {
     this.runner = o.runner;
+    this.packer = o.packer;
     this.mode = o.mode;
     this.ledger = o.ledger ?? ":memory:";
     this.baseUrl = o.baseUrl;
@@ -184,7 +191,7 @@ export class Runs {
   private evict() {
     if (this.entries.size < this.maxKept) return;
     for (const [id, e] of this.entries) {
-      if (!e.ended) continue;
+      if (!e.ended || e.pack?.active) continue;
       e.audit.db.close();
       this.entries.delete(id);
       if (this.entries.size < this.maxKept) return;
@@ -266,9 +273,41 @@ export class Runs {
         ? { id: row.id, amount: row.amount, destination: row.destination }
         : null,
       error,
+      ...(entry.pack ? { pack: entry.pack.view() } : {}),
     };
   }
+  /* ---- dispute pack: starts only from a finished run that questions a fee ---- */
+  startPack(
+    id: string,
+  ): { ok: true } | { ok: false; code: "NOT_FOUND" | "UNAVAILABLE" | "PACK_RUNNING" | "NOT_FINISHED" | "NOTHING_TO_DISPUTE"; message: string } {
+    const entry = this.entries.get(id);
+    const snap = this.snapshot(id);
+    if (!entry || !snap) return { ok: false, code: "NOT_FOUND", message: "Unknown run." };
+    if (!this.packer) return { ok: false, code: "UNAVAILABLE", message: "No dispute-pack agent is configured." };
+    if (entry.pack?.active) return { ok: false, code: "PACK_RUNNING", message: "A dispute pack is already being prepared for this run." };
+    // The pack gets a frozen copy of what the snapshot already serves, plus the invoice's
+    // claim lines. It never receives the Audit, so it has no route to the ledger or to post().
+    const review = buildReview({ runId: id, state: snap.state, projection: snap.projection, evidence: snap.evidence, x: entry.audit.x });
+    if ("ok" in review) return review;
+    const job = (entry.pack = new PackJob(review));
+    const packer = this.packer;
+    Promise.resolve()
+      .then(() => packer(job))
+      .then(
+        () => job.end("FAILED", "The pack run ended without a result."),
+        (err) => {
+          console.error("Dispute pack for run", id, "failed:", String(err).slice(0, 300));
+          job.end("FAILED", "Runtime fault while preparing the pack.");
+        },
+      );
+    return { ok: true };
+  }
+  /** The controller's answer to the pack's open question. False when that question is not open. */
+  answerPack(id: string, question: string, answer: string): boolean {
+    return this.entries.get(id)?.pack?.answer(question, answer) ?? false;
+  }
   close() {
+    for (const e of this.entries.values()) e.pack?.end("FAILED", "The server stopped.");
     for (const e of this.entries.values()) e.audit.db.close();
     this.entries.clear();
   }

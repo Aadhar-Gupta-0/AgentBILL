@@ -1,6 +1,7 @@
 // Shared interface v1 (team/CONTRACT.md). Change only with lead approval.
 import type { Audit } from "../audit.ts";
 import type { Explanation } from "../evidence.ts";
+import type { PackView } from "../pack-job.ts";
 
 export type Projection =
   | { stop: string }
@@ -37,6 +38,8 @@ export type Snapshot = {
   tools: { tool: string; refs: string[] }[];
   receipt: { id: string; amount: number; destination: string } | null;
   error: string | null;
+  /** Dispute pack for this finished run. The key is absent until a pack has been started. */
+  pack?: PackView;
 };
 export type RunEvent =
   | { kind: "session"; url: string }

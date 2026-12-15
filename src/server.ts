@@ -30,10 +30,14 @@ const HEADERS = {
     "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 const RUN_ID = /^\/api\/runs\/([0-9a-f-]{36})$/;
+// Dispute pack for a finished run: start, answer the agent's question, download the letter.
+const PACK = /^\/api\/runs\/([0-9a-f-]{36})\/dispute-pack(\/answer|\/letter)?$/;
+const PACK_STATUS = { NOT_FOUND: 404, UNAVAILABLE: 501, PACK_RUNNING: 409, NOT_FINISHED: 409, NOTHING_TO_DISPUTE: 409 };
 
-// Loopback-only desk API. The only write is POST /api/runs, which starts an
-// investigation. There is deliberately no approval or payment route here:
-// authorization happens in the native TrueForge session.
+// Loopback-only desk API. POST /api/runs starts an investigation. The dispute-pack
+// routes start the pack agent for a finished run and carry the controller's answer to
+// its question; they move no money. There is deliberately no approval or payment route
+// here: authorization happens in the native TrueForge session.
 export function createApp(o: { runs: Runs; desk?: string }): Server {
   const root = resolve(o.desk ?? "desk");
   const send = (
@@ -156,6 +160,42 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
         const snap = o.runs.snapshot(m[1]);
         return snap ? reply(200, snap) : reply(404, { error: "NOT_FOUND" });
       }
+      // ---- dispute pack (src/pack-job.ts, src/pack-forge.ts) ----
+      const k = PACK.exec(path);
+      if (k) {
+        const [, id, sub] = k;
+        if (sub === "/letter") {
+          if (req.method !== "GET")
+            return reply(405, { error: "METHOD" }, { Allow: "GET" });
+          const pack = o.runs.snapshot(id)?.pack;
+          if (!pack?.letter) return reply(404, { error: "NOT_FOUND" });
+          return reply(200, pack.letter, {
+            "Content-Type": "text/markdown; charset=utf-8",
+            "Content-Disposition": `attachment; filename="dispute-${id.slice(0, 8)}.md"`,
+          });
+        }
+        if (req.method !== "POST")
+          return reply(405, { error: "METHOD" }, { Allow: "POST" });
+        if (!sub) {
+          const started = o.runs.startPack(id);
+          return started.ok
+            ? reply(202, { id, pack: "RUNNING" })
+            : reply(PACK_STATUS[started.code], { error: started.code, message: started.message });
+        }
+        if (!/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? ""))
+          return reply(415, { error: "CONTENT_TYPE" });
+        const bytes = await body(req);
+        let a: { question?: unknown; answer?: unknown } | null = null;
+        try {
+          a = bytes && JSON.parse(bytes.toString("utf8"));
+        } catch {}
+        const text = typeof a?.answer === "string" ? a.answer.trim() : "";
+        if (!a || typeof a !== "object" || typeof a.question !== "string" || !text || text.length > 500)
+          return reply(400, { error: "FORMAT" });
+        return o.runs.answerPack(id, a.question, text)
+          ? reply(200, { ok: true })
+          : reply(409, { error: "NO_QUESTION" });
+      }
       if (path.startsWith("/api/")) return reply(404, { error: "NOT_FOUND" });
       if (req.method !== "GET" && req.method !== "HEAD")
         return reply(405, "Method not allowed", { Allow: "GET" });
@@ -198,6 +238,7 @@ if (import.meta.main) {
   mkdirSync(".state", { recursive: true });
   const { runtime } = await import("./runtime.ts");
   const { forgeRunner } = await import("./runs/forge-runner.ts");
+  const { forgePacker } = await import("./pack-forge.ts");
   // One warm runtime is started before any upload is accepted.
   const rt = await runtime(fixture);
   // The scripted provider is a protocol aid, loaded only on explicit request.
@@ -209,6 +250,7 @@ if (import.meta.main) {
     : { url: url!, id: id!, key: key!, params };
   const runs = new Runs({
     runner: forgeRunner(rt.client, model, rt.baseUrl),
+    packer: forgePacker(rt.client, model, rt.baseUrl),
     mode: fixture ? "fixture" : "live",
     ledger: ".state/desk-ledger.db",
     baseUrl: rt.baseUrl,
