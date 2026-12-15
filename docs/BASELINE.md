@@ -1,6 +1,6 @@
 # Adaptive agent versus full-fetch baseline
 
-Status on 15 December 2026: the code, tests and commands below exist. **No live comparison has been run.** Until the lead runs it, the team has no measured answer to "why is this an agent rather than a fixed join?", and nobody should give one.
+Status on 15 December 2026: the code, tests and commands below exist. Fourteen adaptive live runs are recorded (qa/live/runs); **no full-fetch run and so no live comparison exists.** Until the lead runs it, the team has no measured answer to "why is this an agent rather than a fixed join?", and nobody should give one.
 
 ## The two lanes
 
@@ -48,7 +48,11 @@ node qa/compare.ts qa/live/baseline-runs
 - A re-run into the same directory overwrites the earlier records of the same case, lane and decision. Do not mix `--decision allow` and `--decision deny` records in one directory: two records of the same case and lane are reported as "Not compared" and the command exits 1.
 - To check one lane alone in the terminal: `npm start -- --lane full eval/cases/02-mixed.json`.
 
-**Expected cost.** Existing adaptive live runs cost about $0.02 to $0.04 each on claude-haiku-4-5. At that rate 24 runs are on the order of one US dollar. The full-fetch runs have never been run live, so their cost is unknown; that is what this measures. Run duration has not been measured here.
+**Expected cost.** On the order of one to two US dollars for all 24 runs. The basis: the 14 adaptive live runs recorded in qa/live/runs on `tfy-managed/claude-sonnet-5-5` cost a median $0.058 each and $0.88 in all (TrueForge's estimate, qa/reports/live.md); the team's earlier runs on claude-haiku-4-5 were reported at about $0.02 to $0.04 each, a figure that is not recorded in this repository. The full-fetch runs have never been run live, so their cost is unknown; that is what this measures. Run duration has not been measured here.
+
+Use the same `MODEL_ID` as the existing live results so the adaptive side can be checked against them. The 14 existing records carry prompt version `ede05bafbd58`, the same adaptive instruction this branch freezes.
+
+**Cheaper variant, with caveats.** qa/live/runs already holds adaptive records for these twelve inputs. Recording only `--lane full` into a new directory and running `node qa/compare.ts qa/live/runs <that directory>` pairs them, provided `MODEL_ID` is identical. Two of the existing records (02-mixed and j5) were approved, which adds the payment and receipt calls, so record those two full-fetch runs with `--decision allow`. Bytes returned and model calls will print "not recorded" on the adaptive side because those records predate the fields, and the two lanes will have run hours apart. Prefer the 24-run command when the budget allows.
 
 ## Where the report lands
 
