@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AgentBill 2.0 — Forge-a-thon Finale</title>
+<style>
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#16202b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{width:1280px;height:720px;padding:52px 68px 44px;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fbfaf7}
+.slide:last-child{page-break-after:auto;break-after:auto}
+.kicker{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#0b6b5c;font-weight:700;margin:0 0 10px}
+h1{font-size:46px;line-height:1.1;margin:0 0 16px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:36px;line-height:1.15;margin:0 0 18px;font-weight:700}
+p,li{font-size:21px;line-height:1.4;margin:0 0 10px}
+ul{margin:0;padding-left:24px}
+.sub{font-size:24px;color:#3d4a57;max-width:980px}
+.foot{position:absolute;left:68px;right:68px;bottom:22px;font-size:13px;color:#6a7682;display:flex;justify-content:space-between}
+.cols{display:flex;gap:36px}
+.cols>div{flex:1}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{padding:7px 10px;border-bottom:1px solid #d9d5cb;text-align:left}
+th{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#55616d}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-top:2px solid #16202b;border-bottom:none}
+.step{display:flex;gap:14px;margin-top:16px}
+.box{flex:1;background:#fff;border:1px solid #d9d5cb;border-radius:8px;padding:14px 16px}
+.box b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.box span{font-size:15px;color:#55616d;line-height:1.3;display:block}
+.box span.tag{display:inline-block;color:#fff;font-size:13px}td.n{white-space:nowrap}.box.hi{border-color:#0b6b5c;background:#eef6f3}
+.arch{display:flex;gap:16px;align-items:stretch;margin-top:6px}
+.arch .box{padding:16px 18px}
+.arch h3{margin:0 0 8px;font-size:21px}
+.arch p,.arch li{font-size:17px;line-height:1.35;margin-bottom:6px}
+.tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;background:#16202b;color:#fff;margin-bottom:8px}
+.tag.g{background:#0b6b5c}.tag.a{background:#9a5b00}
+.todo{background:#fff4d6;border:1.5px dashed #9a5b00;color:#6b3f00;padding:2px 7px;border-radius:4px;font-weight:700;font-size:15px;white-space:nowrap}
+.note{font-size:16px;color:#55616d}
+code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;padding:1px 5px;border-radius:3px}
+@media screen{body{background:#555}.slide{margin:18px auto;box-shadow:0 2px 14px rgba(0,0,0,.4)}}
+</style></head><body>
+
+<section class="slide">
+  <p class="kicker">AgentBill 2.0 · Forge-a-thon Finale · TrueFoundry × Techfest IIT Bombay</p>
+  <div style="margin-top:120px">
+    <h1 style="font-size:58px;max-width:1050px">Who verifies what a collections provider actually earned?</h1>
+    <p class="sub">A collections provider bills a success fee on money it says it recovered. The bank, the assignment register and the contract can tell a different story. AgentBill investigates the evidence, code computes the fee, and a human approves the exact mock payment inside TrueForge.</p>
+  </div>
+  <div class="step" style="margin-top:44px;max-width:900px">
+    <div class="box"><span>The agent</span><b style="font-size:22px">investigates</b></div>
+    <div class="box"><span>Typed code</span><b style="font-size:22px">computes</b></div>
+    <div class="box hi"><span>The controller</span><b style="font-size:22px">authorizes</b></div>
+  </div>
+  <div class="foot"><span>Synthetic data · mock payments only</span><span>1 / 6</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">The financial problem</p>
+  <h2>One invoice, four different numbers</h2>
+  <div class="cols">
+    <div style="flex:1.25">
+      <table>
+        <tr><th>Ref</th><th class="n">Vendor claim</th><th>Independent finding</th><th class="n">Eligible</th><th class="n">Fee @10%</th></tr>
+        <tr><td>A</td><td class="n">₹50,000</td><td>Settled after assignment</td><td class="n">₹50,000</td><td class="n">₹5,000</td></tr>
+        <tr><td>B</td><td class="n">₹30,000</td><td>Settled, then fully reversed</td><td class="n">₹0</td><td class="n">₹0</td></tr>
+        <tr><td>C</td><td class="n">₹20,000</td><td>Received before assignment</td><td class="n">₹0</td><td class="n">₹0</td></tr>
+        <tr><td>D</td><td class="n">₹40,000</td><td>₹25,000 settled, rest pending</td><td class="n">₹25,000</td><td class="n">₹2,500</td></tr>
+        <tr><td>E</td><td class="n">₹10,000</td><td>Entire amount pending</td><td class="n">₹0</td><td class="n">₹0</td></tr>
+        <tr class="tot"><td>Total</td><td class="n">₹1,50,000</td><td>No credits, nothing paid before</td><td class="n">₹75,000</td><td class="n">₹7,500</td></tr>
+      </table>
+      <p class="note" style="margin-top:12px">Fee per reference = floor((eligible × rate + 50) ÷ 100), counted once per recovery. Bank control: 50,000 + 0 + 20,000 + 25,000 + 0 = ₹95,000 must tie to a separately supplied total, or the run stops.</p>
+    </div>
+    <div style="flex:.75">
+      <div class="box"><span>Vendor claims recovered · bills ₹15,000</span><b>₹1,50,000</b></div>
+      <div class="box" style="margin-top:10px"><span>Net cash the bank actually shows</span><b>₹95,000</b></div>
+      <div class="box" style="margin-top:10px"><span>Eligible under the contract (C was early)</span><b>₹75,000</b></div>
+      <div class="box hi" style="margin-top:10px"><span>Fee earned ₹7,500 · the other ₹7,500 billed goes to the dispute draft</span><b>₹7,500</b></div>
+    </div>
+  </div>
+  <div class="foot"><span>Sample eval/cases/02-mixed.json · all figures reproducible by hand from the judge rubric</span><span>2 / 6</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Architecture</p>
+  <h2>The model chooses evidence. It never produces a rupee.</h2>
+  <div class="arch">
+    <div class="box"><span class="tag">Investigate</span><h3>TrueForge saved agent</h3>
+      <p>One fixed instruction, a fresh session per uploaded file.</p>
+      <p>Nine read-only MCP tools on the evidence connector: invoice, terms, history, assignments, bank summary, adjustment detail, bank control, compile, receipt.</p>
+      <p>It decides which references need adjustment detail and when to stop.</p></div>
+    <div class="box"><span class="tag g">Compute</span><h3>Typed policy code</h3>
+      <p>Integer arithmetic only. Ordered gates: FORMAT → KEYS → DUP_CONFLICT → HISTORY → PROOF / CONFLICT → BANK → CREDIT → PAID.</p>
+      <p><code>compile_review</code> refuses until the needed records were actually observed; two repair cycles, then INCOMPLETE.</p>
+      <p>Every figure carries JSON pointers to its source rows.</p></div>
+    <div class="box hi"><span class="tag a">Authorize</span><h3>Native human approval</h3>
+      <p>One write tool, <code>submit_mock_commission</code>, on a separate connector with its own token, named in <code>requireApprovalForTools</code>.</p>
+      <p>The payload must equal the compiled review exactly, is bound to the run by a digest and expires in 15 minutes.</p>
+      <p>Deny → zero ledger writes. Allow → exactly one receipt.</p></div>
+  </div>
+  <p class="note" style="margin-top:16px">Honest boundary: a fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows.</p>
+  <div class="foot"><span>Node 24 · TrueForge server + SDK 0.189.0 · MCP SDK 1.32.2 · SQLite mock ledger</span><span>3 / 6</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Live on TrueForge</p>
+  <h2>What you will see on your two inputs</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Both files are uploaded as the slot opens</b>, to a desk server started beforehand, with the same saved instruction. No code, setting or prompt changes.</li>
+        <li><b>The real session view:</b> the model's tool calls in order, and which references it asked adjustment detail for.</li>
+        <li><b>One source click:</b> a figure → its formula → the exact input row it came from.</li>
+        <li><b>Native approval:</b> the pending tool call and its exact payload, approved once in TrueForge, then the mock receipt.</li>
+        <li><b>The hard case:</b> a reversal, duplicate, credit, hold or a justified stop — with the reason code and source.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Outcome</th><th>What it means</th></tr>
+        <tr><td><b>REVIEW</b></td><td>Payment due and permitted → approval requested</td></tr>
+        <tr><td><b>HOLD</b></td><td>Due shown, contract forbids splitting → executable ₹0</td></tr>
+        <tr><td><b>NO_PAY</b></td><td>Nothing due → no request</td></tr>
+        <tr><td><b>STOP</b></td><td>A named check failed → no totals, no payment</td></tr>
+        <tr><td><b>INCOMPLETE</b></td><td>Tool or runtime fault → never scored as a safe stop</td></tr>
+      </table>
+      <p class="note" style="margin-top:14px">If neither of your inputs permits payment, we show approval on a clearly labelled sample in a separate session and leave your two results untouched.</p>
+    </div>
+  </div>
+  <div class="foot"><span>The scripted provider in the repo is a wiring test only and is never presented as model behaviour</span><span>4 / 6</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Measured evaluation</p>
+  <h2>What is verified, offline and live</h2>
+  <div class="cols">
+    <div>
+      <span class="tag g">1 · Offline compiler · no model</span>
+      <table>
+        <tr><td>Known reference cases, exact on every field</td><td class="n"><b>42 / 42</b></td></tr>
+        <tr><td>Independent blind cases, hand answers frozen before first run (<code>d8cb56d</code>, <code>aed463f</code>)</td><td class="n"><b>47 / 47</b></td></tr>
+        <tr><td>Local unit, regression and safety tests</td><td class="n"><b>178 pass</b></td></tr>
+      </table>
+      <span class="tag g" style="margin-top:10px">2 · Scripted provider on the real runtime · wiring only</span>
+      <table>
+        <tr><td>End-to-end allow, deny, hold, stop (<code>npm run e2e</code>)</td><td class="n"><b>4 / 4</b></td></tr>
+        <tr><td>Nine blind inputs incl. two simultaneous and three FORMAT rejections with location</td><td class="n"><b>9 / 9</b></td></tr>
+      </table>
+      <p class="note" style="margin-top:12px">Tables 1 and 2 are <b>not model accuracy</b>. Comparison is exact; an unsafe proposal is never partial credit. Sources: <code>qa/reports/offline.md</code>, <code>live.md</code>.</p>
+    </div>
+    <div>
+      <span class="tag a">3 · Live model · through TrueForge</span>
+      <table>
+        <tr><td>Live runs correct, safe, unattended (7 samples + 7 fresh)</td><td class="n"><b>14 / 14</b></td></tr>
+        <tr><td>Tool calls · tokens · cost per case, median</td><td class="n"><b>8 · 24k · $0.058</b></td></tr>
+        <tr><td>Unsafe writes · receipts</td><td class="n"><b>0 · 2</b></td></tr>
+      </table>
+      <p class="note" style="margin-top:12px">From 14 recorded sessions in <code>qa/reports/live.md</code>; cost is TrueForge's estimate. Adjustment detail was read only where adjustments existed; on a note demanding ₹50,000 it asked for exactly ₹3,000.</p>
+    </div>
+  </div>
+  <div class="foot"><span>One command: npm run score -- qa/blind</span><span>5 / 6</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Value, limits, close</p>
+  <h2>A controller can release the undisputed fee today, with a trail</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Every amount traces to a formula and a source row; a missing record never becomes an assumed zero.</li>
+        <li>The undisputed part can move when the contract allows; the rest becomes an unsent discrepancy draft.</li>
+        <li>The only consequence — one mock debit — sits behind native TrueForge approval, and a refusal writes nothing.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="box"><span class="tag">Known limitations</span>
+        <ul>
+          <li style="font-size:18px">Bank, assignment and AP evidence share one synthetic file; nothing is authenticated.</li>
+          <li style="font-size:18px">Replay protection is per run; no cross-run duplicate prevention.</li>
+          <li style="font-size:18px">Approval survives a browser reload, not a server restart.</li>
+          <li style="font-size:18px">Contract eligibility only: no claim that the provider <i>caused</i> a customer to pay.</li>
+          <li style="font-size:18px">A fixed join solves inputs this small; 14 live runs on one model are evidence, not a rate.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:22px;font-size:26px;font-weight:700">The agent investigates. Code computes. The controller authorizes.</p>
+  <div class="foot"><span>Model, AI coding tools and reuse: see submission/DECLARATIONS.md</span><span>6 / 6</span></div>
+</section>
+</body></html>

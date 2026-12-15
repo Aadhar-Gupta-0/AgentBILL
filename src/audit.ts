@@ -39,6 +39,10 @@ export class Audit {
   explanation?: Explanation;
   repairs = 0;
   incomplete = false;
+  // Set by the run owner when the human refuses. No later call may debit.
+  denied = false;
+  // Records that a write was refused because the review no longer holds.
+  stale = false;
   constructor(x: Invoice, path = ":memory:") {
     this.x = structuredClone(x);
     this.db = new DatabaseSync(path);
@@ -142,14 +146,24 @@ export class Audit {
     };
     if (need("read_invoice").length) return missing(["read_invoice"]);
     if (!early(x)) {
-      const base = need("read_history", "read_terms");
-      if (base.length) return missing(base);
-      if (x.paid !== null && x.credited !== null) {
+      // Name every read that is still missing in one response, so a single
+      // repair round can supply them all. Proof facts are consulted only for
+      // refs whose own reads were observed.
+      const keys = need("read_history", "read_terms");
+      const unknownHistory =
+        this.observed.has("read_history") &&
+        (x.paid === null || x.credited === null);
+      if (!unknownHistory) {
         let invalid = false;
         for (const r of refsOf(x)) {
           const p = x.proofs.find((q) => q.ref === r);
-          const keys = need("get_assignments:" + r, "get_bank_summary:" + r);
-          if (keys.length) return missing(keys);
+          const basic = need("get_assignments:" + r, "get_bank_summary:" + r);
+          if (basic.length) {
+            keys.push(...basic);
+            continue;
+          }
+          // A proven PROOF or CONFLICT ref ends the walk: nothing after it
+          // in gate order can matter.
           if (!p?.assigned || !p.received) {
             invalid = true;
             break;
@@ -157,8 +171,10 @@ export class Audit {
           if (
             (p.pending || p.reversed) &&
             need("inspect_adjustments:" + r).length
-          )
-            return missing(["inspect_adjustments:" + r]);
+          ) {
+            keys.push("inspect_adjustments:" + r);
+            continue;
+          }
           if (
             p.reversed > p.settled ||
             p.settled + p.pending !== x.claims.find((c) => c.ref === r)!.amount
@@ -167,9 +183,9 @@ export class Audit {
             break;
           }
         }
-        if (!invalid && need("read_bank_control").length)
-          return missing(["read_bank_control"]);
+        if (!invalid) keys.push(...need("read_bank_control"));
       }
+      if (keys.length) return missing(keys);
     }
     const projection = solve(x);
     this.last = projection;
@@ -210,18 +226,22 @@ export class Audit {
       !isDeepStrictEqual(this.review, args)
     )
       throw Error("BLOCKED");
+    this.log.push({ tool: write, refs: [] });
     this.db.exec("BEGIN IMMEDIATE");
     try {
       const existing = this.receipt();
       if (!existing) {
+        if (this.denied) throw Error("BLOCKED");
         const result = solve(this.x);
         if (
           Date.now() > this.expires ||
           args.digest !== this.hash(args.review_id, this.expires) ||
           result.action !== "REVIEW" ||
           result.due !== args.amount
-        )
+        ) {
+          this.stale = true;
           throw Error("STALE");
+        }
         this.db
           .prepare("INSERT INTO receipts VALUES(?,?,?,?,?,?,?)")
           .run(

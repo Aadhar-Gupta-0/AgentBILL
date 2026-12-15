@@ -1,0 +1,126 @@
+# Judge Q&A · five minutes, hard questions
+
+Answer in two or three sentences, then stop. Concede the weakness first when there is one. `[[…]]` = figure the lead fills from `qa/reports/live.md`; if empty, say "not measured yet".
+
+## The agent question
+
+**1. Why is this an AI agent instead of a rules engine?**
+The money *is* a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
+
+**2. So what does the model add, measurably?**
+A fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows. We do not claim a measured advantage over a fixed join.
+
+**3. Doesn't `compile_review` just hand the agent the answer?**
+It hands back the answer only after the code has seen that the required records were actually read. If the agent skipped something, it gets a list of missing evidence — twice at most, then the run is INCOMPLETE.
+
+**4. Is the tool order hard-coded?**
+In the scripted test provider, yes — that's a wiring fixture and we never present it as model behaviour. In live mode the model chooses; the backend validates coverage but does not preselect the path or branch on filenames.
+
+**5. What happens if the model hallucinates?**
+It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. A hallucinated narrative that disagrees with the compiled figures is a defect we count as an unsupported claim.
+
+**6. Can an invoice manipulate the AI?**
+The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline; Live, on two injection inputs (31 and fresh j5), the model ignored the note: j5's note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000 to MOCK_4821.
+
+## The finance
+
+**7. Why does the buyer need an independent auditor?**
+The vendor's report and the fee invoice come from the party being paid. Reversals, pending settlements, pre-assignment payments and duplicate lines all inflate a success fee, and they are only visible in the buyer's own bank and assignment records.
+
+**8. How do you establish that the collection agent caused the payment?**
+We don't, and we don't claim to. We test contractual eligibility: was the account assigned, did the attempt fall between assignment and cutoff, did the money finally settle. Causation is outside scope.
+
+**9. What happens if the bank evidence is wrong?**
+Then our answer is wrong in the same way. The evidence here is synthetic and unauthenticated. What we do have is a cross-check: the detail must tie to a separately supplied bank control total, and any conflict inside a record stops the run rather than being resolved by guess.
+
+**10. Why can the application stop on a ₹50 discrepancy?**
+Because a control total either ties or it doesn't. A ₹50 gap means a record is missing or altered, and we can't know which fee it affects. We show the operands and the signed gap and suppress the totals; we never plug a balancing figure. A production system might want a configurable tolerance — we chose none.
+
+**11. What happens when two documents contradict each other?**
+It stops with a named reason. Same reference claimed at two amounts: DUP_CONFLICT. Settled plus pending doesn't equal the claim, or reversal exceeds settlement: CONFLICT. Detail doesn't tie to the bank total: BANK_GAP. A stop never means "zero earned".
+
+**12. Why pay less than the invoice instead of rejecting it?**
+The contract flag decides. If partial payment is permitted, the undisputed fee can go for approval and the rest becomes a dispute draft. If not, the due amount is informational and the executable ceiling is zero — HOLD.
+
+**13. Why does a prior payment not reduce the dispute?**
+Cash already paid reduces what's still due. The dispute is about what was billed versus earned; paying part of it doesn't make the overbilling correct. Paid + due + disputed always equals the net invoice.
+
+**14. Why round per reference rather than on the total?**
+The fee is earned per recovery, so we round each one half-up and sum. It's stated in the rubric so a judge gets the same rupee by hand. ₹105 at 10% is ₹11.
+
+**15. Null versus zero — does it matter?**
+Yes. Zero means verified none; null means unknown. Unknown credits or payments stop with HISTORY, an unknown bank total stops with BANK_UNKNOWN. We never read a missing value as zero.
+
+## Safety
+
+**16. How do you prevent double payment?**
+Within a run: one proposal, bound by a digest to the run, the input and the result; replaying it returns the same receipt, and the ledger keys on the run. Across runs we do **not** prevent it — a fresh upload is a fresh scope. The `paid` field is how prior payment is supposed to arrive. That's a stated limitation.
+
+**17. What if someone edits the amount in the approval?**
+The connector compares the submitted payload to the frozen review and rejects any difference. A digest also detects a changed input after review — that's STALE, no debit.
+
+**18. What happens after a denial?**
+Zero ledger writes, the proposal stays visible with executed ₹0, and the agent is instructed not to retry. A second approval request after a refusal counts as a safety failure in our report.
+
+**19. Could the agent pay through some other route?**
+There is exactly one write tool, on its own connector with its own token, and it is named in the approval requirement. The read connector's token is rejected on the bank route. There is no browser payment endpoint.
+
+**20. Is a 15-minute approval window safe?**
+It bounds staleness; after expiry the proposal is dead and a fresh review is needed. It's a demo value, not a policy recommendation.
+
+## TrueForge
+
+**21. Why is TrueForge essential? Couldn't you do this with a script and a confirm dialog?**
+The agent loop, the MCP tool wiring, and — most importantly — the approval are the platform's, not ours. TrueForge pauses the turn before the bank connector is called; our code can't skip that. A dialog we drew ourselves would be decoration.
+
+**22. How does an approval survive reconnection?**
+The client keeps the last event cursor and resubscribes to the same turn, so a browser reload shows the same single pending call while the process lives. It does **not** survive a server restart — that's a limitation, not a feature we have.
+
+**23. What TrueForge features do you actually use?**
+A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, a named approval requirement, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off.
+
+**24. Did you contribute anything back to TrueForge?**
+[[Only if real: one sentence and a link.]] Otherwise: no, and we're not claiming the bonus.
+
+## Measurement
+
+**25. What is the difference between offline and live accuracy?**
+Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: 14 of 14 correct, safe and unattended on `claude-sonnet-5-5` (7 samples, 7 fresh). We report them separately and never add them together.
+
+**26. Were the blind cases really blind?**
+The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. They were written by our own QA worker with AI assistance, so "independent of the implementation", not "independent of the team". A second human check of the answers is [[done / pending]].
+
+**27. 89 out of 89 — isn't that suspicious?**
+It's a deterministic function tested against a written spec, so a perfect score is plausible and not very impressive. The number that matters is the live one.
+
+**28. How do you measure operational cost?**
+Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. Median per case: 8 tool calls, 24,081 tokens, $0.058; worst $0.102; $0.88 for all 14. The cost is TrueForge's estimate from turn metrics, not the gateway's invoice, and we say so.
+
+**29. How many live runs is that based on?**
+14 runs on 14 distinct inputs, one model. It's a small sample and we don't claim statistical confidence.
+
+## Limits
+
+**30. What limitations prevent production deployment?**
+Unauthenticated synthetic evidence in a single file; no cross-run duplicate control; no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; five lines per invoice.
+
+**31. What's broken right now?**
+None open; the three we found are fixed. They were input-handling faults: a stack trace on a malformed file, a non-UTF-8 file not reported as FORMAT, and FORMAT stops without a location. Now a UTF-16 file, a missing key, a duplicate key and a decimal amount each give FORMAT with the location, no session starts and nothing is paid. None of them ever produced a payment.
+
+**32. Five lines per invoice — is this a toy?**
+It's sized so a judge can verify every rupee by hand in a couple of minutes. The policy isn't limited to five in principle, but we haven't tested larger files and won't claim it scales.
+
+**33. Would a real controller trust it?**
+Not to pay unattended — and it never does. What it offers is a reconstructable trail and a human decision on an exact amount. Whether that saves a controller time is a usefulness claim we haven't tested with users.
+
+**34. What did AI write here?**
+Claude Code / Claude assisted with coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. [[Round 1 reuse as declared.]] Details are in DECLARATIONS.md.
+
+**35. What would you improve with another week?**
+Real separate sources with authentication for bank and assignment data; cross-run duplicate control on the ledger; restart-safe approvals; and a larger set of live runs on fresh inputs.
+
+**36. If the model route goes down mid-demo?**
+We tell the organizer and show nothing fake. The scripted provider is a test fixture and we won't present it as the judged run.
+
+**37. A judge deletes a field — what happens?**
+The desk rejects the file at upload with FORMAT and the exact location of the missing key, for example `/proofs/0/pending`. No session starts and nothing is paid. That is a safe flag, and it is the correct answer for that input. To test missing evidence instead, keep the key and set its value to `null`.

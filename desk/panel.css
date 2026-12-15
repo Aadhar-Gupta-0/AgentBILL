@@ -1,0 +1,142 @@
+/* Evidence panel. Everything is scoped under .ab-panel; tokens come from tokens.css. */
+.ab-panel {
+  font: 15px/1.5 var(--sans);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.ab-panel .ab-icon { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Header */
+.ab-panel .ab-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ab-panel .ab-title { margin: 0 4px 0 0; font: 760 28px/1.15 var(--display); letter-spacing: -0.03em; overflow-wrap: anywhere; outline: none; text-wrap: balance; }
+
+.ab-panel .ab-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 7px; border-radius: 999px; background: var(--raised);
+  font-size: 12.5px; font-weight: 600; line-height: 1.6; white-space: nowrap; color: var(--ink-2);
+}
+.ab-panel .ab-chip + .ab-chip { margin-left: 4px; }
+.ab-panel [data-tone="ok"].ab-chip { color: var(--teal); background: var(--teal-tint); }
+.ab-panel [data-tone="warn"].ab-chip { color: var(--amber); background: var(--amber-tint); }
+.ab-panel [data-tone="wait"].ab-chip { color: var(--blue); background: var(--blue-tint); }
+.ab-panel [data-tone="block"].ab-chip { color: var(--red); background: var(--red-tint); }
+
+/* Claim → eligible → earned */
+.ab-panel .ab-flow { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: var(--r-2); background: var(--well); box-shadow: inset 0 0 0 1px var(--line); }
+.ab-panel .ab-flow > div { position: relative; padding: 10px 12px; min-width: 0; }
+.ab-panel .ab-flow > div + div { border-left: 1px solid var(--line); }
+.ab-panel .ab-flow > div + div::before {
+  content: ""; position: absolute; left: -5px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
+  background: var(--well); border-top: 1px solid var(--line-2); border-right: 1px solid var(--line-2); transform: rotate(45deg);
+}
+.ab-panel .ab-flow span { display: block; font-size: 12.5px; color: var(--ink-3); }
+.ab-panel .ab-flow b { display: block; font: 740 19px/1.3 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.ab-panel .ab-flow-end { background: var(--teal); border-radius: 0 var(--r-2) var(--r-2) 0; }
+.ab-panel .ab-flow-end span { color: var(--paper); }
+.ab-panel .ab-flow-end b { color: var(--paper); }
+
+.ab-panel .ab-why { margin: 0; color: var(--ink-2); max-width: 62ch; }
+.ab-panel .ab-missing {
+  display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px;
+  border-radius: var(--r-2); background: var(--amber-tint); color: var(--amber);
+}
+.ab-panel .ab-missing .ab-icon { margin-top: 3px; }
+
+/* Sections */
+.ab-panel .ab-sec { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ab-panel .ab-sec-title { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+
+/* Bank position bar: pattern as well as colour */
+.ab-panel .ab-cash { margin: 0; }
+.ab-panel .ab-bar { display: flex; height: 22px; gap: 2px; }
+.ab-panel .ab-seg { display: block; min-width: 3px; border-radius: 3px; }
+.ab-panel .ab-seg.settled { background: var(--teal); display: flex; justify-content: flex-end; }
+.ab-panel .ab-seg.reversed, .ab-panel .ab-swatch.reversed { background: repeating-linear-gradient(135deg, var(--red) 0 3px, var(--red-tint) 3px 6px); }
+.ab-panel .ab-seg.pending, .ab-panel .ab-swatch.pending { background: var(--blue-tint); box-shadow: inset 0 0 0 2px var(--blue); border-radius: 3px; }
+.ab-panel .ab-swatch.settled { background: var(--teal); }
+.ab-panel .ab-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--ink-2); }
+.ab-panel .ab-legend li { display: flex; align-items: center; gap: 6px; }
+.ab-panel .ab-legend b { color: var(--ink); font-weight: 650; }
+.ab-panel .ab-swatch { width: 12px; height: 12px; border-radius: 2px; }
+
+/* Timing strip */
+.ab-panel .ab-timing { display: flex; margin: 0; padding: 0; list-style: none; }
+.ab-panel .ab-timing li { flex: 1; position: relative; padding-top: 16px; font-size: 13.5px; min-width: 0; }
+.ab-panel .ab-timing li::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: var(--line-2); }
+.ab-panel .ab-timing li:last-child::before { right: auto; width: 12px; }
+.ab-panel .ab-timing li::after { content: ""; position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink-3); box-sizing: border-box; }
+.ab-panel .ab-timing li[data-kind="in"]::after { background: var(--teal); border-color: var(--teal); }
+.ab-panel .ab-timing li[data-kind="out"]::after { background: var(--red); border-color: var(--red); border-radius: 2px; transform: rotate(45deg); }
+.ab-panel .ab-timing-label { display: block; color: var(--ink-3); font-size: 12.5px; }
+.ab-panel .ab-timing time { font-weight: 600; }
+
+/* Calculation */
+.ab-panel .ab-formula { margin: 0; padding: 8px 12px; list-style: none; background: var(--well); border: 1px solid var(--line); border-radius: var(--r-2); font: 550 14px/1.6 var(--sans); overflow-wrap: anywhere; }
+.ab-panel .ab-formula li + li { border-top: 1px dotted var(--line-2); margin-top: 4px; padding-top: 4px; }
+
+/* Source fields */
+.ab-panel .ab-sources { display: flex; flex-direction: column; gap: 10px; }
+.ab-panel .ab-record-head { font-size: 12.5px; font-weight: 650; color: var(--ink-2); margin-bottom: 2px; }
+.ab-panel .ab-facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ab-panel .ab-fact { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.ab-panel .ab-fact-key { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.ab-panel .ab-fact-val { font-weight: 600; overflow-wrap: anywhere; }
+.ab-panel .ab-fact[data-null] .ab-fact-val { color: var(--amber); font-weight: 500; font-style: italic; }
+.ab-panel .ab-untrusted { font-weight: 400; font-style: italic; quotes: "“" "”"; color: var(--ink-2); }
+.ab-panel .ab-fact-src { grid-column: 2; grid-row: 2; font-size: 12.5px; color: var(--ink-3); }
+.ab-panel .ab-ptr {
+  grid-column: 3; grid-row: 1 / span 2; align-self: center; max-width: 168px;
+  font: 11.5px/1.3 var(--mono); color: var(--ink-3); background: none; border: 1px solid var(--line-2); border-radius: var(--r-1);
+  padding: 4px 6px; cursor: pointer; overflow-wrap: anywhere; text-align: left;
+  transition: background var(--quick) ease, border-color var(--quick) ease, transform var(--quick) var(--ease);
+}
+.ab-panel .ab-ptr:active { transform: scale(0.97); }
+.ab-panel .ab-ptr[aria-pressed="true"] { background: var(--hi); border-color: var(--hi); color: var(--on-hi); font-weight: 650; }
+@media (hover: hover) { .ab-panel .ab-ptr:hover:not([aria-pressed="true"]) { border-color: var(--ink); background: var(--paper); } }
+
+.ab-panel .ab-fold > summary { cursor: pointer; font-size: 13px; font-weight: 650; color: var(--ink); padding: 2px 0; }
+.ab-panel .ab-fold[open] > summary { margin-bottom: 8px; }
+
+/* Bank gap */
+.ab-panel .ab-gap { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; padding: 10px 12px; border-radius: var(--r-2); border: 0; }
+.ab-panel .ab-gap-label { font-size: 13px; font-weight: 600; }
+.ab-panel .ab-gap-value { font: 760 26px/1.2 var(--display); letter-spacing: -0.03em; }
+.ab-panel .ab-gap-note { grid-column: 1 / -1; font-size: 13.5px; }
+.ab-panel .ab-gap[data-tone="ok"] { background: var(--teal-tint); color: var(--teal); }
+.ab-panel .ab-gap[data-tone="warn"] { background: var(--amber-tint); color: var(--amber); }
+.ab-panel .ab-gap[data-tone="block"] { background: var(--red-tint); color: var(--red); }
+
+/* Ledger and draft tables */
+.ab-panel table { width: 100%; border-collapse: collapse; }
+.ab-panel th, .ab-panel td { padding: 5px 0; text-align: left; font-weight: 400; vertical-align: baseline; border-bottom: 1px solid var(--line); }
+.ab-panel th + td, .ab-panel td + td, .ab-panel th + th { padding-left: 10px; }
+.ab-panel thead th { font-size: 12.5px; color: var(--ink-3); border-bottom-color: var(--line-2); }
+.ab-panel .ab-n { text-align: right; white-space: nowrap; font-weight: 600; }
+.ab-panel .ab-ledger th { color: var(--ink-2); }
+.ab-panel .ab-sum th, .ab-panel .ab-sum td { border-top: 1px solid var(--ink); font-weight: 650; color: var(--ink); }
+/* Double rule under the final figure, as on a working paper */
+.ab-panel .ab-total th, .ab-panel .ab-total td { border-bottom: 3px double var(--ink); font-weight: 700; color: var(--ink); }
+
+.ab-panel .ab-draft { border: 1px dashed var(--line-2); border-radius: var(--r-2); padding: 10px 12px 4px; }
+.ab-panel .ab-draft tbody tr:last-child td { border-bottom: 0; }
+.ab-panel .ab-draft-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); margin-bottom: 4px; }
+.ab-panel .ab-stamp { font: 800 11.5px/1 var(--sans); letter-spacing: 0.09em; padding: 5px 7px; border: 1.5px solid var(--amber); color: var(--amber); border-radius: 4px; }
+
+.ab-panel .ab-link { font: inherit; font-weight: 700; color: var(--ink); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.ab-panel .ab-next { margin: 0; font-weight: 600; }
+
+.ab-panel :focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; border-radius: 3px; }
+
+@media (max-width: 420px) {
+  .ab-panel .ab-flow { grid-template-columns: 1fr; }
+  .ab-panel .ab-flow > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .ab-panel .ab-flow > div + div::before { display: none; }
+  .ab-panel .ab-flow-end { border-radius: 0 0 var(--r-2) var(--r-2); }
+  .ab-panel .ab-fact { grid-template-columns: 72px minmax(0, 1fr); }
+  .ab-panel .ab-ptr { grid-column: 1 / -1; grid-row: auto; max-width: none; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-panel .ab-ptr { transition: none; }
+}

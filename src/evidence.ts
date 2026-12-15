@@ -12,6 +12,9 @@ export type Explanation = {
   draft: { ref: string; questioned: number; reason: string }[];
   nextStep: string;
 };
+// Draft ref for the invoice-level credit line. Parentheses and lower case
+// cannot occur in a real reference token.
+export const INVOICE_LEVEL = "(invoice)";
 const remedy: Record<string, string> = {
   FORMAT: "Correct the input structure and resubmit.",
   KEYS: "Resolve the duplicate line ID or proof reference.",
@@ -51,6 +54,10 @@ export function explain(x: Invoice, p: ReturnType<typeof solve>): Explanation {
     pointer: "/claims/" + i + "/amount",
     value: c.amount,
   }));
+  const ids = (ref: string): Fact[] =>
+    x.claims.flatMap((c, j) =>
+      c.ref === ref ? [{ pointer: "/claims/" + j + "/id", value: c.id }] : [],
+    );
   const refs = refsOf(x);
   if (
     p.stop &&
@@ -108,7 +115,9 @@ export function explain(x: Invoice, p: ReturnType<typeof solve>): Explanation {
                   pointer: "/proofs/" + i + "/" + k,
                   value: b[k],
                 }))
-              : []),
+              : // No proof row exists, so there is nothing truthful to cite
+                // under /proofs. The claim facts and the formula carry it.
+                []),
           ],
         );
         break;
@@ -117,6 +126,8 @@ export function explain(x: Invoice, p: ReturnType<typeof solve>): Explanation {
     return result;
   }
   const cash: Fact[] = [];
+  const timing: Fact[] = [];
+  const nets: number[] = [];
   let detail = 0;
   for (const ref of refs) {
     const i = x.proofs.findIndex((v) => v.ref === ref),
@@ -128,6 +139,8 @@ export function explain(x: Invoice, p: ReturnType<typeof solve>): Explanation {
     const net = b.settled - b.reversed;
     detail += net;
     cash.push(f("settled"), f("reversed"));
+    timing.push(f("assigned"), f("received"));
+    nets.push(net);
     if (!p.rows) continue;
     const [reason, base, earned] = p.rows[ref];
     const group = x.claims.flatMap((c, j) =>
@@ -135,12 +148,22 @@ export function explain(x: Invoice, p: ReturnType<typeof solve>): Explanation {
     );
     const charged =
       group.length * Math.floor((group[0].value * x.rate + 50) / 100);
+    // The contractual condition that produced this reason, in rule order.
+    const rule: Record<string, string> = {
+      EARLY: `Attempt ${b.received} precedes assignment ${b.assigned}, so nothing is eligible.`,
+      LATE: `Attempt ${b.received} is after cutoff ${x.cutoff}, so nothing is eligible.`,
+      PENDING: `Attempt is inside ${b.assigned} to ${x.cutoff} but nothing has settled and ${b.pending} is pending.`,
+      REVERSED: `Attempt is inside ${b.assigned} to ${x.cutoff} but all settled money was reversed.`,
+      PARTIAL: `Attempt is inside ${b.assigned} to ${x.cutoff}. Net settlement is below the claim.`,
+      FULL: `Attempt is inside ${b.assigned} to ${x.cutoff}. The claim settled in full.`,
+    };
     item(
       ref,
       reason,
-      `Cash ${b.settled} − ${b.reversed} = ${net}. Eligible ${base} × ${x.rate}% rounded = ${earned}. Billed ${charged} across ${group.length} line(s).`,
+      `${rule[reason]} Cash ${b.settled} − ${b.reversed} = ${net}. Eligible ${base} × ${x.rate}% rounded = ${earned}. Billed ${charged} across ${group.length} line(s).`,
       [
         ...group,
+        ...ids(ref),
         f("ref"),
         f("assigned"),
         f("received"),
@@ -172,6 +195,97 @@ export function explain(x: Invoice, p: ReturnType<typeof solve>): Explanation {
       item(null, p.stop, result.nextStep, [root("credited"), root("paid")]);
     return result;
   }
+  const sum = (a: number[], total: number) => `${a.join(" + ")} = ${total}`;
+  const rows = refs.map((r) => p.rows![r]);
+  const fee = (a: number) => Math.floor((a * x.rate + 50) / 100);
+  const net = p.net_bill!,
+    due = p.due!,
+    dispute = p.dispute!;
+  const questioned = result.draft.reduce((n, d) => n + d.questioned, 0);
+  // One invoice-level credit line, never allocated to a reference. It is
+  // capped so the unsent draft always sums to the disputed amount.
+  if (x.credited && questioned)
+    result.draft.push({
+      ref: INVOICE_LEVEL,
+      questioned: -Math.min(x.credited, questioned),
+      reason: "CREDIT",
+    });
+  item(
+    null,
+    "Reported recoveries",
+    `Vendor claims across ${claims.length} line(s): ${sum(
+      claims.map((c) => c.value),
+      claims.reduce((n, c) => n + c.value, 0),
+    )}`,
+    claims,
+  );
+  item(
+    null,
+    "Billed commission",
+    `Fee per line at ${x.rate}% rounded half up: ${sum(
+      claims.map((c) => fee(c.value)),
+      p.gross!,
+    )}`,
+    [...claims, root("rate")],
+  );
+  item(
+    null,
+    "Bank-confirmed cash",
+    `Settled − reversed once per distinct reference: ${sum(nets, detail)}`,
+    cash,
+  );
+  item(
+    null,
+    "Eligible recoveries",
+    `Net cash for attempts from assignment through cutoff ${x.cutoff}: ${sum(
+      rows.map((r) => r[1]),
+      rows.reduce((n, r) => n + r[1], 0),
+    )}`,
+    [...cash, ...timing, root("cutoff")],
+  );
+  item(
+    null,
+    "Earned commission",
+    `Eligible base × ${x.rate}% rounded half up per reference: ${sum(
+      rows.map((r) => r[2]),
+      p.earned!,
+    )}`,
+    [...cash, ...timing, root("cutoff"), root("rate")],
+  );
+  item(
+    null,
+    "Posted credit",
+    `Billed ${p.gross} − posted credit ${x.credited} = net bill ${net}`,
+    [root("credited"), root("rate"), ...claims],
+  );
+  item(
+    null,
+    "Prior payment",
+    `${x.paid} of commission already paid against this invoice`,
+    [root("paid")],
+  );
+  item(
+    null,
+    "Amount due",
+    `min(net bill ${net}, earned ${p.earned}) − prior payment ${x.paid} = ${due}`,
+    [root("credited"), root("paid"), root("rate")],
+  );
+  item(
+    null,
+    "Discrepancy",
+    `max(0, net bill ${net} − earned ${p.earned}) = ${dispute}. Questioned fees ${questioned} − invoice-level credit ${x.credited}, floored at zero.`,
+    [root("credited"), root("rate"), ...claims],
+  );
+  item(
+    null,
+    "Execution ceiling",
+    p.action === "REVIEW"
+      ? `Due ${due} with ${dispute ? "split permitted" : "nothing disputed"}: at most ${due} may move after native approval.`
+      : p.action === "HOLD"
+        ? `Due ${due} with ${dispute} disputed and split not permitted: ceiling 0.`
+        : `Nothing due: ceiling 0.`,
+    [root("part"), root("paid"), root("credited")],
+  );
   item(
     null,
     "Invoice balance",
