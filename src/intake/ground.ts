@@ -10,7 +10,8 @@
 //   4. for amounts and dates, the excerpt does not stand under a column header, row label or
 //      preceding words that name a different field ("Pending", "Assigned"): see LABELS.
 // What this cannot prove: that a value sits in the right row, or under the right label where
-// the document gives no label next to it (space-aligned columns, most PDF text).
+// the document gives no usable label for it (a header that does not line up word for word
+// with the row, a label on another line, a layout the rules in Source.misplaced do not read).
 import {
   DATE_PATTERN,
   MAGNITUDE,
@@ -161,13 +162,27 @@ class Source {
    * The label that places the value at norm offset i under ANOTHER field, or null.
    * Tab-separated lines (spreadsheets, CSV): the column header, i.e. the same cell of the top
    * line of the table, else the row label in the first cell. Other lines: the words between
-   * the previous digit on the line and the value ("settled Rs. 50,000 | pending Rs. 0").
+   * the previous digit on the line and the value ("settled Rs. 50,000 | pending Rs. 0"); when
+   * those name nothing, a header line above in the same block that has no digits and exactly
+   * as many words as this line has, word for word ("REF ASSIGNED RECEIVED SETTLED ...").
    */
   misplaced(i: number, field: string, kind: "amount" | "date"): string | null {
     const ln = this.line(i);
     const text = this.textOfLine(ln);
     const col = this.rawAt(i) - this.starts[ln - 1];
-    if (!text.includes("\t")) return labelVerdict(/[^\d]*$/.exec(text.slice(0, col))![0], field, kind) ?? null;
+    if (!text.includes("\t")) {
+      const said = labelVerdict(/[^\d]*$/.exec(text.slice(0, col))![0], field, kind);
+      if (said !== undefined) return said;
+      const words = (t: string) => t.trim().split(/\s+/);
+      const width = words(text).length;
+      const k = words(text.slice(0, col) + "x").length - 1;
+      for (let up = ln - 1; up >= 1 && ln - up <= 200; up--) {
+        const above = this.textOfLine(up);
+        if (!above.trim() || above.includes("\t")) break;
+        if (!/\d/.test(above) && words(above).length === width) return labelVerdict(words(above)[k], field, kind) ?? null;
+      }
+      return null;
+    }
     const k = text.slice(0, col).split("\t").length - 1;
     let top = ln;
     while (top > 1 && this.textOfLine(top - 1).includes("\t")) top--;

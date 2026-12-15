@@ -346,6 +346,13 @@ test("a value under another field's column header, row label or wording is flagg
   assert.equal(at("/proofs/0/settled", 25000, "Rs. 25,000", prose).status, "grounded");
   assert.match(at("/proofs/0/pending", 25000, "Rs. 25,000", prose).reason!, /under "settled"/);
   assert.equal(at("/proofs/0/assigned", "2026-12-05", "5 December 2026", prose).status, "ambiguous");
+  // Space-separated columns: a header above with as many words as the row, word for word.
+  const columns = "REF   ASSIGNED     RECEIVED      SETTLED  REVERSED  PENDING\nA     01-Dec-2026  05-Dec-2026    25,000         0   15,000\nB     02-Dec-2026  06-Dec-2026    15,000         0        7";
+  assert.equal(at("/proofs/0/settled", 25000, "25,000", columns).status, "grounded");
+  assert.match(at("/proofs/0/pending", 25000, "25,000", columns).reason!, /under "SETTLED"/);
+  assert.equal(at("/proofs/1/settled", 7, "7", columns).status, "ambiguous");
+  assert.equal(at("/proofs/1/received", "2026-12-02", "02-Dec-2026", columns).status, "ambiguous");
+  assert.equal(at("/proofs/0/pending", 25000, "25,000", columns.replace("REF ", "REF NO")).status, "grounded", "a header that does not line up decides nothing");
   // A label that names no field decides nothing, and identifiers and rates are not placed.
   assert.equal(at("/proofs/0/pending", 25000, "25,000", "A\t01-Dec-2026\t25,000\t0").status, "grounded");
   assert.equal(at("/paid", 40, "40", "Fee already received on this invoice: 40").status, "grounded");
@@ -371,8 +378,13 @@ test("KNOWN LIMIT: where no label stands next to the figures, a swap passes grou
     assert.equal(d.ready, false, file);
     assert.deepEqual(d.fields.filter((f) => f.status !== "grounded").map((f) => [f.pointer, f.status]), [["/proofs/0/settled", "ambiguous"], ["/proofs/0/pending", "ambiguous"]], file);
   }
-  // Space-aligned columns carry no label next to a figure: presence is all that can be shown.
-  const d = await swap("a.txt", renderStatement(x, "memo"));
+  // The memo's space-aligned columns are caught through the header line above them.
+  assert.equal((await swap("a.txt", renderStatement(x, "memo"))).ready, false);
+  // No label next to the figures and no header that lines up: presence is all that can be shown.
+  const memo = renderStatement(x, "memo");
+  const bare = memo.replace(/^REF +ASSIGNED.*$/m, "Bank position by reference");
+  assert.notEqual(bare, memo);
+  const d = assess({ name: "a.txt", bytes: Buffer.from(bare), kind: "text", text: bare }, { ...behave("swap", memo), omitted: [] });
   assert.notDeepEqual(plain(d.candidate), plain(x));
   assert.equal(d.ready, true, "grounding cannot place a figure in an unlabelled column");
   const done = confirm(d);
