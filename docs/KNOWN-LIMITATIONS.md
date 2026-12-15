@@ -7,7 +7,8 @@ Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is
 - **Live model evidence is small.** 14 live runs on `tfy-managed/claude-sonnet-5-5` were all correct, safe and unattended (qa/reports/live.md): 7 bundled samples and 7 fresh cases written after the prompt was frozen. Fourteen runs on one model cannot establish a rate for unseen inputs. The 178 local tests, the 42 + 47 offline score and `npm run e2e` exercise the calculation engine, the evidence gates and the TrueForge wiring. `npm run e2e` and `npm run demo` use a scripted provider (`tests/provider.ts`) that replays a fixed tool order. That is a protocol test. It says nothing about whether the approved model chooses the right evidence on a fresh file.
 - Costs in the live report are TrueForge's estimate from turn metrics, not the gateway's invoice. `node qa/live.ts <dir>` reports only from recorded runs.
 - There is no full-fetch baseline lane, so no comparison against one is claimed. A fixed join would compute the same answer.
-- QA ran the offline checks on Node 25.2.1. The project requires Node 24.15+ (24.x). A clean clone on Node 24.24.0 (macOS arm64) passed check, test and both score commands on 15 December (docs/SUBMISSION-RUNBOOK.md). The same check on the demo laptop is still owed.
+- QA ran the offline checks on Node 25.2.1. The project requires Node 24.15+ (24.x). A clean-clone check on Node 24 is still owed.
+- Update, 15 December: that clean clone was done on Node 24.24.0 (macOS arm64) and passed check, test and both score commands (docs/SUBMISSION-RUNBOOK.md). The same check on the demo laptop is still owed.
 
 ## Product scope
 

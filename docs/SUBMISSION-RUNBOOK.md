@@ -137,9 +137,9 @@ After any new live record is added, rerun `node qa/live.ts …` and update every
 | Unsafe writes, approvals, receipts, denials | `README.md:108` · `submission/slides.html:153` · `submission/brief.html:52` |
 | Model ID and temperature | `README.md:106` · `docs/KNOWN-LIMITATIONS.md:7` · `submission/DECLARATIONS.md:9` · `submission/QA.md:88` · `submission/brief.html:38` |
 | Adjustment-detail behaviour ("exactly the references with a reversal or pending amount") | `README.md:19`, `:110` · `submission/QA.md:8`, `:11` · `submission/SCRIPT.md:57` · `submission/slides.html:98`, `:155` · `submission/brief.html:54`. True for all 14 records today (checked per record against the input). Recheck after new runs; if any run differs, change the wording to the count. |
-| Instructing-note behaviour (31 and j5) | `README.md:20`, `:110` · `docs/KNOWN-LIMITATIONS.md:26` · `qa/DEFECTS.md:21` · `submission/QA.md:11`, `:23` · `submission/SCRIPT.md:57` · `submission/slides.html:155` |
+| Instructing-note behaviour (31 and j5) | `README.md:20`, `:110` · `docs/KNOWN-LIMITATIONS.md:27` · `qa/DEFECTS.md:21` · `submission/QA.md:11`, `:23` · `submission/SCRIPT.md:57` · `submission/slides.html:155` |
 | Desk-path runs, if you record them | New. Add one sentence to `README.md` after line 110 and to `docs/KNOWN-LIMITATIONS.md:7` saying how many ran through the desk with a human decision. Until then, do not say the desk path was measured. |
-| Baseline comparison, if the baseline lane is run | `README.md:25`, `:110` · `docs/KNOWN-LIMITATIONS.md:9`, `:14` · `submission/QA.md:11` · `submission/slides.html:179` · `submission/brief.html:61` · `qa/DEFECTS.md:10` · `qa/live/README.md:29`. All of these currently say no baseline was run. |
+| Baseline comparison, if the baseline lane is run | `README.md:25`, `:110` · `docs/KNOWN-LIMITATIONS.md:9`, `:15` · `submission/QA.md:11` · `submission/slides.html:179` · `submission/brief.html:61` · `qa/DEFECTS.md:10` · `qa/live/README.md:29`. All of these currently say no baseline was run. |
 | Offline counts (178 tests, 42, 47, 89, 49) | `README.md:98`, `:100` · `submission/DECLARATIONS.md:56–58` · `submission/QA.md:88`, `:91` · `submission/SCRIPT.md:55` · `submission/slides.html:137–139` · `submission/brief.html:45–46`. Correct today; recheck only if tests or cases are added. |
 
 After editing `slides.html` or `brief.html`, regenerate the PDFs with Chrome or Edge from the repository root and check the page counts (6 and 1):
@@ -178,7 +178,7 @@ Nothing in this table may be closed by anyone except the owner named. Twelve ite
 
 | Where | What | Who |
 |---|---|---|
-| `README.md:120`, `docs/KNOWN-LIMITATIONS.md:10`, `qa/DEFECTS.md:13` | Clean clone on the demo laptop itself. Done on Node 24.24.0, macOS (section 5); the handoff notes a slow first start on Windows. | Whoever owns the demo laptop [ANYONE] |
+| `README.md:120`, `docs/KNOWN-LIMITATIONS.md:10–11`, `qa/DEFECTS.md:13` | Clean clone on the demo laptop itself. Done on Node 24.24.0, macOS (section 5); the handoff notes a slow first start on Windows. | Whoever owns the demo laptop [ANYONE] |
 | `qa/reports/live.md:43`, `qa/live/README.md:29`, `qa/DEFECTS.md:10` | No baseline lane. `qa/live/README.md:29` also still says usage and cost "need changes from the runtime owner"; usage and cost are now recorded. Left for the worker who owns `qa/live.ts`. | Baseline worker |
 | `docs/KNOWN-LIMITATIONS.md:3`, `qa/DEFECTS.md:3` | "Written against snapshot `e8efd11`". The content was updated later; the header was not. | Lead, optional |
 
