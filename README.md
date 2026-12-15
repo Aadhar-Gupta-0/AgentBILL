@@ -113,6 +113,16 @@ A fixed join could compute these answers. The harness is what makes it an agent 
 | Approval events                      | The controller's answer is sent as TrueForge's native approval event; the desk links to the native session view to decide there   | [src/forge.ts:477](src/forge.ts#L477)                             |
 | Turn metrics                         | Tokens and cost per run are read from TrueForge's turn metrics                                                                    | [src/forge.ts:553](src/forge.ts#L553)                             |
 
+### Reported back to TrueForge
+
+Three issues filed upstream on 15 Dec 2026 from problems we hit while building this. Each was checked against TrueForge's source and comes with a reproduction. They are filed issues, not merged code; #1765 also has a one-line pull request open, [truefoundry/trueforge#1777](https://github.com/truefoundry/trueforge/pull/1777).
+
+| Issue                                                                              | What we found                                                                                                                                                                                                                                                            |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [truefoundry/trueforge#1764](https://github.com/truefoundry/trueforge/issues/1764) | A model stream that closes mid-answer fails the turn as "Request failed (200) … other side closed", with no retry and without TrueForge's own interrupted-response message. Seen in our Haiku stress run; the issue includes a self-contained repro with a fake provider |
+| [truefoundry/trueforge#1765](https://github.com/truefoundry/trueforge/issues/1765) | The API and SDK reference say `listTurns` returns turns newest first; both stores return them oldest first                                                                                                                                                               |
+| [truefoundry/trueforge#1766](https://github.com/truefoundry/trueforge/issues/1766) | Feature request: a deny that sticks for the turn or session, so a model cannot re-request a payment a human refused. Our client guard does this today ([src/forge.ts:496](src/forge.ts#L496))                                                                            |
+
 ## How it works
 
 |             | Who                                                    | What                                                                                                                                                                                                                                                                                          |

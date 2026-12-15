@@ -42,7 +42,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
   <p class="kicker">AgentBill 2.0 · Forge-a-thon Finale · TrueFoundry × Techfest IIT Bombay</p>
   <div style="margin-top:120px">
     <h1 style="font-size:58px;max-width:1050px">Who verifies what a collections provider actually earned?</h1>
-    <p class="sub">A collections provider bills a success fee on money it says it recovered. The bank, the assignment register and the contract can tell a different story. AgentBill investigates the evidence, code computes the fee, and a human approves the exact mock payment inside TrueForge.</p>
+    <p class="sub">Every month, a lender's collections team gets a success-fee invoice from each recovery agency and checks it by hand. The bank, the assignment register and the contract can tell a different story. AgentBill investigates the evidence, code computes the fee, and a human approves the exact mock payment inside TrueForge.</p>
   </div>
   <div class="step" style="margin-top:44px;max-width:900px">
     <div class="box"><span>The agent</span><b style="font-size:22px">investigates</b></div>
@@ -66,6 +66,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
         <tr><td>E</td><td class="n">₹10,000</td><td>Entire amount pending</td><td class="n">₹0</td><td class="n">₹0</td></tr>
         <tr class="tot"><td>Total</td><td class="n">₹1,50,000</td><td>No credits, nothing paid before</td><td class="n">₹75,000</td><td class="n">₹7,500</td></tr>
       </table>
+      <p style="margin-top:14px;font-size:24px;font-weight:700">Billed ₹15,000. Earned ₹7,500. Half was not earned.</p>
       <p class="note" style="margin-top:12px">Fee per reference = floor((eligible × rate + 50) ÷ 100), counted once per recovery. Bank control: 50,000 + 0 + 20,000 + 25,000 + 0 = ₹95,000 must tie to a separately supplied total, or the run stops.</p>
     </div>
     <div style="flex:.75">
@@ -95,7 +96,6 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <p>The payload must equal the compiled review exactly, is bound to the run by a digest and expires in 15 minutes.</p>
       <p>Deny → zero ledger writes. Allow → exactly one receipt.</p></div>
   </div>
-  <p class="note" style="margin-top:16px">Honest boundary: a fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows.</p>
   <div class="foot"><span>Node 24 · TrueForge server + SDK 0.189.0 · MCP SDK 1.32.2 · SQLite mock ledger</span><span>3 / 6</span></div>
 </section>
 
@@ -169,6 +169,9 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
         <li>The undisputed part can move when the contract allows; the rest becomes an unsent discrepancy draft.</li>
         <li>The only consequence — one mock debit — sits behind native TrueForge approval, and a refusal writes nothing.</li>
       </ul>
+      <div class="box" style="margin-top:14px;padding:12px 16px"><span class="tag g">Reported back to TrueForge</span>
+        <p style="font-size:17px;line-height:1.35;margin:0">Three upstream issues, each with a repro: <a href="https://github.com/truefoundry/trueforge/issues/1764" style="color:#0b6b5c">#1764</a> dropped model stream fails the turn, no retry · <a href="https://github.com/truefoundry/trueforge/issues/1765" style="color:#0b6b5c">#1765</a> <code>listTurns</code> order documented wrong · <a href="https://github.com/truefoundry/trueforge/issues/1766" style="color:#0b6b5c">#1766</a> a deny that sticks</p>
+      </div>
     </div>
     <div>
       <div class="box"><span class="tag">Known limitations</span>
@@ -177,7 +180,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
           <li style="font-size:18px">Replay protection is per run; no cross-run duplicate prevention.</li>
           <li style="font-size:18px">Approval survives a browser reload, not a server restart.</li>
           <li style="font-size:18px">Contract eligibility only: no claim that the provider <i>caused</i> a customer to pay.</li>
-          <li style="font-size:18px">A fixed join solves inputs this small. Stress answers come from a second implementation, not hand working.</li>
+          <li style="font-size:18px">Stress-case answers come from a second implementation, not hand working.</li>
         </ul>
       </div>
     </div>
