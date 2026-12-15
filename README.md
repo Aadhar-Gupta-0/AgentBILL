@@ -166,6 +166,7 @@ node qa/stress/make.mjs                      # regenerate the 1,040 stress cases
 | One-page brief             | [submission/brief.pdf](submission/brief.pdf)                                                                     |
 | Slides, six                | [submission/slides.pdf](submission/slides.pdf)                                                                   |
 | Models, AI tools, reuse    | [submission/DECLARATIONS.md](submission/DECLARATIONS.md)                                                         |
+| TrueForge pull request     | [truefoundry/trueforge#1777](https://github.com/truefoundry/trueforge/pull/1777) · `listTurns` docs fix, open    |
 
 ## How it was built
 

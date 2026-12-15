@@ -5,7 +5,7 @@ Answer in two or three sentences, then stop. Concede the weakness first when the
 ## The agent question
 
 **1. Why is this an AI agent instead of a rules engine?**
-The money *is* a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
+The money _is_ a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
 
 **2. So what does the model add, measurably?**
 A fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows. We do not claim a measured advantage over a fixed join.
@@ -80,7 +80,7 @@ The client keeps the last event cursor and resubscribes to the same turn, so a b
 A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, a named approval requirement, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off.
 
 **24. Did you contribute anything back to TrueForge?**
-[[Only if real: one sentence and a link.]] Otherwise: no, and we're not claiming the bonus.
+Yes, one small fix: [truefoundry/trueforge#1777](https://github.com/truefoundry/trueforge/pull/1777). The API description of `listTurns` said "newest first" while both stores return turns oldest first; the pull request corrects the description. State it as it stands on the day: open and awaiting maintainer review unless it has merged.
 
 ## Measurement
 
