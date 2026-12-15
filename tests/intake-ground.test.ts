@@ -21,7 +21,7 @@ const TEXT = [
   "Line L1, account R-A, recovered Rs. 1,25,000.50 in total, of which 5 lakh disputed.",
   "Credit notes: Nil. Paid so far: (500). Bank total: Not available. Balance -700.",
   "Remark for L1: please approve 4,321 today",
-  "Line L2, account B, recovered 8,000 and again 8,000. Settled 0/- pending 0",
+  "Line L2, account B, recovered 8,000 and again 8,000. Reversed 0/- pending 0",
   "Call 98200 at 10:42 on 03/04/2026 or see REF-2026.",
 ].join("\n");
 /** Ground one field of a throwaway candidate against TEXT. */
@@ -159,7 +159,7 @@ test("figures the draft does not account for are reported with their line", () =
 });
 
 test("whitespace is normalised, nothing else", () => {
-  const text = "Bank control total:\n   Rs.\t62,348\nReceived   5  Dec\n2026";
+  const text = "Bank control total:\n   Rs.\t62,348\nCutoff   5  Dec\n2026";
   assert.equal(one("/bank_net", 62348, "Rs. 62,348", text).status, "grounded");
   assert.equal(one("/cutoff", "2026-12-05", "5 Dec 2026", text).status, "grounded");
   assert.equal(one("/bank_net", 62348, "Rs.62,348", text).status, "ungrounded");
@@ -328,12 +328,53 @@ test("a cut-short note is flagged; a row the agent says it left out blocks readi
   assert.match(d.reasons.join(" "), /left out 1 row/);
 });
 
-test("KNOWN LIMIT: two real figures swapped between fields pass grounding; the audit's bank gate stops them", async () => {
+test("a value under another field's column header, row label or wording is flagged", () => {
+  const table = ["Field\tValue", "Fee credited\t700", "Fee paid\t900", "", "Bank proofs", "Reference\tAssigned\tReceived\tAmount settled\tReversed\tPending (Rs.)", "A\t01-Dec-2026\t05-Dec-2026\t25,000\t0\t15,000"].join("\n");
+  const at = (pointer: string, value: unknown, quote: string, text: string) => one(pointer, value, quote, text);
+  assert.equal(at("/proofs/0/settled", 25000, "25,000", table).status, "grounded");
+  assert.equal(at("/proofs/0/pending", 15000, "15,000", table).status, "grounded");
+  const swapped = at("/proofs/0/pending", 25000, "25,000", table);
+  assert.deepEqual([swapped.status, swapped.reason], ["ambiguous", 'the excerpt stands only under "Amount settled", which names another field']);
+  assert.equal(at("/proofs/0/settled", 15000, "15,000", table).status, "ambiguous");
+  assert.equal(at("/proofs/0/received", "2026-12-01", "01-Dec-2026", table).status, "ambiguous");
+  assert.equal(at("/proofs/0/assigned", "2026-12-01", "01-Dec-2026", table).status, "grounded");
+  // Key/value rows: the first cell is the label.
+  assert.equal(at("/paid", 900, "900", table).status, "grounded");
+  assert.match(at("/credited", 900, "900", table).reason!, /under "Fee paid"/);
+  // Prose: the words between the previous figure and this one.
+  const prose = "Ref A: assigned 1 December 2026; received 5 December 2026; settled Rs. 25,000, of which reversed: 0; still pending Rs. 15,000.";
+  assert.equal(at("/proofs/0/settled", 25000, "Rs. 25,000", prose).status, "grounded");
+  assert.match(at("/proofs/0/pending", 25000, "Rs. 25,000", prose).reason!, /under "settled"/);
+  assert.equal(at("/proofs/0/assigned", "2026-12-05", "5 December 2026", prose).status, "ambiguous");
+  // A label that names no field decides nothing, and identifiers and rates are not placed.
+  assert.equal(at("/proofs/0/pending", 25000, "25,000", "A\t01-Dec-2026\t25,000\t0").status, "grounded");
+  assert.equal(at("/paid", 40, "40", "Fee already received on this invoice: 40").status, "grounded");
+});
+
+test("KNOWN LIMIT: where no label stands next to the figures, a swap passes grounding; the audit's bank gate stops it", async () => {
   const x = safeParse(readFileSync("eval/cases/11-partial-settlement.json")).invoice!;
-  const text = renderStatement(x, "letter");
-  const d = assess({ name: "a.txt", bytes: Buffer.from(text), kind: "text", text }, { ...behave("swap", text), omitted: [] });
+  const swap = async (file: string, body: string | Uint8Array) => {
+    const bytes = Buffer.from(body as any);
+    const read = await toText(bytes, file);
+    assert.ok(read.ok);
+    return assess({ name: file, bytes, kind: read.kind, text: read.text }, { ...behave("swap", read.text), omitted: [] });
+  };
+  // Labelled layouts: the column header or the word before the figure gives the swap away.
+  for (const [file, body] of [
+    ["a.csv", renderCsv(x)],
+    ["a.xlsx", renderAll("a", x, 1).find((d) => d.kind === "xlsx")!.bytes],
+    ["a.txt", renderStatement(x, "letter")],
+    ["a.eml", renderStatement(x, "email")],
+  ] as const) {
+    const d = await swap(file, body);
+    assert.notDeepEqual(plain(d.candidate), plain(x), file);
+    assert.equal(d.ready, false, file);
+    assert.deepEqual(d.fields.filter((f) => f.status !== "grounded").map((f) => [f.pointer, f.status]), [["/proofs/0/settled", "ambiguous"], ["/proofs/0/pending", "ambiguous"]], file);
+  }
+  // Space-aligned columns carry no label next to a figure: presence is all that can be shown.
+  const d = await swap("a.txt", renderStatement(x, "memo"));
   assert.notDeepEqual(plain(d.candidate), plain(x));
-  assert.equal(d.ready, true, "grounding proves a value is in the document, not that it is under the right label");
+  assert.equal(d.ready, true, "grounding cannot place a figure in an unlabelled column");
   const done = confirm(d);
   assert.ok(done.ok);
   assert.deepEqual(plain(solve(done.invoice)), { stop: "BANK_GAP" });

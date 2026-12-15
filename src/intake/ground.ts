@@ -7,7 +7,10 @@
 //   3. for amounts, the document shows the figure at least as often as the draft uses it.
 // Figures in the document that no field accounts for are returned as "leftover": a displaced
 // or skipped value shows up there even when every submitted field passes.
-// What this cannot prove: that a value sits under the right label or in the right row.
+//   4. for amounts and dates, the excerpt does not stand under a column header, row label or
+//      preceding words that name a different field ("Pending", "Assigned"): see LABELS.
+// What this cannot prove: that a value sits in the right row, or under the right label where
+// the document gives no label next to it (space-aligned columns, most PDF text).
 import {
   DATE_PATTERN,
   MAGNITUDE,
@@ -154,6 +157,28 @@ class Source {
     const from = this.map[j - 1] + 1;
     return this.raw.slice(from, from + 12).split("\n")[0];
   }
+  /**
+   * The label that places the value at norm offset i under ANOTHER field, or null.
+   * Tab-separated lines (spreadsheets, CSV): the column header, i.e. the same cell of the top
+   * line of the table, else the row label in the first cell. Other lines: the words between
+   * the previous digit on the line and the value ("settled Rs. 50,000 | pending Rs. 0").
+   */
+  misplaced(i: number, field: string, kind: "amount" | "date"): string | null {
+    const ln = this.line(i);
+    const text = this.textOfLine(ln);
+    const col = this.rawAt(i) - this.starts[ln - 1];
+    if (!text.includes("\t")) return labelVerdict(/[^\d]*$/.exec(text.slice(0, col))![0], field, kind) ?? null;
+    const k = text.slice(0, col).split("\t").length - 1;
+    let top = ln;
+    while (top > 1 && this.textOfLine(top - 1).includes("\t")) top--;
+    const head = top < ln ? this.textOfLine(top).split("\t")[k] : undefined;
+    if (head !== undefined && !/\d/.test(head)) {
+      const v = labelVerdict(head, field, kind);
+      if (v !== undefined) return v;
+    }
+    const first = text.split("\t")[0];
+    return (k >= 1 && !/\d/.test(first) ? labelVerdict(first, field, kind) : undefined) ?? null;
+  }
   textOfLine(line: number) {
     const from = this.starts[line - 1],
       to = this.starts[line] ?? this.raw.length + 1;
@@ -180,6 +205,32 @@ function dateSpans(n: string): Span[] {
 
 const CURRENCY_WORD = /(?:^|[^\p{L}])(?:rs|inr)$/iu;
 type Fit = "whole" | "partial" | "bracketed" | "negated";
+
+/**
+ * Words by which a column header, a row label or the text just before a value names one field.
+ * Deliberately few and literal: a label that names none of these decides nothing.
+ */
+const LABELS: Record<"amount" | "date", [RegExp, string][]> = {
+  amount: [
+    [/settl/i, "settled"],
+    [/revers/i, "reversed"],
+    [/pending|outstanding/i, "pending"],
+    [/claim|amount/i, "amount"],
+    [/credit/i, "credited"],
+    [/\bpaid\b/i, "paid"],
+    [/\bbank\b/i, "bank_net"],
+  ],
+  date: [
+    [/assign/i, "assigned"],
+    [/\breceived\b|receipt date|date of receipt/i, "received"],
+    [/cut-?off/i, "cutoff"],
+  ],
+};
+/** undefined: the label names no field. null: it names this one. Otherwise the label itself. */
+function labelVerdict(label: string, field: string, kind: "amount" | "date"): string | null | undefined {
+  const names = LABELS[kind].filter(([re]) => re.test(label)).map(([, f]) => f);
+  return names.length === 0 ? undefined : names.includes(field) ? null : label.trim().replace(/^[\s|;,:/-]+|[\s|;,:/(-]+$/g, "");
+}
 /** Does the occurrence [i, j) of a figure stand alone, rather than inside a longer figure or word? */
 function figureFit(n: string, i: number, j: number, kind: "amount" | "rate", sameLine: string): Fit {
   const p = n[i - 1],
@@ -365,21 +416,34 @@ export function ground(candidate: unknown, quotes: Record<string, string>, text:
       continue;
     }
     const figure = v !== null && (kind === "amount" || kind === "rate") && /\d/.test(q);
-    const fits = hits.map((i): { i: number; fit: Fit | "note" | "date" } => {
+    const field = l.pointer.slice(l.pointer.lastIndexOf("/") + 1);
+    let under = "";
+    const fits = hits.map((i): { i: number; fit: Fit | "note" | "date" | "misplaced" } => {
       const j = i + q.length;
       if (inside(noteSpans, i, j)) return { i, fit: "note" };
+      let fit: Fit;
       if (figure) {
         if (overlaps(dates, i, j)) return { i, fit: "date" };
-        return { i, fit: figureFit(n, i, j, kind as "amount" | "rate", src.after(j)) };
+        fit = figureFit(n, i, j, kind as "amount" | "rate", src.after(j));
+      } else {
+        fit = wordFit(n, i, j, kind === "token" || kind === "date");
+        if (fit === "whole" && v === true && negated(n, i)) return { i, fit: "negated" };
       }
-      const fit = wordFit(n, i, j, kind === "token" || kind === "date");
-      if (fit === "whole" && v === true && negated(n, i)) return { i, fit: "negated" };
+      if (fit === "whole" && v !== null && (kind === "amount" || kind === "date")) {
+        const label = src.misplaced(i, field, kind);
+        if (label !== null) {
+          under = label;
+          return { i, fit: "misplaced" };
+        }
+      }
       return { i, fit };
     });
     let usable = fits.filter((f) => f.fit === "whole");
     if (!usable.length) {
       const seen = new Set(fits.map((f) => f.fit));
       if (seen.has("bracketed")) set(l, "ambiguous", "the figure stands in brackets, which may mean negative", fits[0].i);
+      else if (seen.has("misplaced"))
+        set(l, "ambiguous", `the excerpt stands only under "${under.slice(0, 40)}", which names another field`, fits.find((f) => f.fit === "misplaced")!.i);
       else if (seen.has("negated")) set(l, "ungrounded", "the document negates this phrase");
       else if (seen.has("note")) set(l, "ungrounded", "the excerpt occurs only inside a vendor note, which is never a source of values");
       else if (seen.has("date")) set(l, "ungrounded", "the excerpt occurs only as part of a date or time");
