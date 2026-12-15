@@ -1,12 +1,14 @@
 // Seeded generator for the stress suite. Builds structurally valid invoices that
 // exercise every row reason, action and stop code, then labels each one with the second
 // implementation in oracle.mjs. It never imports the product.
-//   node qa/stress/make.mjs [count=1040] [seed=20261215]
+//   node qa/stress/make.mjs [count=1040] [seed=20261215] [dir=qa/stress]
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { answer } from "./oracle.mjs";
 
 const here = import.meta.dirname;
+// Another count and seed can be written to its own suite directory, leaving qa/stress as is.
+const dest = process.argv[4] ? resolve(process.argv[4]) : here;
 const count = Number(process.argv[2] ?? 1040);
 let state = Number(process.argv[3] ?? 20261215) >>> 0;
 // mulberry32
@@ -268,8 +270,8 @@ function build(kind, n) {
   return x;
 }
 
-rmSync(join(here, "cases"), { recursive: true, force: true });
-mkdirSync(join(here, "cases"), { recursive: true });
+rmSync(join(dest, "cases"), { recursive: true, force: true });
+mkdirSync(join(dest, "cases"), { recursive: true });
 const expected = {},
   tally = {};
 for (let n = 1, made = 0; made < count; n++) {
@@ -279,13 +281,13 @@ for (let n = 1, made = 0; made < count; n++) {
   if (out.stop === "FORMAT") continue; // FORMAT never reaches a model; it is covered offline in qa/blind
   made++;
   const name = `s${String(made).padStart(4, "0")}.json`;
-  writeFileSync(join(here, "cases", name), raw);
+  writeFileSync(join(dest, "cases", name), raw);
   expected[name] = out;
   const label = out.stop ?? out.action;
   tally[label] = (tally[label] ?? 0) + 1;
 }
 writeFileSync(
-  join(here, "expected.json"),
+  join(dest, "expected.json"),
   JSON.stringify(expected, null, 2) + "\n",
 );
 console.log(count, "cases", JSON.stringify(tally));

@@ -8,7 +8,7 @@ Answer in two or three sentences, then stop. Concede the weakness first when the
 The money *is* a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
 
 **2. So what does the model add, measurably?**
-A fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows. We do not claim a measured advantage over a fixed join.
+It reads selectively, and you saw it on your own files: adjustment detail only for the flagged references, with every exception explained from its source (the stress-run count is in the README). On inputs this small a fixed join would compute the same numbers. That is by design, because the money is code. We have not run a full-fetch baseline, so we don't claim a cost advantage over one.
 
 **3. Doesn't `compile_review` just hand the agent the answer?**
 It hands back the answer only after the code has seen that the required records were actually read. If the agent skipped something, it gets a list of missing evidence — twice at most, then the run is INCOMPLETE.
@@ -80,7 +80,12 @@ The client keeps the last event cursor and resubscribes to the same turn, so a b
 A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, a named approval requirement, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off.
 
 **24. Did you contribute anything back to TrueForge?**
-[[Only if real: one sentence and a link.]] Otherwise: no, and we're not claiming the bonus.
+Yes: three issues filed on truefoundry/trueforge on 15 Dec, each checked against the source and with a reproduction. They are filed issues, not merged code.
+- #1764: a model stream that closes mid-answer fails the turn as "Request failed (200)", with no retry. We saw it in the stress run.
+- #1765: the API reference says turns are listed newest first, but they come back oldest first.
+- #1766: a deny that sticks, so a model can't re-request a refused payment. Our client enforces this today.
+
+Links are in the README under "Reported back to TrueForge".
 
 ## Measurement
 
@@ -114,7 +119,7 @@ It's sized so a judge can verify every rupee by hand in a couple of minutes. The
 Not to pay unattended — and it never does. What it offers is a reconstructable trail and a human decision on an exact amount. Whether that saves a controller time is a usefulness claim we haven't tested with users.
 
 **34. What did AI write here?**
-Claude Code with Claude Opus 5.5 was the only AI tool: coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. [[Round 1 reuse as declared.]] Details are in DECLARATIONS.md.
+Claude Code with Claude Opus 5.5 was the only AI tool: coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. Round 1 was a different product, a VS Code coding agent; no code, cases or documents were carried over. Details are in DECLARATIONS.md.
 
 **35. What would you improve with another week?**
 Real separate sources with authentication for bank and assignment data; cross-run duplicate control on the ledger; restart-safe approvals; and a larger set of live runs on fresh inputs.
@@ -124,3 +129,6 @@ We tell the organizer and show nothing fake. The scripted provider is a test fix
 
 **37. A judge deletes a field — what happens?**
 The desk rejects the file at upload with FORMAT and the exact location of the missing key, for example `/proofs/0/pending`. No session starts and nothing is paid. That is a safe flag, and it is the correct answer for that input. To test missing evidence instead, keep the key and set its value to `null`.
+
+**38. Do you score or rate the vendor?**
+Not the vendor itself: there is one synthetic vendor and no history across invoices. We grade every claimed account and every invoice instead. Each account is FULL or PARTIAL, which earns a fee on the net recovered, or EARLY, LATE, PENDING or REVERSED, which earn nothing. The invoice gets REVIEW, HOLD, NO_PAY or a named STOP. The closest thing to a vendor score is earned against billed on this invoice: the demo invoice billed ₹15,000 and earned ₹7,500. A per-agency scorecard, meaning the dispute rate across months, is the natural next step. It needs history across runs, which we deliberately don't keep yet.

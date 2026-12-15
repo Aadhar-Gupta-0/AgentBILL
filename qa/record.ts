@@ -8,6 +8,9 @@
 // Default is the scripted protocol provider (mode "fixture"), which costs nothing and
 // proves wiring only. --live uses MODEL_BASE_URL / MODEL_ID / MODEL_API_KEY exactly as
 // npm run live:ui does, with no fallback. The key is never written to the record.
+// --live refuses the finale gateway unless --organizer-credits is passed. With
+// MODEL_PROVIDER=anthropic it uses TrueForge's built-in Anthropic provider instead
+// (MODEL_ID and MODEL_API_KEY only) and labels each record "anthropic/<model id>".
 // Decisions are sent through the SDK's native approval event (decisionSource "scripted").
 // For the judged demo use the TrueForge UI instead and fill qa/live/TEMPLATE.json by hand.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -52,14 +55,43 @@ if (
   throw Error(
     "Usage: node qa/record.ts [--live] [--decision allow|deny|mixed] [--parallel | --concurrency N] [--resume] [--max-usd X] [--out dir] <suite> <case.json> [...]",
   );
-const { MODEL_BASE_URL: url, MODEL_ID: id, MODEL_API_KEY: key } = process.env;
+const organizerCredits = flag("--organizer-credits");
+const {
+  MODEL_PROVIDER: kind = "custom",
+  MODEL_BASE_URL: url,
+  MODEL_ID: id,
+  MODEL_API_KEY: key,
+  MODEL_PARAMS: rawParams,
+} = process.env;
+// The finale gateway's credit cannot be topped up, so a bulk run never spends it by accident.
+const ORGANIZER_GATEWAY = "iitb-trueforge.truefoundry.cloud";
+let params: Record<string, unknown> | undefined;
 if (live) {
-  if (!url || !id || !key)
-    throw Error("--live needs MODEL_BASE_URL, MODEL_ID and MODEL_API_KEY");
-  if (new URL(url).protocol !== "https:")
+  if (kind !== "custom" && kind !== "anthropic")
+    throw Error('MODEL_PROVIDER must be "custom" or "anthropic"');
+  if (!id || !key || (kind === "custom" && !url))
+    throw Error(
+      "--live needs MODEL_ID and MODEL_API_KEY, plus MODEL_BASE_URL unless MODEL_PROVIDER=anthropic",
+    );
+  if (kind === "custom" && new URL(url!).protocol !== "https:")
     throw Error("Live provider must use HTTPS");
+  if (
+    kind === "custom" &&
+    new URL(url!).hostname === ORGANIZER_GATEWAY &&
+    !organizerCredits
+  )
+    throw Error(
+      "Refusing to spend organizer gateway credits. Pass --organizer-credits to allow it (team lead only).",
+    );
+  if (rawParams) {
+    params = JSON.parse(rawParams);
+    if (!params || typeof params !== "object" || Array.isArray(params))
+      throw Error("MODEL_PARAMS must be a JSON object");
+  }
   console.log(
-    "LIVE MODEL RUN. This spends competition credits. Only the team lead may run it.",
+    kind === "anthropic"
+      ? "LIVE MODEL RUN through TrueForge's Anthropic provider. This bills the owner of MODEL_API_KEY, not the organizer gateway."
+      : "LIVE MODEL RUN. This spends competition credits. Only the team lead may run it.",
   );
 }
 const rt = await runtime(!live);
@@ -68,7 +100,15 @@ const fake = live
   : await (await import("../tests/provider.ts")).provider();
 const model = fake
   ? { url: fake.url, id: "fixture", key: "fixture" }
-  : { url: url!, id: id!, key: key! };
+  : {
+      url: url ?? "",
+      id: id!,
+      key: key!,
+      provider: kind as "custom" | "anthropic",
+      params,
+    };
+// Records made off the organizer route say so in the model label.
+const label = kind === "anthropic" ? "anthropic/" + id : id!;
 
 async function one(name: string): Promise<RecordedRun> {
   const path = join(suiteDir, "cases", name);
@@ -79,7 +119,7 @@ async function one(name: string): Promise<RecordedRun> {
     inputSha256: inputDigest(path),
     mode: live ? ("live" as const) : ("fixture" as const),
     lane: "adaptive" as const,
-    model: live ? id! : "fixture (scripted provider, tests/provider.ts)",
+    model: live ? label : "fixture (scripted provider, tests/provider.ts)",
     operatorInterventions: 0,
   };
   const loaded = safeLoad(path);

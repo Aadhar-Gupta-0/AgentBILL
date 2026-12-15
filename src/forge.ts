@@ -56,6 +56,11 @@ export type ModelConfig = {
   key: string;
   id: string;
   /**
+   * "custom" (default) registers url as an OpenAI-compatible provider. "anthropic" registers
+   * TrueForge's built-in Anthropic provider with the same key and model id; url is unused.
+   */
+  provider?: "custom" | "anthropic";
+  /**
    * Caller's provider parameters (MODEL_PARAMS), applied over defaultParams() by run().
    * A key set to null removes it, e.g. {"temperature":null} for a model that rejects it.
    */
@@ -115,30 +120,41 @@ function providerFor(client: TrueForge, model: ModelConfig) {
   let cache = providers.get(client);
   if (!cache) providers.set(client, (cache = new Map()));
   const key = createHash("sha256")
-    .update(JSON.stringify([model.url, model.id, model.key]))
+    .update(
+      JSON.stringify([model.provider ?? "custom", model.url, model.id, model.key]),
+    )
     .digest("hex");
   let fqn = cache.get(key);
   if (!fqn) {
     const suffix = randomBytes(4).toString("hex");
     const provider = "provider-" + suffix,
       name = "agentbill-" + suffix;
-    fqn = client.settings.modelProviders
-      .create({
-        manifest: {
-          type: "custom",
-          name: provider,
-          baseUrl: model.url,
-          auth: { apiKey: model.key },
-          models: [
-            {
-              name,
-              modelId: model.id,
-              properties: { contextLength: 64000, maxOutputTokens: 4096 },
-            },
-          ],
-        },
-      })
-      .then(() => provider + "/" + name);
+    const models = [
+      {
+        name,
+        modelId: model.id,
+        properties: { contextLength: 64000, maxOutputTokens: 4096 },
+      },
+    ];
+    fqn =
+      model.provider === "anthropic"
+        ? // TrueForge names a built-in provider itself, so the name comes from its reply.
+          client.settings.modelProviders
+            .createOrUpdate({
+              manifest: { type: "anthropic", auth: { apiKey: model.key }, models },
+            })
+            .then((r) => r.data.name + "/" + name)
+        : client.settings.modelProviders
+            .create({
+              manifest: {
+                type: "custom",
+                name: provider,
+                baseUrl: model.url,
+                auth: { apiKey: model.key },
+                models,
+              },
+            })
+            .then(() => provider + "/" + name);
     cache.set(key, fqn);
     fqn.catch(() => cache.delete(key));
   }
