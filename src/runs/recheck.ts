@@ -1,9 +1,9 @@
-// Shell around src/monthend.ts: turns uploaded bytes and the mock ledger into
+// Shell around src/recheck.ts: turns uploaded bytes and the mock ledger into
 // the plain data the pure re-check takes. The ledger is opened read-only and
 // closed again; nothing here can write a receipt.
 import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import type { EvidenceFile, LedgerReceipt } from "../monthend.ts";
+import type { EvidenceFile, LedgerReceipt } from "../recheck.ts";
 import { safeParse } from "./intake.ts";
 
 /** One later evidence file, validated exactly like an invoice upload. */
@@ -15,12 +15,12 @@ export function evidenceFile(
   return { name, for_invoice, loaded: safeParse(bytes) };
 }
 
-/** Whole-request limit for a month-end upload, and the most files in one. */
+/** Whole-request limit for a re-check upload, and the most files in one. */
 export const UPLOAD_LIMIT = 1 << 20;
 export const UPLOAD_FILES = 64;
 
 /**
- * The month-end upload envelope: a JSON array of { name, text, invoice? }.
+ * The re-check upload envelope: a JSON array of { name, text, invoice? }.
  * `text` is the later evidence file exactly as it is on disk, so duplicate
  * keys and non-integer numbers are still caught by safeParse. A bad envelope
  * returns the pointer of the first fault. A bad file inside a good envelope

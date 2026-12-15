@@ -10,9 +10,9 @@ import type {
   Snapshot,
   State,
 } from "./types.ts";
-// Month-end re-check (additive): plain records of finished runs.
-import { digestOf, type LedgerReceipt, type RunRecord } from "../monthend.ts";
-import { readLedger, receiptsOf } from "./monthend.ts";
+// Re-check against later evidence (additive): plain records of finished runs.
+import { digestOf, type LedgerReceipt, type RunRecord } from "../recheck.ts";
+import { readLedger, receiptsOf } from "./recheck.ts";
 
 type Entry = {
   id: string;
@@ -188,7 +188,7 @@ export class Runs {
     if (this.entries.size < this.maxKept) return;
     for (const [id, e] of this.entries) {
       if (!e.ended) continue;
-      this.keep(e); // month-end re-check: the plain record outlives the entry
+      this.keep(e); // re-check: the plain record outlives the entry
       e.audit.db.close();
       this.entries.delete(id);
       if (this.entries.size < this.maxKept) return;
@@ -272,10 +272,10 @@ export class Runs {
       error,
     };
   }
-  // ---- Month-end re-check (additive) -------------------------------------
+  // ---- Re-check against later evidence (additive) -------------------------------------
   // Detached, plain copies of what each finished run decided: validated input,
   // input digest, compiled result, the human decision and the receipt rows.
-  // src/monthend.ts gets these and nothing else, so it cannot reach a ledger.
+  // src/recheck.ts gets these and nothing else, so it cannot reach a ledger.
   private kept = new Map<string, RunRecord>();
   private keptReceipts: LedgerReceipt[] = [];
   private since = new Date().toISOString();
@@ -313,7 +313,7 @@ export class Runs {
   // because they are still in flight. `earlier` counts receipts a shared
   // ledger file holds from before this store existed: their runs are gone,
   // so they are outside the scope and are reported as a count, not hidden.
-  monthEnd(): {
+  recheckScope(): {
     runs: RunRecord[];
     receipts: LedgerReceipt[];
     open: number;

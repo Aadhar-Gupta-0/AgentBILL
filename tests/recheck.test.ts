@@ -1,6 +1,6 @@
-// Month-end re-check. Offline: no model is called anywhere in this file. Expected
+// Re-check against later evidence. Offline: no model is called anywhere in this file. Expected
 // figures are literals worked by hand from docs/JUDGE-RUBRIC.md (see
-// qa/monthend/README.md for the arithmetic), never the function's own output.
+// qa/recheck/README.md for the arithmetic), never the function's own output.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Invoice } from "../src/policy.ts";
 import { LIMIT, safeLoad, safeParse } from "../src/runs/intake.ts";
-import { evidenceFile, parseUpload, readLedger } from "../src/runs/monthend.ts";
+import { evidenceFile, parseUpload, readLedger } from "../src/runs/recheck.ts";
 import {
   crossInvoiceDuplicates,
   digestOf,
@@ -26,8 +26,8 @@ import {
   type Outcome,
   type Report,
   type RunRecord,
-} from "../src/monthend.ts";
-import { gather } from "../qa/monthend.ts";
+} from "../src/recheck.ts";
+import { gather } from "../qa/recheck.ts";
 
 // Every invoice in this file goes through the product's own safeParse.
 const valid = (x: unknown): Invoice => {
@@ -112,13 +112,13 @@ function one(
   return { report, line: report.invoices[0] };
 }
 
-/* ---------- the worked month in qa/monthend ---------- */
+/* ---------- the worked set in qa/recheck ---------- */
 
-const month = () =>
-  gather({ runs: "qa/monthend/runs", evidence: "qa/monthend/evidence" });
+const worked = () =>
+  gather({ runs: "qa/recheck/runs", evidence: "qa/recheck/evidence" });
 
-test("the fixture month produces exactly the hand-worked figures", () => {
-  const { input, notes } = month();
+test("the fixture set produces exactly the hand-worked figures", () => {
+  const { input, notes } = worked();
   assert.deepEqual(notes, []);
   const r = recheck(input);
   assert.deepEqual(r.summary, {
@@ -141,14 +141,14 @@ test("the fixture month produces exactly the hand-worked figures", () => {
   });
   // invoice, status, posted, original due, later due, clawback, top-up
   const want: [string, string, number, number, number | null, number | null, number | null][] = [
-    ["ME-01", "CHANGED", 7500, 7500, 2500, 5000, 0],
-    ["ME-02", "CHANGED", 7500, 7500, 9000, 0, 1500],
-    ["ME-03", "UNCHANGED", 5000, 5000, 5000, 0, 0],
-    ["ME-04", "NOT_RECHECKED", 0, 5000, null, null, null],
-    ["ME-05", "CHANGED", 0, 4200, 6000, 0, 6000],
-    ["ME-06", "CHANGED", 0, 4000, 0, 0, 0],
-    ["ME-07", "MISMATCHED", 6000, 6000, null, null, null],
-    ["ME-08", "NOT_RECHECKED", 16000, 8000, null, null, null],
+    ["RC-01", "CHANGED", 7500, 7500, 2500, 5000, 0],
+    ["RC-02", "CHANGED", 7500, 7500, 9000, 0, 1500],
+    ["RC-03", "UNCHANGED", 5000, 5000, 5000, 0, 0],
+    ["RC-04", "NOT_RECHECKED", 0, 5000, null, null, null],
+    ["RC-05", "CHANGED", 0, 4200, 6000, 0, 6000],
+    ["RC-06", "CHANGED", 0, 4000, 0, 0, 0],
+    ["RC-07", "MISMATCHED", 6000, 6000, null, null, null],
+    ["RC-08", "NOT_RECHECKED", 16000, 8000, null, null, null],
   ];
   assert.deepEqual(
     r.invoices.map((l) => [
@@ -163,8 +163,8 @@ test("the fixture month produces exactly the hand-worked figures", () => {
     want,
   );
   const by = (id: string) => r.invoices.find((l) => l.invoice === id)!;
-  // ME-01: the clawback is the fee on the one ref that bounced.
-  assert.deepEqual(by("ME-01").rows, [
+  // RC-01: the clawback is the fee on the one ref that bounced.
+  assert.deepEqual(by("RC-01").rows, [
     {
       ref: "R1-A",
       old: { reason: "FULL", base: 50000, fee: 5000 },
@@ -172,7 +172,7 @@ test("the fixture month produces exactly the hand-worked figures", () => {
       fee_delta: -5000,
     },
   ]);
-  assert.deepEqual(by("ME-01").later, {
+  assert.deepEqual(by("RC-01").later, {
     rows: {
       "R1-A": ["REVERSED", 0, 0, 0],
       "R1-B": ["REVERSED", 0, 0, 0],
@@ -187,8 +187,8 @@ test("the fixture month produces exactly the hand-worked figures", () => {
     dispute: 12500,
     action: "REVIEW",
   });
-  // ME-02: the pending 15,000 cleared, so its fee went from 2,500 to 4,000.
-  assert.deepEqual(by("ME-02").rows, [
+  // RC-02: the pending 15,000 cleared, so its fee went from 2,500 to 4,000.
+  assert.deepEqual(by("RC-02").rows, [
     {
       ref: "R2-B",
       old: { reason: "PARTIAL", base: 25000, fee: 2500 },
@@ -196,34 +196,34 @@ test("the fixture month produces exactly the hand-worked figures", () => {
       fee_delta: 1500,
     },
   ]);
-  assert.equal(by("ME-03").evidence!.identical, true);
-  // ME-05 was HOLD (nothing payable), and now clears: the whole later due is offered.
-  assert.equal((by("ME-05").original as { action: string }).action, "HOLD");
-  assert.equal((by("ME-05").later as { action: string }).action, "REVIEW");
-  assert.equal(by("ME-05").baseline, 0);
-  // ME-06 was denied: nothing was posted, so there is nothing to claw back.
-  assert.equal(by("ME-06").decision, "denied");
-  assert.equal((by("ME-06").later as { action: string }).action, "NO_PAY");
-  assert.equal(by("ME-07").pointer, "/claims/0/amount");
-  assert.equal(by("ME-07").reason, "IMMUTABLE_CHANGED");
-  assert.equal(by("ME-04").reason, "NO_EVIDENCE");
+  assert.equal(by("RC-03").evidence!.identical, true);
+  // RC-05 was HOLD (nothing payable), and now clears: the whole later due is offered.
+  assert.equal((by("RC-05").original as { action: string }).action, "HOLD");
+  assert.equal((by("RC-05").later as { action: string }).action, "REVIEW");
+  assert.equal(by("RC-05").baseline, 0);
+  // RC-06 was denied: nothing was posted, so there is nothing to claw back.
+  assert.equal(by("RC-06").decision, "denied");
+  assert.equal((by("RC-06").later as { action: string }).action, "NO_PAY");
+  assert.equal(by("RC-07").pointer, "/claims/0/amount");
+  assert.equal(by("RC-07").reason, "IMMUTABLE_CHANGED");
+  assert.equal(by("RC-04").reason, "NO_EVIDENCE");
   assert.deepEqual(r.evidence_problems, [
-    { file: "ME-04-later.json", code: "UNKNOWN_INVOICE", pointer: "/invoice", invoice: "ME-40", run: null },
-    { file: "ME-07-later.json", code: "IMMUTABLE_CHANGED", pointer: "/claims/0/amount", invoice: "ME-07", run: "RUN-ME-07" },
+    { file: "RC-04-later.json", code: "UNKNOWN_INVOICE", pointer: "/invoice", invoice: "RC-40", run: null },
+    { file: "RC-07-later.json", code: "IMMUTABLE_CHANGED", pointer: "/claims/0/amount", invoice: "RC-07", run: "RUN-RC-07" },
   ]);
   assert.equal(r.duplicates.length, 1);
   assert.equal(r.duplicates[0].ref, "X-77");
-  assert.deepEqual(r.duplicates[0].invoices, ["ME-07", "ME-08"]);
+  assert.deepEqual(r.duplicates[0].invoices, ["RC-07", "RC-08"]);
   assert.deepEqual(
     r.duplicates[0].occurrences.map((o) => [o.invoice, o.lines, o.fee, o.receipt?.amount]),
     [
-      ["ME-07", [{ id: "L1", amount: 60000 }], 6000, 6000],
-      ["ME-08", [{ id: "L1", amount: 60000 }], 6000, 8000],
+      ["RC-07", [{ id: "L1", amount: 60000 }], 6000, 6000],
+      ["RC-08", [{ id: "L1", amount: 60000 }], 6000, 8000],
     ],
   );
   assert.deepEqual(r.duplicates[0].paid_first, {
-    invoice: "ME-07",
-    run: "RUN-ME-07",
+    invoice: "RC-07",
+    run: "RUN-RC-07",
     posted: "2026-12-12T10:00:00.000Z",
   });
   // Six receipts against six approvals: the count ties by coincidence, the runs do not.
@@ -232,14 +232,14 @@ test("the fixture month produces exactly the hand-worked figures", () => {
   assert.deepEqual(
     r.tieout.findings.map((f) => [f.code, f.invoice, f.expected, f.actual]),
     [
-      ["APPROVED_NO_RECEIPT", "ME-04", 5000, null],
-      ["DUPLICATE_RECEIPT", "ME-08", 1, 2],
+      ["APPROVED_NO_RECEIPT", "RC-04", 5000, null],
+      ["DUPLICATE_RECEIPT", "RC-08", 1, 2],
     ],
   );
 });
 
 test("the markdown report states the same figures and is stable", () => {
-  const { input } = month();
+  const { input } = worked();
   const md = renderMarkdown(recheck(input));
   for (const s of [
     "| Invoices in scope | 8 |",
@@ -252,14 +252,14 @@ test("the markdown report states the same figures and is stable", () => {
     "| Top-up candidates, total | ₹7,500 |",
     "| Refs billed on more than one invoice | 1 |",
     "| Ledger tie-out | FAIL (2 findings) |",
-    "Clawback total ₹5,000 = ME-01 ₹5,000. Top-up total ₹7,500 = ME-02 ₹1,500 + ME-05 ₹6,000.",
+    "Clawback total ₹5,000 = RC-01 ₹5,000. Top-up total ₹7,500 = RC-02 ₹1,500 + RC-05 ₹6,000.",
     "| R1-A | FULL | ₹5,000 | REVERSED | ₹0 | −₹5,000 |",
     "Clawback candidate = max(0, posted ₹7,500 − later due ₹2,500) = ₹5,000.",
     "Top-up candidate = max(0, later due ₹9,000 − baseline ₹7,500) = ₹1,500.",
-    "| ME-07-later.json | IMMUTABLE_CHANGED | /claims/0/amount | ME-07 | RUN-ME-07 |",
-    "**X-77** is billed on 2 invoices (ME-07, ME-08). Paid first: ME-07",
-    "| APPROVED_NO_RECEIPT | ME-04 |",
-    "| DUPLICATE_RECEIPT | ME-08 |",
+    "| RC-07-later.json | IMMUTABLE_CHANGED | /claims/0/amount | RC-07 | RUN-RC-07 |",
+    "**X-77** is billed on 2 invoices (RC-07, RC-08). Paid first: RC-07",
+    "| APPROVED_NO_RECEIPT | RC-04 |",
+    "| DUPLICATE_RECEIPT | RC-08 |",
   ])
     assert.ok(md.includes(s), "markdown must contain: " + s);
   // Same data in any order gives the same report and the same text.
@@ -795,13 +795,13 @@ test("each tie-out failure is its own named finding", () => {
 /* ---------- the re-check cannot write to the ledger ---------- */
 
 test("the core imports no ledger, file or network module", () => {
-  const src = readFileSync("src/monthend.ts", "utf8");
+  const src = readFileSync("src/recheck.ts", "utf8");
   const imports = [...src.matchAll(/^import\s+(type\s+)?[^;]*?from\s+"([^"]+)";/gms)].map((m) => m[2]);
   assert.deepEqual(imports.sort(), ["./policy.ts", "node:crypto", "node:util"]);
   assert.ok(!/\bimport\s*\(/.test(src), "no dynamic import");
   assert.ok(!/require\s*\(/.test(src), "no require");
   for (const word of ["DatabaseSync", "sqlite", "INSERT", "UPDATE ", "DELETE", ".post(", "fetch(", "writeFile"])
-    assert.ok(!src.includes(word), "src/monthend.ts must not mention " + word);
+    assert.ok(!src.includes(word), "src/recheck.ts must not mention " + word);
 });
 
 test("the core works on frozen plain data and changes none of it", () => {
@@ -812,7 +812,7 @@ test("the core works on frozen plain data and changes none of it", () => {
     }
     return v;
   };
-  const { input } = month();
+  const { input } = worked();
   const before = JSON.stringify(input);
   const frozen = freeze(JSON.parse(before)) as typeof input;
   const report = recheck(frozen);
@@ -823,7 +823,7 @@ test("the core works on frozen plain data and changes none of it", () => {
 });
 
 test("the ledger is read through a read-only connection", () => {
-  const dir = mkdtempSync(join(tmpdir(), "ab-monthend-"));
+  const dir = mkdtempSync(join(tmpdir(), "ab-recheck-"));
   const path = join(dir, "ledger.db");
   try {
     const db = new DatabaseSync(path);
@@ -842,11 +842,11 @@ test("the ledger is read through a read-only connection", () => {
     assert.throws(() => ro.exec("DELETE FROM receipts"), /readonly/i);
     assert.throws(() => ro.prepare("INSERT INTO receipts VALUES(?,?,?,?,?,?,?)").run("r2", "X", "d2", "RC2", 1, "M", "p"), /readonly/i);
     ro.close();
-    const shell = readFileSync("src/runs/monthend.ts", "utf8");
+    const shell = readFileSync("src/runs/recheck.ts", "utf8");
     assert.match(shell, /new DatabaseSync\(path, \{ readOnly: true \}\)/);
     assert.equal(shell.match(/new DatabaseSync\(/g)!.length, 1);
     for (const word of ["INSERT", "UPDATE ", "DELETE", ".exec(", "audit.ts"])
-      assert.ok(!shell.includes(word), "src/runs/monthend.ts must not mention " + word);
+      assert.ok(!shell.includes(word), "src/runs/recheck.ts must not mention " + word);
     // No ledger file yet, or a private in-memory ledger: nothing to read, no file created.
     assert.deepEqual(readLedger(join(dir, "absent.db")), []);
     assert.deepEqual(readLedger(":memory:"), []);
@@ -896,30 +896,30 @@ test("the upload envelope is strict and keeps each file's own checks", () => {
 
 /* ---------- command line ---------- */
 
-test("the CLI prints the markdown report for the fixture month without a server", async () => {
+test("the CLI prints the markdown report for the fixture set without a server", async () => {
   const { execFileSync } = await import("node:child_process");
   const cli = (...args: string[]) =>
-    execFileSync(process.execPath, ["qa/monthend.ts", ...args], { encoding: "utf8" });
-  const out = cli("--runs", "qa/monthend/runs", "--evidence", "qa/monthend/evidence");
-  assert.ok(out.startsWith("# Month-end re-check\n"));
+    execFileSync(process.execPath, ["qa/recheck.ts", ...args], { encoding: "utf8" });
+  const out = cli("--runs", "qa/recheck/runs", "--evidence", "qa/recheck/evidence");
+  assert.ok(out.startsWith("# Re-check against later evidence\n"));
   assert.ok(out.includes("| Clawback candidates, total | ₹5,000 |"));
   assert.ok(out.includes("| Top-up candidates, total | ₹7,500 |"));
-  assert.equal(out, cli("--runs", "qa/monthend/runs", "--evidence", "qa/monthend/evidence"));
-  const json = JSON.parse(cli("--runs", "qa/monthend/runs", "--evidence", "qa/monthend/evidence", "--json"));
-  assert.deepEqual(json.report, recheck(month().input));
+  assert.equal(out, cli("--runs", "qa/recheck/runs", "--evidence", "qa/recheck/evidence"));
+  const json = JSON.parse(cli("--runs", "qa/recheck/runs", "--evidence", "qa/recheck/evidence", "--json"));
+  assert.deepEqual(json.report, recheck(worked().input));
   // A missing argument is a usage error, not a report.
-  assert.throws(() => execFileSync(process.execPath, ["qa/monthend.ts", "--runs", "qa/monthend/runs"], { stdio: "pipe" }), /Usage/);
+  assert.throws(() => execFileSync(process.execPath, ["qa/recheck.ts", "--runs", "qa/recheck/runs"], { stdio: "pipe" }), /Usage/);
 });
 
 test("a folder of plain cases is in scope as audited-but-unpaid unless told otherwise", () => {
-  const plain = gather({ runs: "eval/cases", evidence: "qa/monthend/evidence" });
+  const plain = gather({ runs: "eval/cases", evidence: "qa/recheck/evidence" });
   // eval/expected.json answers FORMAT for cases 32, 33, 34 and 41: left out, with a note each.
   assert.equal(plain.input.runs.length, 38);
   assert.equal(plain.notes.filter((n) => n.startsWith("Left out of scope")).length, 4);
   assert.ok(plain.notes.some((n) => /treated as audited but never paid/.test(n)));
   assert.deepEqual(plain.input.receipts, []);
   assert.ok(plain.input.runs.every((r) => r.decision === "none"));
-  const paid = gather({ runs: "eval/cases", evidence: "qa/monthend/evidence", assumePaid: true });
+  const paid = gather({ runs: "eval/cases", evidence: "qa/recheck/evidence", assumePaid: true });
   assert.ok(paid.notes.some((n) => n.startsWith("Assumption (--assume-paid)")));
   const reviews = paid.input.runs.filter((r) => r.result && "action" in r.result && r.result.action === "REVIEW");
   assert.equal(paid.input.receipts.length, reviews.length);

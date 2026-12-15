@@ -1,4 +1,4 @@
-// Month-end re-check: the store records, the two API routes and the desk view.
+// Re-check against later evidence: the store records, the two API routes and the desk view.
 // The runner here is a labeled test double. Nothing in this file is a model
 // result or a TrueForge session.
 import { test, after } from "node:test";
@@ -14,10 +14,10 @@ import { createApp } from "../src/server.ts";
 import { Runs } from "../src/runs/store.ts";
 import { LIMIT, safeLoad } from "../src/runs/intake.ts";
 import { refsOf } from "../src/policy.ts";
-import { digestOf, recheck } from "../src/monthend.ts";
+import { digestOf, recheck } from "../src/recheck.ts";
 import type { Runner } from "../src/runs/types.ts";
-import { gather } from "../qa/monthend.ts";
-import { renderMonthEnd } from "../desk/monthend-view.js";
+import { gather } from "../qa/recheck.ts";
+import { renderRecheck } from "../desk/recheck-view.js";
 
 const raw = (name: string) => readFileSync("eval/cases/" + name + ".json");
 const invoice = (name: string) => safeLoad("eval/cases/" + name + ".json").invoice!;
@@ -75,7 +75,7 @@ test("the store keeps input, digest, result, decision and receipt for each finis
   const denied = runs.start(renamed("01-clean", "DENY"))!;
   const held = runs.start(renamed("13-no-split", "HELD"))!;
   for (const id of [paid, denied, held]) await settle(runs, id);
-  const scope = runs.monthEnd();
+  const scope = runs.recheckScope();
   assert.deepEqual([scope.open, scope.earlier, scope.runs.length], [0, 0, 3]);
   const by = (id: string) => scope.runs.find((r) => r.id === id)!;
   assert.deepEqual(by(paid).input, invoice("02-mixed"));
@@ -100,7 +100,7 @@ test("the store keeps input, digest, result, decision and receipt for each finis
   by(paid).input.claims[0].amount = 1;
   (by(paid).result as any).due = 1;
   scope.receipts[0].amount = 1;
-  const again = runs.monthEnd();
+  const again = runs.recheckScope();
   assert.equal(again.runs.find((r) => r.id === paid)!.input.claims[0].amount, 50000);
   assert.equal((again.runs.find((r) => r.id === paid)!.result as any).due, 7500);
   assert.equal(again.receipts[0].amount, 7500);
@@ -115,14 +115,14 @@ test("runs in flight are left out and counted, and records survive eviction", as
   await settle(runs, first);
   const slow = runs.start(renamed("01-clean", "SLOW"))!;
   await wait(5);
-  assert.deepEqual([runs.monthEnd().open, runs.monthEnd().runs.map((r) => r.input.invoice)], [1, ["ONE"]]);
+  assert.deepEqual([runs.recheckScope().open, runs.recheckScope().runs.map((r) => r.input.invoice)], [1, ["ONE"]]);
   // A third start evicts the first, finished run from the live store.
   const third = runs.start(renamed("01-clean", "THREE"))!;
   await settle(runs, third);
   assert.equal(runs.snapshot(first), null);
   release[0]();
   await settle(runs, slow);
-  const scope = runs.monthEnd();
+  const scope = runs.recheckScope();
   assert.deepEqual(scope.runs.map((r) => r.input.invoice).sort(), ["ONE", "SLOW", "THREE"]);
   assert.equal(scope.receipts.length, 3);
   const report = recheck({ ...scope, evidence: [] });
@@ -130,7 +130,7 @@ test("runs in flight are left out and counted, and records survive eviction", as
 });
 
 test("a shared ledger file is read back, and receipts from before the store are left out", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "ab-monthend-"));
+  const dir = mkdtempSync(join(tmpdir(), "ab-recheck-"));
   const path = join(dir, "ledger.db");
   const old = new DatabaseSync(path);
   old.exec(
@@ -144,7 +144,7 @@ test("a shared ledger file is read back, and receipts from before the store are 
     await wait(3); // the new receipt must sort after the store's start time
     const id = runs.start(invoice("01-clean"))!;
     await settle(runs, id);
-    const scope = runs.monthEnd();
+    const scope = runs.recheckScope();
     assert.equal(scope.earlier, 1);
     assert.deepEqual(scope.receipts.map((r) => [r.invoice, r.amount]), [["INV1", 5000]]);
     assert.equal(recheck({ ...scope, evidence: [] }).tieout.ok, true);
@@ -203,15 +203,15 @@ async function boot(runner: Runner) {
     await settle(runs, r.json.id);
     return r.json.id as string;
   };
-  const monthEnd = async (files: unknown) => {
-    const made = await call("POST", "/api/month-end", JSON.stringify(files));
+  const recheckApi = async (files: unknown) => {
+    const made = await call("POST", "/api/recheck", JSON.stringify(files));
     assert.equal(made.status, 201, made.text);
     assert.deepEqual(Object.keys(made.json), ["id"]);
-    const got = await call("GET", "/api/month-end/" + made.json.id);
+    const got = await call("GET", "/api/recheck/" + made.json.id);
     assert.equal(got.status, 200);
     return got.json;
   };
-  return { call, start, monthEnd, runs };
+  return { call, start, recheckApi, runs };
 }
 const edited = (name: string, edit: (x: any) => void) => {
   const x = JSON.parse(raw(name).toString("utf8"));
@@ -219,11 +219,11 @@ const edited = (name: string, edit: (x: any) => void) => {
   return JSON.stringify(x);
 };
 
-test("POST /api/month-end re-checks the server's runs and GET returns the report", async () => {
+test("POST /api/recheck re-checks the server's runs and GET returns the report", async () => {
   const s = await boot(scripted().runner);
   const run = await s.start(raw("02-mixed"));
   // Ref A bounces after the 7,500 was paid: the fee on A, 5,000, is the clawback.
-  const body = await s.monthEnd([
+  const body = await s.recheckApi([
     { name: "inv1-december.json", text: edited("02-mixed", (x) => { x.proofs[0].reversed = 50000; x.bank_net = 45000; }) },
   ]);
   assert.deepEqual(Object.keys(body).sort(), ["earlier_receipts", "id", "markdown", "open_runs", "report"]);
@@ -241,13 +241,13 @@ test("POST /api/month-end re-checks the server's runs and GET returns the report
   assert.match(body.markdown, /\| Clawback candidates, total \| ₹5,000 \|/);
   assert.match(body.markdown, /Scope: the runs this server has held since it started\./);
   // The same report as a markdown download.
-  const md = await s.call("GET", "/api/month-end/" + body.id + ".md");
+  const md = await s.call("GET", "/api/recheck/" + body.id + ".md");
   assert.equal(md.status, 200);
   assert.match(String(md.headers["content-type"]), /^text\/markdown/);
-  assert.match(String(md.headers["content-disposition"]), /^attachment; filename="month-end-[0-9a-f-]{36}\.md"$/);
+  assert.match(String(md.headers["content-disposition"]), /^attachment; filename="recheck-[0-9a-f-]{36}\.md"$/);
   assert.equal(md.text, body.markdown);
   // The re-check wrote nothing: still one receipt, for the original amount.
-  const scope = s.runs.monthEnd();
+  const scope = s.runs.recheckScope();
   assert.deepEqual(scope.receipts.map((r) => r.amount), [7500]);
   assert.equal(s.runs.snapshot(run)!.state, "SUBMITTED");
 });
@@ -256,11 +256,11 @@ test("a pending payment that clears is a top-up, and an empty upload still ties 
   const s = await boot(scripted().runner);
   await s.start(raw("02-mixed"));
   // D's pending 15,000 clears: fee 2,500 → 4,000, earned 9,000, due 9,000.
-  const body = await s.monthEnd([
+  const body = await s.recheckApi([
     { name: "later.json", text: edited("02-mixed", (x) => { x.proofs[3].settled = 40000; x.proofs[3].pending = 0; x.bank_net = 110000; }) },
   ]);
   assert.deepEqual([body.report.invoices[0].clawback, body.report.invoices[0].topup], [0, 1500]);
-  const none = await s.monthEnd([]);
+  const none = await s.recheckApi([]);
   assert.deepEqual(
     [none.report.invoices[0].status, none.report.invoices[0].reason, none.report.summary.not_rechecked, none.report.summary.tieout],
     ["NOT_RECHECKED", "NO_EVIDENCE", 1, "PASS"],
@@ -270,7 +270,7 @@ test("a pending payment that clears is a top-up, and an empty upload still ties 
 test("unusable files are reported in the report, not as a failed request", async () => {
   const s = await boot(scripted().runner);
   await s.start(raw("02-mixed"));
-  const body = await s.monthEnd([
+  const body = await s.recheckApi([
     { name: "broken.json", text: "{ nope" },
     { name: "too-big.json", text: raw("02-mixed").toString("utf8") + " ".repeat(LIMIT) },
     { name: "other.json", text: edited("02-mixed", (x) => void (x.invoice = "INV9")) },
@@ -289,10 +289,10 @@ test("unusable files are reported in the report, not as a failed request", async
   assert.deepEqual([line.status, line.pointer, line.clawback, line.later], ["MISMATCHED", "/rate", null, null]);
 });
 
-test("the month-end routes refuse bad requests the way the run routes do", async () => {
+test("the re-check routes refuse bad requests the way the run routes do", async () => {
   const s = await boot(scripted().runner);
-  const post = (body: string, headers?: Record<string, string>) => s.call("POST", "/api/month-end", body, headers);
-  assert.equal((await s.call("GET", "/api/month-end")).status, 405);
+  const post = (body: string, headers?: Record<string, string>) => s.call("POST", "/api/recheck", body, headers);
+  assert.equal((await s.call("GET", "/api/recheck")).status, 405);
   assert.equal((await post("[]", { "Content-Type": "text/plain" })).status, 415);
   assert.deepEqual((await post("{}")).json, { error: "FORMAT", pointer: "" });
   assert.deepEqual((await post('[{"name":"a"}]')).json, { error: "FORMAT", pointer: "/0/text" });
@@ -301,32 +301,32 @@ test("the month-end routes refuse bad requests the way the run routes do", async
   const big = await post(JSON.stringify([{ name: "a", text: "x".repeat((1 << 20) + 1) }]));
   assert.deepEqual([big.status, big.json], [400, { error: "FORMAT", pointer: "" }]);
   assert.equal((await post("[]", { Origin: "http://evil.example" })).status, 403);
-  assert.equal((await s.call("GET", "/api/month-end/00000000-0000-0000-0000-000000000000")).status, 404);
-  assert.equal((await s.call("GET", "/api/month-end/00000000-0000-0000-0000-000000000000.md")).status, 404);
+  assert.equal((await s.call("GET", "/api/recheck/00000000-0000-0000-0000-000000000000")).status, 404);
+  assert.equal((await s.call("GET", "/api/recheck/00000000-0000-0000-0000-000000000000.md")).status, 404);
   const made = await post("[]");
   assert.equal(made.status, 201);
-  assert.equal((await s.call("POST", "/api/month-end/" + made.json.id, "[]")).status, 405);
+  assert.equal((await s.call("POST", "/api/recheck/" + made.json.id, "[]")).status, 405);
   // The audit upload keeps its own, smaller limit.
   assert.equal((await s.call("POST", "/api/runs", Buffer.alloc(LIMIT + 1, 32))).status, 400);
 });
 
-test("the desk serves the month-end page under the same policy", async () => {
+test("the desk serves the re-check page under the same policy", async () => {
   const s = await boot(scripted().runner);
   for (const [path, type] of [
-    ["/monthend.html", "text/html"],
-    ["/monthend.js", "text/javascript"],
-    ["/monthend-view.js", "text/javascript"],
-    ["/monthend.css", "text/css"],
+    ["/recheck.html", "text/html"],
+    ["/recheck.js", "text/javascript"],
+    ["/recheck-view.js", "text/javascript"],
+    ["/recheck.css", "text/css"],
   ]) {
     const r = await s.call("GET", path);
     assert.equal(r.status, 200, path);
     assert.ok(String(r.headers["content-type"]).startsWith(type), path);
     assert.match(String(r.headers["content-security-policy"]), /default-src 'self'/);
   }
-  const page = (await s.call("GET", "/monthend.html")).text;
+  const page = (await s.call("GET", "/recheck.html")).text;
   // No inline script or style: the page must run under default-src 'self'.
   assert.ok(!/<script(?![^>]*\ssrc=)[^>]*>/.test(page) && !/<style|style="/.test(page));
-  assert.match((await s.call("GET", "/")).text, /href="\.\/monthend\.html"/);
+  assert.match((await s.call("GET", "/")).text, /href="\.\/recheck\.html"/);
 });
 
 /* ---------- desk view ---------- */
@@ -375,12 +375,12 @@ class El {
 function draw(data: unknown) {
   made = [];
   const root = new El("div");
-  renderMonthEnd(root as any, data);
+  renderRecheck(root as any, data);
   return root;
 }
 const has = (root: El, cls: string) => root.all((e) => e.className.split(" ").includes(cls));
 const fixture = () => {
-  const { input } = gather({ runs: "qa/monthend/runs", evidence: "qa/monthend/evidence" });
+  const { input } = gather({ runs: "qa/recheck/runs", evidence: "qa/recheck/evidence" });
   return { id: "x", open_runs: 0, earlier_receipts: 0, report: recheck(input), markdown: "" };
 };
 
@@ -393,25 +393,25 @@ test("the view shows the served totals and one row per invoice", () => {
     "Clawback candidates ₹5,000 paid for more than is now earned",
     "Top-up candidates ₹7,500 payable on the next invoice",
   ]);
-  const rows = has(root, "me-invoices")[0].all((e) => e.tag === "tbody")[0].kids as El[];
+  const rows = has(root, "rc-invoices")[0].all((e) => e.tag === "tbody")[0].kids as El[];
   assert.deepEqual(
     rows.map((r) => r.text),
     [
-      "ME-01 approved ₹7,500 REVIEW · due ₹7,500 REVIEW · due ₹2,500 Changed ₹5,000 ₹0",
-      "ME-02 approved ₹7,500 REVIEW · due ₹7,500 REVIEW · due ₹9,000 Changed ₹0 ₹1,500",
-      "ME-03 approved ₹5,000 REVIEW · due ₹5,000 REVIEW · due ₹5,000 Unchanged ₹0 ₹0 Same result.",
-      "ME-04 approved ₹0 REVIEW · due ₹5,000 — Not re-checked — — No later evidence was supplied. Not assumed unchanged.",
-      "ME-05 none ₹0 HOLD · due ₹4,200 REVIEW · due ₹6,000 Changed ₹0 ₹6,000",
-      "ME-06 denied ₹0 REVIEW · due ₹4,000 NO_PAY · due ₹0 Changed ₹0 ₹0 Denied: nothing was paid, so nothing to claw back.",
-      "ME-07 approved ₹6,000 REVIEW · due ₹6,000 — Evidence does not match — — The later file changes a field that cannot change after the fact at /claims/0/amount.",
-      "ME-08 approved ₹16,000 REVIEW · due ₹8,000 — Not re-checked — — No later evidence was supplied. Not assumed unchanged.",
+      "RC-01 approved ₹7,500 REVIEW · due ₹7,500 REVIEW · due ₹2,500 Changed ₹5,000 ₹0",
+      "RC-02 approved ₹7,500 REVIEW · due ₹7,500 REVIEW · due ₹9,000 Changed ₹0 ₹1,500",
+      "RC-03 approved ₹5,000 REVIEW · due ₹5,000 REVIEW · due ₹5,000 Unchanged ₹0 ₹0 Same result.",
+      "RC-04 approved ₹0 REVIEW · due ₹5,000 — Not re-checked — — No later evidence was supplied. Not assumed unchanged.",
+      "RC-05 none ₹0 HOLD · due ₹4,200 REVIEW · due ₹6,000 Changed ₹0 ₹6,000",
+      "RC-06 denied ₹0 REVIEW · due ₹4,000 NO_PAY · due ₹0 Changed ₹0 ₹0 Denied: nothing was paid, so nothing to claw back.",
+      "RC-07 approved ₹6,000 REVIEW · due ₹6,000 — Evidence does not match — — The later file changes a field that cannot change after the fact at /claims/0/amount.",
+      "RC-08 approved ₹16,000 REVIEW · due ₹8,000 — Not re-checked — — No later evidence was supplied. Not assumed unchanged.",
     ],
   );
-  assert.match(has(root, "me-working")[0].text, /R1-A FULL ₹5,000 REVERSED ₹0 −₹5,000/);
-  assert.match(has(root, "me-dups")[0].text, /X-77 is billed on 2 invoices\. Paid first: ME-07/);
-  assert.match(has(root, "me-tieout")[0].text, /Does not tie out\. Receipts written: 6\. Approvals given: 6\./);
-  assert.match(has(root, "me-tieout")[0].text, /APPROVED_NO_RECEIPT ME-04 5000/);
-  assert.match(has(root, "me-problems")[0].text, /ME-04-later\.json .* \/invoice ME-40/);
+  assert.match(has(root, "rc-working")[0].text, /R1-A FULL ₹5,000 REVERSED ₹0 −₹5,000/);
+  assert.match(has(root, "rc-dups")[0].text, /X-77 is billed on 2 invoices\. Paid first: RC-07/);
+  assert.match(has(root, "rc-tieout")[0].text, /Does not tie out\. Receipts written: 6\. Approvals given: 6\./);
+  assert.match(has(root, "rc-tieout")[0].text, /APPROVED_NO_RECEIPT RC-04 5000/);
+  assert.match(has(root, "rc-problems")[0].text, /RC-04-later\.json .* \/invoice RC-40/);
   assert.match(root.text, /Nothing here is paid or recovered, and no model was used/);
 });
 

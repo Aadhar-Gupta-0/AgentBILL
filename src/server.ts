@@ -10,10 +10,10 @@ import { extname, resolve, sep } from "node:path";
 import { FormatError, LIMIT, intake } from "./runs/intake.ts";
 import { Runs } from "./runs/store.ts";
 import type { Model } from "./runs/forge-runner.ts";
-// Month-end re-check (additive). Pure code, no model, no TrueForge session.
+// Re-check against later evidence (additive). Pure code, no model, no TrueForge session.
 import { randomUUID } from "node:crypto";
-import { recheck, renderMarkdown } from "./monthend.ts";
-import { UPLOAD_LIMIT, parseUpload } from "./runs/monthend.ts";
+import { recheck, renderMarkdown } from "./recheck.ts";
+import { UPLOAD_LIMIT, parseUpload } from "./runs/recheck.ts";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -34,7 +34,7 @@ const HEADERS = {
     "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 const RUN_ID = /^\/api\/runs\/([0-9a-f-]{36})$/;
-const MONTH_ID = /^\/api\/month-end\/([0-9a-f-]{36})(\.md)?$/;
+const RECHECK_ID = /^\/api\/recheck\/([0-9a-f-]{36})(\.md)?$/;
 
 // Loopback-only desk API. The only write is POST /api/runs, which starts an
 // investigation. There is deliberately no approval or payment route here:
@@ -90,16 +90,16 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
     }
     return size > max ? null : Buffer.concat(chunks);
   }
-  // ---- Month-end re-check (additive) -------------------------------------
+  // ---- Re-check against later evidence (additive) -------------------------------------
   // POST takes the later evidence files as one JSON array of
   // { name, text, invoice? }. Each text is validated like an invoice upload,
   // with the same 32,768-byte limit per file. The re-check reads the runs this
   // server holds and the ledger's receipt rows. It writes nothing but a report.
   const reports = new Map<string, { markdown: string; [k: string]: unknown }>();
-  function monthEnd(bytes: Buffer): { id: string } | { pointer: string } {
+  function runRecheck(bytes: Buffer): { id: string } | { pointer: string } {
     const files = parseUpload(bytes);
     if (!Array.isArray(files)) return files;
-    const scope = o.runs.monthEnd();
+    const scope = o.runs.recheckScope();
     const report = recheck({
       runs: scope.runs,
       receipts: scope.receipts,
@@ -193,8 +193,8 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
           ? reply(202, { id })
           : reply(429, { error: "BUSY" }, { "Retry-After": "5" });
       }
-      // ---- Month-end re-check (additive) ----
-      if (path === "/api/month-end") {
+      // ---- Re-check against later evidence (additive) ----
+      if (path === "/api/recheck") {
         if (req.method !== "POST")
           return reply(405, { error: "METHOD" }, { Allow: "POST" });
         if (
@@ -203,22 +203,22 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
           return reply(415, { error: "CONTENT_TYPE" });
         const bytes = await body(req, UPLOAD_LIMIT, 4 * UPLOAD_LIMIT);
         if (!bytes) return reply(400, { error: "FORMAT", pointer: "" });
-        const made = monthEnd(bytes);
+        const made = runRecheck(bytes);
         return "id" in made
           ? reply(201, made)
           : reply(400, { error: "FORMAT", pointer: made.pointer });
       }
-      const month = MONTH_ID.exec(path);
-      if (month) {
+      const hit = RECHECK_ID.exec(path);
+      if (hit) {
         if (req.method !== "GET")
           return reply(405, { error: "METHOD" }, { Allow: "GET" });
-        const found = reports.get(month[1]);
+        const found = reports.get(hit[1]);
         if (!found) return reply(404, { error: "NOT_FOUND" });
         // "<id>.md" is the same report as a markdown download.
-        return month[2]
+        return hit[2]
           ? reply(200, found.markdown, {
               "Content-Type": "text/markdown; charset=utf-8",
-              "Content-Disposition": `attachment; filename="month-end-${month[1]}.md"`,
+              "Content-Disposition": `attachment; filename="recheck-${hit[1]}.md"`,
             })
           : reply(200, found);
       }

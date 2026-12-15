@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AgentBill · Month-end re-check</title>
+    <title>AgentBill · Re-check against later evidence</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script src="./theme.js"></script>
     <link rel="preload" href="./fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./tokens.css" />
     <link rel="stylesheet" href="./desk.css" />
-    <link rel="stylesheet" href="./monthend.css" />
+    <link rel="stylesheet" href="./recheck.css" />
   </head>
-  <body data-screen="monthend" data-drawer="closed">
+  <body data-screen="recheck" data-drawer="closed">
     <a class="skip" href="#view">Skip to the report</a>
     <aside class="rail">
       <div class="brand" aria-label="AgentBill">
@@ -20,7 +20,7 @@
       </div>
       <a class="rail-link" href="./index.html" data-k="to-desk">Back to the cases</a>
       <div class="rail-foot">
-        <p class="conn">Month-end re-check</p>
+        <p class="conn">Re-check against later evidence</p>
         <button id="theme" type="button" class="switch" role="switch" aria-checked="false" aria-label="Light theme" data-k="theme">
           <svg class="ab-icon moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 016.4 3 5.5 5.5 0 1013 9.6z" /></svg>
           <svg class="ab-icon sun" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 5.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6zM8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></svg>
@@ -30,16 +30,16 @@
     </aside>
     <main id="view" tabindex="-1">
       <header class="case-head">
-        <h1>Month-end re-check</h1>
+        <h1>Re-check against later evidence</h1>
         <p class="case-meta">Re-audits finished runs against later evidence. Code only, no model.</p>
       </header>
-      <section class="me-intro">
+      <section class="rc-intro">
         <p>A payment can bounce after its fee was approved, and a pending payment can clear later. Upload the later evidence for the invoices this server has audited. The same rules run again and the report lists clawback candidates, top-up candidates, references billed on two invoices and whether the mock ledger ties to the approvals. Nothing is paid or recovered from here.</p>
-        <div id="me-intake" class="me-intake"></div>
+        <div id="rc-intake" class="rc-intake"></div>
       </section>
-      <div id="me-report" class="me-report"></div>
+      <div id="rc-report" class="rc-report"></div>
     </main>
-    <noscript>AgentBill's month-end re-check needs JavaScript.</noscript>
-    <script type="module" src="./monthend.js"></script>
+    <noscript>AgentBill's re-check needs JavaScript.</noscript>
+    <script type="module" src="./recheck.js"></script>
   </body>
 </html>

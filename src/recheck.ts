@@ -1,6 +1,6 @@
-// Month-end re-check. Pure, deterministic code over plain data: no model, no
-// file or network access, and no ledger handle. The callers (src/runs/monthend.ts,
-// src/server.ts, qa/monthend.ts) gather run records, read-only receipt rows and
+// Re-check against later evidence. Pure, deterministic code over plain data: no model, no
+// file or network access, and no ledger handle. The callers (src/runs/recheck.ts,
+// src/server.ts, qa/recheck.ts) gather run records, read-only receipt rows and
 // later evidence files that already went through safeParse, and pass them in.
 //
 // Nothing here pays or recovers money. Every amount is a report line for a
@@ -103,7 +103,7 @@ export type EvidenceFile = {
   /** Result of safeParse on the file's bytes. */
   loaded: Loaded;
 };
-export type MonthEndInput = {
+export type RecheckInput = {
   runs: readonly RunRecord[];
   receipts: readonly LedgerReceipt[];
   evidence: readonly EvidenceFile[];
@@ -639,8 +639,8 @@ export function repeatInvoices(
   return out;
 }
 
-/** The whole month-end re-check. */
-export function recheck(input: MonthEndInput): Report {
+/** The whole re-check. */
+export function recheck(input: RecheckInput): Report {
   const runs = [...input.runs].sort(
     (a, b) => cmp(a.input.invoice, b.input.invoice) || cmp(a.id, b.id),
   );
@@ -930,7 +930,7 @@ export function renderMarkdown(
 ): string {
   const s = r.summary;
   const out: string[] = [
-    "# Month-end re-check",
+    "# Re-check against later evidence",
     "",
     "Deterministic re-audit of processed invoices against later evidence. No model was used. Nothing in this report is paid or recovered: every amount is a candidate for a person to review. All data is synthetic and all payments are mock.",
     "",

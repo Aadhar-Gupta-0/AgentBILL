@@ -1,7 +1,7 @@
-// Month-end re-check from the command line. Offline and deterministic: no model
+// Re-check against later evidence from the command line. Offline and deterministic: no model
 // is called, no server is needed and nothing is paid or recovered.
 //
-//   node qa/monthend.ts --runs <dir> --evidence <dir> [--ledger <file>] [--assume-paid] [--json]
+//   node qa/recheck.ts --runs <dir> --evidence <dir> [--ledger <file>] [--assume-paid] [--json]
 //
 //   --runs      a folder of *.json files. Each is either
 //                 a run record  {"id", "decision", "receipts":[{"id","amount","posted"}], "input":{…invoice…}, "result"?}
@@ -16,7 +16,7 @@
 //               paid once for exactly its due. An assumption, stated in the report.
 //   --json      print the structured report instead of markdown.
 //
-// Try it:  node qa/monthend.ts --runs qa/monthend/runs --evidence qa/monthend/evidence
+// Try it:  node qa/recheck.ts --runs qa/recheck/runs --evidence qa/recheck/evidence
 import { readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import {
@@ -27,10 +27,10 @@ import {
   type Decision,
   type EvidenceFile,
   type LedgerReceipt,
-  type MonthEndInput,
+  type RecheckInput,
   type Outcome,
   type RunRecord,
-} from "../src/monthend.ts";
+} from "../src/recheck.ts";
 import { safeLoad, safeParse } from "../src/runs/intake.ts";
 
 const DESTINATION = "MOCK_4821";
@@ -47,7 +47,7 @@ export function gather(o: {
   evidence: string;
   ledger?: string;
   assumePaid?: boolean;
-}): { input: MonthEndInput; notes: string[] } {
+}): { input: RecheckInput; notes: string[] } {
   const runs: RunRecord[] = [];
   const receipts: LedgerReceipt[] = [];
   const notes: string[] = [];
@@ -159,7 +159,7 @@ if (import.meta.main) {
     evidence = opt("--evidence");
   if (!runs || !evidence) {
     console.error(
-      "Usage: node qa/monthend.ts --runs <dir> --evidence <dir> [--ledger <file>] [--assume-paid] [--json]",
+      "Usage: node qa/recheck.ts --runs <dir> --evidence <dir> [--ledger <file>] [--assume-paid] [--json]",
     );
     process.exit(2);
   }
