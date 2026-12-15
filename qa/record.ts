@@ -36,7 +36,19 @@ if (!suiteDir || !cases.length || !["allow", "deny"].includes(decision))
   throw Error(
     "Usage: node qa/record.ts [--live] [--decision allow|deny] [--lane adaptive|full|both] [--parallel] [--out dir] <suite> <case.json> [...]",
   );
-const { MODEL_BASE_URL: url, MODEL_ID: id, MODEL_API_KEY: key } = process.env;
+const {
+  MODEL_BASE_URL: url,
+  MODEL_ID: id,
+  MODEL_API_KEY: key,
+  MODEL_PARAMS: rawParams,
+} = process.env;
+// Same MODEL_PARAMS handling as src/main.ts, so recorded runs use the parameters of npm start.
+let params: Record<string, unknown> | undefined;
+if (live && rawParams) {
+  params = JSON.parse(rawParams);
+  if (!params || typeof params !== "object" || Array.isArray(params))
+    throw Error("MODEL_PARAMS must be a JSON object");
+}
 if (live) {
   if (!url || !id || !key)
     throw Error("--live needs MODEL_BASE_URL, MODEL_ID and MODEL_API_KEY");
@@ -55,7 +67,7 @@ if (!live) {
 }
 const modelFor = (lane: Lane) =>
   live
-    ? { url: url!, id: id!, key: key! }
+    ? { url: url!, id: id!, key: key!, params }
     : { url: fakes.get(lane)!.url, id: "fixture", key: "fixture" };
 
 async function one(name: string, lane: Lane): Promise<RecordedRun> {
