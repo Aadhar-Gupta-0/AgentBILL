@@ -70,7 +70,7 @@ Three different things are measured and never added together.
 | --- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | 1   | **Offline policy code, no model.** Hand-answered cases, exact on every field and source citation | 42 / 42 bundled · 47 / 47 blind (answers frozen in `d8cb56d`, `aed463f` before the first run) · 7 / 7 fresh | `npm run score -- qa/blind`                                                            |
 |     | 1,040 generated cases, labelled by a second implementation and checked by a third (Python)       | 1,040 / 1,040, three implementations agree                                                                  | `npm run score -- qa/stress` · `python qa/stress/third.py`                             |
-|     | Unit, regression and safety tests                                                                | 182 pass                                                                                                    | `npm test`                                                                             |
+|     | Unit, regression and safety tests                                                                | 190 pass                                                                                                    | `npm test`                                                                             |
 | 2   | **Scripted provider on the real TrueForge runtime.** Wiring only                                 | 4 / 4 end to end · 9 / 9 blind inputs                                                                       | `npm run e2e`                                                                          |
 | 3   | **Live model through TrueForge**, recorded sessions                                              | see below                                                                                                   | `node qa/live.ts qa/live/runs qa/live/stress-haiku-4-5 qa/live/stress-haiku-4-5-retry` |
 
@@ -88,7 +88,7 @@ Every run is a real TrueForge session on the organizer's gateway at temperature 
 The six misses are all counted as failures and are all on the cheaper model:
 
 - **Four dropped connections.** The gateway closed the stream mid-response and the run ended INCOMPLETE, as designed. In three, nothing had been written. In the fourth (`s0310`) the controller had already approved and the exact ₹72,076 receipt was written before the connection dropped; the desk shows that run as SUBMITTED with its receipt, and the recorder still counts it as not completed. All four passed when run again ([qa/live/stress-haiku-4-5-retry](qa/live/stress-haiku-4-5-retry)).
-- **Two repeat requests after a denial** (`s0069`, `s0957`, 2 of 250 denials). The model asked for the same payment a second time. The guard in [src/forge.ts](src/forge.ts#L317) refused the second call itself, without putting it to the controller, and the ledger stayed empty. Sonnet did not do this in 17 denials.
+- **Two repeat requests after a denial** (`s0069`, `s0957`, 2 of 250 denials). The model asked for the same payment a second time. The guard in [src/forge.ts](src/forge.ts#L334) refused the second call itself, without putting it to the controller, and the ledger stayed empty. Sonnet did not do this in 17 denials.
 
 What the runs show about the agent:
 
@@ -102,17 +102,19 @@ Costs are TrueForge's estimate from turn metrics, not the gateway invoice. No fu
 
 A fixed join could compute these answers. The harness is what makes it an agent a controller can trust: it chooses the evidence, and it cannot move money on its own.
 
-| TrueForge capability                 | How AgentBill uses it                                                                                                                                                                         | Code                                                              |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Saved agent with a fixed instruction | One agent per run; sandbox, sub-agents, user questions, web search, memory and generative UI are switched off; 24-iteration limit                                                             | [src/forge.ts:181](src/forge.ts#L181)                             |
-| Custom model provider                | The organizer's OpenAI-compatible gateway is registered in TrueForge; all inference goes through it                                                                                           | `providerFor` in [src/forge.ts](src/forge.ts)                     |
-| MCP connectors with scoped tools     | Nine read tools on `/evidence`, one write tool on `/bank`, each connector with its own short-lived bearer token                                                                               | [src/mcp.ts](src/mcp.ts) · [src/forge.ts:198](src/forge.ts#L198)  |
-| Named tool approval                  | `requireApprovalForTools: [submit_mock_commission]`: TrueForge pauses the turn before the bank connector is called                                                                            | [src/forge.ts:203](src/forge.ts#L203)                             |
-| Sessions and turn events             | One session per uploaded file; the run consumes the turn's event stream                                                                                                                       | [src/forge.ts:209](src/forge.ts#L209) · [:447](src/forge.ts#L447) |
-| Resubscribe from a cursor            | After a pause or a dropped stream the client resubscribes to the same turn from the last event id: one pending call, one outcome                                                              | [src/forge.ts:472](src/forge.ts#L472) · [:510](src/forge.ts#L510) |
-| Approval events                      | The controller's answer is sent as TrueForge's native approval event; the desk links to the native session view to decide there                                                               | [src/forge.ts:477](src/forge.ts#L477)                             |
-| Turn metrics                         | Tokens and cost per run are read from TrueForge's turn metrics                                                                                                                                | [src/forge.ts:553](src/forge.ts#L553)                             |
-| Session tags and metering            | Each session is tagged with `app`, `invoice`, `run`, `prompt` and `model`; TrueForge's Sessions page then shows every run's duration, cost, tokens and tool calls, and the demo shows it live | [src/forge.ts:227](src/forge.ts#L227)                             |
+| TrueForge capability                 | How AgentBill uses it                                                                                                                                                                            | Code                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Saved agent with a fixed instruction | One agent per run; sandbox, sub-agents, user questions, web search, memory and generative UI are switched off; 24-iteration limit                                                                | [src/forge.ts:197](src/forge.ts#L197)                             |
+| Custom model provider                | The organizer's OpenAI-compatible gateway is registered in TrueForge; all inference goes through it                                                                                              | `providerFor` in [src/forge.ts:119](src/forge.ts#L119)            |
+| MCP connectors with scoped tools     | Nine read tools on `/evidence`, one write tool on `/bank`, each connector with its own short-lived bearer token; every tool carries MCP read-only or destructive labels                          | [src/mcp.ts](src/mcp.ts) · [src/forge.ts:214](src/forge.ts#L214)  |
+| Tool approval by name and by label   | `requireApprovalForTools: [submit_mock_commission, "@destructive"]`: TrueForge pauses the turn before the bank connector is called, and any tool the bank labels destructive pauses too          | [src/forge.ts:220](src/forge.ts#L220)                             |
+| Sessions and turn events             | One session per uploaded file; the run consumes the turn's event stream                                                                                                                          | [src/forge.ts:226](src/forge.ts#L226) · [:464](src/forge.ts#L464) |
+| Resubscribe from a cursor            | After a pause or a dropped stream the client resubscribes to the same turn from the last event id: one pending call, one outcome                                                                 | [src/forge.ts:489](src/forge.ts#L489) · [:526](src/forge.ts#L526) |
+| Approval events                      | The controller's answer is sent as TrueForge's native approval event; the desk links to the native session view to decide there                                                                  | [src/forge.ts:494](src/forge.ts#L494)                             |
+| Turn metrics                         | Tokens and cost per run are read from TrueForge's turn metrics                                                                                                                                   | [src/forge.ts:582](src/forge.ts#L582)                             |
+| Session tags and metering            | Each session is tagged with `app`, `invoice`, `run`, `prompt` and `model`; TrueForge's Sessions page then shows every run's duration, cost, tokens and tool calls, and the demo shows it live    | [src/forge.ts:228](src/forge.ts#L228)                             |
+| Dynamic sub-agents (month-end)       | The month-end agent switches on only sub-agents: one context per invoice, so one invoice's vendor notes never sit in another's audit. Its single connector is read-only, so no sub-agent can pay | [src/month-run.ts:66](src/month-run.ts#L66)                       |
+| Schedules (month-end)                | A TrueForge schedule closes the month at 09:00 IST on the 1st; `npm run month` starts one run through that schedule, so the session is a scheduled run                                           | [src/month-run.ts:77](src/month-run.ts#L77)                       |
 
 ### Reported back to TrueForge
 
@@ -135,9 +137,31 @@ Three issues filed upstream on 15 Dec 2026 from problems we hit while building t
 
 The model never produces an amount. A vendor note is untrusted text: it reaches the model, but the amount, destination and vendor are fixed by code and compared field for field before anything is written.
 
+## Month-end close: every invoice, every agency
+
+`npm run month` closes a whole month in one TrueForge run, on the real model. It reads [eval/month/2026-12](eval/month/2026-12): nine invoices from three collection agencies, laid out as `<agency>/<invoice>.json`.
+
+- A TrueForge schedule starts a saved month-end agent. It lists the book and creates one dynamic sub-agent per invoice, and the sub-agents run in parallel.
+- Each sub-agent reads only its own invoice. It quotes any vendor note that gives instructions, and reports that invoice's status, figures and source paths.
+- Code computes every figure, through the same `solve()` gates as the single-invoice path ([src/month.ts](src/month.ts)). `month_summary` refuses to compile until every invoice has been audited.
+- Every tool is read-only and labelled so. Nothing in this path can pay: payment stays per invoice, behind native approval.
+
+Live run on 16 Dec 2026, `claude-haiku-4-5` through TrueForge: 9 sub-agents, 9 of 9 invoices audited, every figure in the report equal to the code's, the injected note on C-1102 quoted as suspicious. 21 s, $0.061.
+
+| Agency   | Invoices | Billed  | Earned  | Questioned      | Due     | Blocked         | Flag     |
+| -------- | -------- | ------- | ------- | --------------- | ------- | --------------- | -------- |
+| agency-a | 3        | ₹17,500 | ₹17,500 | ₹0 (0.0%)       | ₹12,500 | –               | CLEAN    |
+| agency-b | 3        | ₹15,000 | ₹13,500 | ₹1,500 (10.0%)  | ₹11,500 | –               | WATCH    |
+| agency-c | 3        | ₹20,000 | ₹7,500  | ₹12,500 (62.5%) | ₹7,500  | C-1103 BANK_GAP | ESCALATE |
+| All      | 9        | ₹52,500 | ₹38,500 | ₹14,000 (26.7%) | ₹31,500 | C-1103 BANK_GAP | ESCALATE |
+
+The flag rule is code: ESCALATE if any invoice is blocked or questioned fees reach 25% of billed fees; WATCH if any fee is questioned; otherwise CLEAN. Billed, earned, questioned and due cover verified invoices only.
+
+Limits: the month connector is served by the `npm run month` process, so a run on the 1st needs that process, or a hosted connector, to be up. The scorecard covers one month; there is no history across months yet.
+
 ## What ships today, and what does not
 
-Ships: the audit of one invoice end to end, the two-lane controller desk, native approval, the mock ledger, the offline scorer, the recorder and the report.
+Ships: the audit of one invoice end to end, the two-lane controller desk, native approval, the mock ledger, the offline scorer, the recorder and the report; and a read-only month-end close with per-agency scorecards.
 
 Known limits ([full list](docs/KNOWN-LIMITATIONS.md)):
 
@@ -157,6 +181,7 @@ npm test                                     # unit, regression and safety tests
 npm run e2e                                  # allow, deny, hold and stop on the real runtime, scripted provider
 npm run demo:ui -- eval/cases/02-mixed.json  # one case in the TrueForge UI, scripted provider
 npm run live:ui -- eval/cases/02-mixed.json  # one case on the real model
+npm run month                                # month-end close on the real model: one sub-agent per invoice, per-agency scorecard
 node qa/stress/make.mjs                      # regenerate the 1,040 stress cases (seeded, deterministic)
 ```
 

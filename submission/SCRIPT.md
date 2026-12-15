@@ -61,6 +61,8 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 > "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. Duplicate protection is per run, not across runs. We check contract eligibility; we make no claim the vendor caused anyone to pay.
 >
+> [If under 5:30] It also goes wider. One command closes a whole month: a TrueForge schedule starts a read-only agent, every invoice gets its own sub-agent, and code scores each agency CLEAN, WATCH or ESCALATE. Nothing in that path can pay.
+>
 > We also reported back to TrueForge: three issues filed upstream from what we hit, each with a reproduction, and a pull request fixing one of them. A model stream that drops mid-answer fails the turn without a retry, the turn order is documented wrong, and a refused payment should stay refused.
 >
 > The agent investigates, code computes, the controller authorizes. Thank you — both your runs are still on screen for questions."
@@ -76,6 +78,8 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 **A lane is slow.** Keep talking through slide 3; the run may finish any time before Q&A ends. Do not restart it.
 
 **INCOMPLETE.** Say it: "That's a runtime fault, not a safe stop. No payment was possible." Do not re-run unless a judge asks. The operator can read the provider's reason in the server terminal (key-like strings redacted) without showing `.env`.
+
+**A judge asks about more than one invoice, or about sub-agents or schedules.** Operator, in a second terminal: `npm run month` (about 20 s on the real model). Show the printed scorecard, then in that run's TrueForge open **Schedules** (the monthly `0 9 1 * *` schedule, Active), then **Sessions** → the "Close the month" session: the panel shows `tfg.source: schedule`, **Sub-agents 9**, cost and duration, and the timeline shows the nine sub-agents running side by side. Press Enter in that terminal afterwards to close its TrueForge. Q&A 39 has the words.
 
 **Approval pending when the browser misbehaves.** Reload the page; the same pending call reappears while the process lives. Do not start a new session.
 

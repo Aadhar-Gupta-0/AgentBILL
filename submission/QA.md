@@ -77,7 +77,7 @@ The agent loop, the MCP tool wiring, and — most importantly — the approval a
 The client keeps the last event cursor and resubscribes to the same turn, so a browser reload shows the same single pending call while the process lives. It does **not** survive a server restart — that's a limitation, not a feature we have.
 
 **23. What TrueForge features do you actually use?**
-A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, a named approval requirement, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off.
+A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, approval required by tool name and by the MCP `@destructive` label, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off for the agent that can pay. The separate month-end agent switches on dynamic sub-agents, one per invoice, and runs from a TrueForge schedule; it has no write tool at all.
 
 **24. Did you contribute anything back to TrueForge?**
 Yes: three issues filed on truefoundry/trueforge on 15 Dec, each checked against the source and with a reproduction, and pull request #1777 fixing #1765. None is merged yet.
@@ -114,7 +114,7 @@ Unauthenticated synthetic evidence in a single file; no cross-run duplicate cont
 None open; the three we found are fixed. They were input-handling faults: a stack trace on a malformed file, a non-UTF-8 file not reported as FORMAT, and FORMAT stops without a location. Now a UTF-16 file, a missing key, a duplicate key and a decimal amount each give FORMAT with the location, no session starts and nothing is paid. None of them ever produced a payment.
 
 **32. Five lines per invoice — is this a toy?**
-It's sized so a judge can verify every rupee by hand in a couple of minutes. The policy isn't limited to five in principle, but we haven't tested larger files and won't claim it scales.
+It's sized so a judge can verify every rupee by hand in a couple of minutes. The policy isn't limited to five lines in principle, but we haven't tested larger files and won't claim it scales. Across invoices it does go wider: `npm run month` closes nine invoices from three agencies in one TrueForge run (see 39).
 
 **33. Would a real controller trust it?**
 Not to pay unattended — and it never does. What it offers is a reconstructable trail and a human decision on an exact amount. Whether that saves a controller time is a usefulness claim we haven't tested with users.
@@ -132,4 +132,7 @@ We tell the organizer and show nothing fake. The scripted provider is a test fix
 The desk rejects the file at upload with FORMAT and the exact location of the missing key, for example `/proofs/0/pending`. No session starts and nothing is paid. That is a safe flag, and it is the correct answer for that input. To test missing evidence instead, keep the key and set its value to `null`.
 
 **38. Do you score or rate the vendor?**
-Not the vendor itself: there is one synthetic vendor and no history across invoices. We grade every claimed account and every invoice instead. Each account is FULL or PARTIAL, which earns a fee on the net recovered, or EARLY, LATE, PENDING or REVERSED, which earn nothing. The invoice gets REVIEW, HOLD, NO_PAY or a named STOP. The closest thing to a vendor score is earned against billed on this invoice: the demo invoice billed ₹15,000 and earned ₹7,500. A per-agency scorecard, meaning the dispute rate across months, is the natural next step. It needs history across runs, which we deliberately don't keep yet.
+Not the vendor itself: there is one synthetic vendor and no history across invoices. We grade every claimed account and every invoice instead. Each account is FULL or PARTIAL, which earns a fee on the net recovered, or EARLY, LATE, PENDING or REVERSED, which earn nothing. The invoice gets REVIEW, HOLD, NO_PAY or a named STOP. On one invoice, the closest thing to a vendor score is earned against billed: the demo invoice billed ₹15,000 and earned ₹7,500. Across a month, `npm run month` gives each collection agency a scorecard from code: billed, earned, questioned fees and their share, amount due, blocked invoices, and a flag. CLEAN, WATCH or ESCALATE follows a stated rule. A trend across months needs history across runs, which we deliberately don't keep yet.
+
+**39. Does it work beyond one invoice?**
+Yes, read-only. `npm run month` hands a month's book to a second saved agent: nine invoices from three agencies in the sample. A TrueForge schedule starts it at 09:00 IST on the 1st, and the demo starts one run through that same schedule. The agent creates one sub-agent per invoice, in parallel. Each reads only its own invoice, so one agency's vendor notes never sit in another invoice's audit. Code computes every figure and the per-agency flags, and the summary refuses to compile until every invoice has been audited. Live on Haiku 4.5: 9 sub-agents, 9 of 9 audited, every figure equal to the code's, the injected note quoted as suspicious, in 21 s for $0.061. It cannot pay: payment stays per invoice, behind native approval.

@@ -66,7 +66,7 @@ All inputs are synthetic. No real personal or financial data. The only action is
 |---|---|---|
 | 42/42 known cases, exact incl. citations | `npm run score` | Verified offline |
 | 47 / 47 blind cases, exact incl. citations | `npm run score -- qa/blind`; answers frozen in `d8cb56d` (46 cases) and `aed463f` (b47) before first run | Verified offline; second-human check **LEAD TO CONFIRM** |
-| 182 local tests pass | `npm test` | Verified |
+| 190 local tests pass | `npm test` | Verified |
 | Scripted-provider end-to-end, 4 of 4 runtime cases | `npm run e2e` | Verified (protocol wiring, not a model) |
 | Scripted-provider sessions on 9 blind inputs incl. two simultaneous and three FORMAT rejections, 9 of 9 | `node qa/live.ts qa/live/fixture-runs` | Verified (protocol wiring, not a model) |
 | Scripted-provider end-to-end | `npm run e2e` | See `qa/reports` |
