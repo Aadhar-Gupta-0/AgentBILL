@@ -93,7 +93,7 @@ export function packReply(data: any, plan: PackPlan = packScript()): string {
     tools,
     called: toolCalls.map((c) => base(c.function.name)),
     count: (n) => toolCalls.filter((c) => base(c.function.name) === n).length,
-    runId: /audit run ([0-9a-f-]{36})/.exec(user)?.[1] ?? "",
+    runId: /audit run ([A-Za-z0-9_-]{1,64})/.exec(user)?.[1] ?? "",
     result(n, nth) {
       const all = toolCalls.filter((c) => base(c.function.name) === n);
       const call = nth === undefined ? all.at(-1) : all[nth];

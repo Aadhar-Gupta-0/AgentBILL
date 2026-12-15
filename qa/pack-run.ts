@@ -15,7 +15,6 @@
 // refuses the finale gateway unless --organizer-credits is passed. The key is never written.
 // Answers: each --answer answers the agent's next question, in order. Without one, the first
 // option the agent offered is chosen. Exit 0 only when the pack ended READY.
-import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -59,6 +58,7 @@ const env = live ? liveModel(process.env, { organizerCredits }) : null;
 
 /* ---- the finished run this pack is for ---- */
 let path = casePath,
+  runId: string | undefined,
   source: string,
   state: string,
   projection: unknown,
@@ -70,6 +70,8 @@ if (record) {
   if (inputDigest(path) !== rec.inputSha256)
     throw Error("The case file no longer matches the bytes this run was recorded from: " + path);
   source = `recorded run ${record} (${rec.mode}, ${rec.model})`;
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(rec.snapshot.id)) throw Error("That record's run id is not a plain identifier.");
+  runId = rec.snapshot.id;
   state = rec.snapshot.state;
   projection = rec.snapshot.projection;
   evidence = rec.snapshot.evidence as Explanation | null;
@@ -87,7 +89,8 @@ if (record) {
   evidence = code.stop && !["BANK_GAP", "BANK_UNKNOWN", "CREDIT", "PAID"].includes(code.stop) ? null : explain(x, code);
   state = code.stop ? "STOP" : code.action === "REVIEW" ? (stateArg ?? "SUBMITTED") : code.action!;
 }
-const runId = randomUUID();
+// A case file has no audit run behind it: its id is the input digest, visibly not a session id.
+runId ??= "code-" + inputDigest(path).slice(0, 12);
 const review = buildReview({ runId, state: state!, projection, evidence: evidence!, x });
 if ("ok" in review) {
   console.log(`${review.code}: ${review.message} (${source})`);
