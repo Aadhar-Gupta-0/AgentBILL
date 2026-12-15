@@ -32,6 +32,7 @@ let drawer = false; // only matters on narrow screens, where the evidence panel 
 let server = null; // null = not contacted, true = last request answered, false = unreachable
 
 const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
 const clock = () => new Date().toLocaleTimeString("en-IN", { hour12: false });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -221,7 +222,7 @@ function sessionLink(s) {
   const url = safeUrl(s.sessionUrl);
   if (!url)
     return h("span.btn.session", { role: "link", "aria-disabled": "true", title: "The API served no session link for this run" },
-      icon("out"), "No session link served");
+      icon("out"), "No session link");
   return h("a.btn.session", { href: url, target: "_blank", rel: "noopener noreferrer", "data-primary": s.state === "PENDING", "data-k": "session" },
     icon("out"), s.state === "PENDING" ? "Decide in TrueForge" : "Open TrueForge session");
 }
@@ -256,13 +257,40 @@ function laneCard(l) {
 }
 
 /* ---------- launcher ---------- */
+// The worked example from the README input card. Shown as an illustration of what an audit
+// finds; it is labelled as an example and is never a result.
+const EXAMPLE = [
+  ["Vendor says recovered", 150000, null],
+  ["Bank actually received", 95000, null],
+  ["Counts for commission", 75000, null],
+  ["Commission earned at 10%", 7500, "ok"],
+];
+const CHECKS = ["Assignment dates", "Bank settlements", "Reversals", "Pending money", "Repeat claims", "Batch control total", "Posted credits", "Earlier payments", "Contract terms", "Part-payment rule"];
 function launcher() {
   const ready = Object.values(lanes).filter((l) => l.phase === "ready");
+  const how = (n, glyph, title, text) =>
+    h("li.how", null, h("span.how-dot", null, icon(glyph)), h("b", null, n + " · " + title), h("span", null, text));
+  const ticks = () => CHECKS.map((c) => h("span.tick", null, icon("check"), c));
   return h("div.launcher", null,
+    h("span.launch-glyph", { "aria-hidden": "true" }, "₹"),
+    h("h1.launch-title", null, h("span.h1-line", null, "Did the collections provider "), h("span.h1-line", null, h("span.mark", null, "earn its fee?"))),
     h("header.launch-head", null,
-      h("p.launch-kicker", null, "Commission audit · mock payments only"),
-      h("h1", null, "Did the collections provider ", h("span.mark", null, "earn its fee?")),
-      h("p", null, "Load one success-fee invoice per lane. AgentBill checks every claimed recovery against the assignment register, bank settlements and payment history, then brings any payable amount to you for approval in TrueForge.")),
+      h("div.launch-copy", null,
+        h("p.launch-lede", null, "Load one success-fee invoice per lane. AgentBill checks every claimed recovery against the assignment register, bank settlements and payment history, then brings any payable amount to you for approval in TrueForge. Payments here are mock only."),
+        h("ol.hows", { "aria-label": "How an audit runs" },
+          how(1, "doc", "It investigates", "The agent picks which records to read."),
+          how(2, "sort", "Code calculates", "Every rupee comes from typed rules."),
+          how(3, "lock", "You approve", "Nothing is paid without you."))),
+      h("figure.example", { "aria-label": "Illustrative example of what an audit finds" },
+        h("figcaption", null, h("b", null, "What an audit finds"), h("span.example-tag", null, "Example, not a result")),
+        EXAMPLE.map(([label, value, tone], i) =>
+          h("div.ex-row", { "data-tone": tone, style: { "--i": String(i) } },
+            h("span.ex-label", null, label),
+            h("b.ex-value", { "data-count": value }, inr(value)),
+            h("span.ex-bar", null, h("i", { style: { width: (value / EXAMPLE[0][1]) * 100 + "%" } })))),
+        h("p.example-note", null, "Of ₹1,50,000 claimed, ₹20,000 came in before assignment, ₹30,000 was reversed and ₹25,000 is still pending."))),
+    h("div.ticker", { role: "group", "aria-label": "What every audit checks" },
+      h("div.ticker-track", null, ticks(), h("span.ticker-copy", { "aria-hidden": "true" }, ticks()))),
     h("div.lanes", null, laneCard(lanes.a), laneCard(lanes.b)),
     h("footer.launch-foot", null,
       h("button.btn", { type: "button", "data-primary": true, "data-k": "start-both", disabled: !ready.length, onclick: () => ready.forEach(launch) },
@@ -270,37 +298,64 @@ function launcher() {
       h("p", null, "Both cases run in separate sessions with the same fixed instruction. Whether a run is a live model or a scripted fixture is reported by the server and shown on the case.")));
 }
 
+// Opening: a full-screen highlighter sheet with the mark drawn on it, which then collapses
+// into the highlight behind "earn its fee?". It lasts under a second (OPEN_HOLD + OPEN_FOLD),
+// any click or key skips it, and it removes itself even if frames stop.
+// It runs only on the empty homepage: it must never sit in front of a case's decision figures.
+const OPEN_HOLD = 340, OPEN_FOLD = 460;
+function intro() {
+  const mark = $("view").querySelector(".launch-title .mark");
+  if (!mark || document.body.dataset.screen !== "launch" || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg"), box = document.createElementNS(NS, "rect"), tick = document.createElementNS(NS, "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  for (const [k, v] of [["width", "24"], ["height", "24"], ["rx", "5"]]) box.setAttribute(k, v);
+  tick.setAttribute("d", "M6.5 12.5l3.8 3.8L17.5 8.5"); tick.setAttribute("pathLength", "1");
+  svg.append(box, tick);
+  const sheet = h("div.intro", { "aria-hidden": "true" }, svg, h("span", null, "AgentBill"));
+  const done = () => { sheet.remove(); removeEventListener("keydown", skip); };
+  const skip = () => { done(); $("view").classList.add("now"); };
+  sheet.addEventListener("click", skip);
+  addEventListener("keydown", skip);
+  document.body.append(sheet);
+  setTimeout(() => {
+    if (!sheet.isConnected) return;
+    const r = mark.getBoundingClientRect();
+    sheet.classList.add("out");
+    sheet.animate(
+      [{ clipPath: "inset(0px 0px 0px 0px round 0px)" },
+       { clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 6px)` }],
+      { duration: OPEN_FOLD, easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }).onfinish = done;
+  }, OPEN_HOLD);
+  setTimeout(done, OPEN_HOLD + OPEN_FOLD + 250);
+  return OPEN_HOLD;
+}
+
 /* ---------- workspace ---------- */
-const STOP_WORD = { FORMAT: "Bad file", KEYS: "Duplicate IDs", DUP_CONFLICT: "Repeat conflict", HISTORY: "History unknown", PROOF: "Proof missing", CONFLICT: "Records conflict", BANK_UNKNOWN: "No bank control", BANK_GAP: "Bank gap", CREDIT: "Over-credited", PAID: "Overpaid" };
 function hero(s) {
-  const p = s.projection, due = p?.due, r = s.receipt, m = stateOf(s.state);
+  const p = s.projection, due = p?.due, r = s.receipt;
   const posted = s.state === "SUBMITTED" && r;
-  let amount = null, word = null, label, sub = s.evidence?.nextStep;
+  // The verdict is one sentence with the amount highlighted, then the reasoning in plain words.
+  const amt = (n) => h("b.mark", { "data-count": n }, inr(n));
+  let line, sub = s.evidence?.nextStep ?? null;
+  const base = p && !p.stop
+    ? `The vendor billed ${inr(p.gross)}` + (s.credited > 0 ? `, less ${inr(s.credited)} credit` : "") + `. ${inr(p.earned)} was earned` +
+      (p.dispute > 0 ? `, so ${inr(p.dispute)} is disputed.` : ".") + (s.paid > 0 ? ` ${inr(s.paid)} was paid earlier.` : "")
+    : null;
   switch (s.state) {
-    case "RUNNING": word = "Investigating"; label = "No amount proposed yet"; sub = "Figures appear only after the review is compiled from observed records."; break;
-    case "PENDING": amount = due; label = "Proposed for payment"; sub = "Nothing has been debited. Approve or deny in the native TrueForge session."; break;
-    case "SUBMITTED": if (r) amount = r.amount; else word = "Unconfirmed"; label = r ? "Posted to " + r.destination : "Marked submitted without a receipt"; sub = r ? `Receipt ${r.id}, confirmed by the ledger.` : "Treat this payment as unconfirmed until the API serves a receipt."; break;
-    case "DENIED": amount = 0; label = "Paid · you denied it in TrueForge"; sub = `The ${inr(due)} proposal is kept for the record. No second request is made.`; break;
-    case "HOLD": amount = 0; label = "Can be paid now"; sub = `${inr(due)} is verified as due, but the contract does not allow part payment of a disputed invoice.`; break;
-    case "NO_PAY": amount = 0; label = "Payable on this invoice"; break;
-    case "STOP": word = STOP_WORD[p?.stop] ?? "Stopped"; label = "Stopped before totals"; break;
-    case "INCOMPLETE": word = "No result"; label = "The run did not finish"; sub = s.error ?? "A tool or the runtime failed before a result. This is not a verified stop."; break;
-    case "STALE": word = "Out of date"; label = "A new decision is required"; sub = s.error ?? sub; break;
-    default: word = String(s.state); label = "A state this desk does not know";
+    case "RUNNING": line = ["Investigating. No amount has been proposed yet."]; sub = "Figures appear only after the review is compiled from observed records."; break;
+    case "PENDING": line = [amt(due), " is ready for your decision in TrueForge."]; sub = base + " Nothing is paid yet."; break;
+    case "SUBMITTED": line = r ? [amt(r.amount), " has been paid to " + r.destination + "."] : ["Marked paid, but no receipt has been served."];
+      sub = base + (r ? ` Receipt ${r.id} is on file.` : " Treat this payment as unconfirmed."); break;
+    case "DENIED": line = ["You denied the ", amt(due), " payment. Nothing was paid."]; sub = base + " The proposal is kept for the record and is not requested again."; break;
+    case "HOLD": line = [amt(due), " is owed, but nothing can be paid yet."]; sub = base + " The contract forbids part-paying a disputed invoice."; break;
+    case "NO_PAY": line = ["Nothing is owed on this invoice."]; sub = base; break;
+    case "STOP": line = ["Stopped: ", h("b.mark", null, (STOPS[p?.stop] ?? "a prerequisite failed").toLowerCase()), "."];
+      sub = `${s.evidence?.nextStep ?? ""} No totals are shown and nothing can be paid while the stop is open.`.trim(); break;
+    case "INCOMPLETE": line = ["The run did not finish. No payment can follow from it."]; sub = s.error ?? "A tool or the runtime failed before a result. This is not a verified stop."; break;
+    case "STALE": line = ["This review is out of date. A new decision is needed."]; sub = s.error ?? sub; break;
+    default: line = ["The server reported a state this desk does not know: " + s.state];
   }
-  // One plain paragraph a controller can read aloud, built only from served figures.
-  if (p && !p.stop && s.state !== "RUNNING") {
-    const base = `The vendor billed ${inr(p.gross)}` + (s.credited > 0 ? `, less ${inr(s.credited)} credit` : "") +
-      `. ${inr(p.earned)} was earned` + (p.dispute > 0 ? `, so ${inr(p.dispute)} is disputed.` : ".") + (s.paid > 0 ? ` ${inr(s.paid)} was paid earlier.` : "");
-    const tail = {
-      PENDING: `${inr(due)} is ready for your decision in TrueForge. Nothing is paid yet.`,
-      SUBMITTED: r ? `${inr(r.amount)} is now paid, with a receipt on file.` : "It is marked paid, but no receipt has been served, so treat it as unconfirmed.",
-      DENIED: `The ${inr(due)} payment was denied in TrueForge, so nothing was paid.`,
-      HOLD: `${inr(due)} is owed, but the contract forbids part-paying a disputed invoice, so nothing can be paid yet.`,
-      NO_PAY: "Nothing more is owed on this invoice.",
-    }[s.state];
-    if (tail) sub = base + " " + tail;
-  } else if (s.state === "STOP") sub = `The check stopped before any totals: ${(STOPS[p?.stop] ?? "a prerequisite failed").toLowerCase()}. ${s.evidence?.nextStep ?? ""} Nothing can be paid.`;
   // How far the money got: verified → approval gate → executed.
   const reach = { NO_PAY: 1, HOLD: 1, PENDING: 2, DENIED: 2, SUBMITTED: r ? 3 : 2 }[s.state] ?? 0;
   const settled = ["DENIED", "HOLD", "NO_PAY", "STOP"].includes(s.state);
@@ -311,17 +366,14 @@ function hero(s) {
       Number.isInteger(value) ? h("b.node-value", { "data-count": value }, inr(value)) : h("b.node-value", null, value),
       h("span.node-note", null, note));
   return h("section.hero", { "data-state": s.state, "aria-label": "Decision" },
-    h("div.hero-top", null,
-      h("div.hero-main", null,
-        h("p.hero-label", null, label),
-        h("p.hero-figure", null, amount === null ? h("b.mark.word", null, word) : h("b.mark", { "data-count": amount }, inr(amount))),
-        sub && h("p.hero-sub", null, sub),
-        s.error && !["INCOMPLETE", "STALE"].includes(s.state) && h("p.hero-sub", null, "Reported error: " + s.error)),
-      h("div.hero-side", null, h("span.stamp", null, icon(m.icon), m.text))),
+    h("div.hero-main", null,
+      h("h2.hero-line", null, line),
+      sub && h("p.hero-sub", null, sub),
+      s.error && !["INCOMPLETE", "STALE"].includes(s.state) && h("p.hero-sub", null, "Reported error: " + s.error)),
     h("ol.pipe", { "aria-label": "How far the money got" },
       node(0, "1 · Owed", Number.isInteger(due) ? due : BLANK, Number.isInteger(due) ? "verified due" : "not worked out", s.state === "STOP" ? "x" : null),
       node(1, "2 · Payable", Number.isInteger(s.ceiling) ? s.ceiling : BLANK,
-        s.ceiling === null ? "not known yet" : s.ceiling > 0 ? "if you approve" : posted ? "nothing further" : s.state === "DENIED" ? "closed by your denial" : "locked at zero", s.state === "HOLD" ? "lock" : s.state === "DENIED" ? "x" : null),
+        s.ceiling === null ? "not known yet" : s.ceiling > 0 ? "if you approve" : posted ? "nothing further" : s.state === "DENIED" ? "you denied" : "locked at zero", s.state === "HOLD" ? "lock" : s.state === "DENIED" ? "x" : null),
       node(2, "3 · Paid", posted ? r.amount : settled ? 0 : BLANK,
         posted ? "receipt on file" : settled ? "no receipt" : s.state === "SUBMITTED" ? "receipt not confirmed" : s.state === "PENDING" ? "waiting for you" : "nothing yet")));
 }
@@ -483,7 +535,7 @@ function trail(s) {
 function caseView(l) {
   const s = l.snap;
   if (!l.runId) return h("div.single", null, laneCard(l));
-  const detachBtn = h("button.ghost", { type: "button", "data-k": "detach", onclick: () => detach(l) }, icon("plus"), l.arm ? "Click again to detach this run" : "New case");
+  const detachBtn = h("button.ghost", { type: "button", "data-k": "detach", "aria-label": "New case in this lane", title: "New case in this lane", onclick: () => detach(l) }, icon("plus"), l.arm ? "Click again to replace this run" : null);
   if (!s)
     return h("div.waiting", { role: "status" },
       l.phase === "lost" ? [h("p.lane-error", { role: "alert" }, icon("alert"), l.error), detachBtn]
@@ -491,12 +543,9 @@ function caseView(l) {
   const cutoff = factIn(s, "/cutoff");
   return [
     h("header.case-head", null,
-      h("span.letter", null, l.key.toUpperCase()),
       h("h1", { title: s.invoice }, s.invoice),
-      h("p.case-meta", null,
-        cutoff && h("span", null, "As of " + day(cutoff.value)),
-        h("span", { title: "Run " + s.id }, "Run " + (s.id.length > 12 ? s.id.slice(0, 8) : s.id))),
-      modeBadge(s), sessionLink(s), detachBtn),
+      h("p.case-meta", { title: "Run " + s.id }, cutoff ? "As of " + day(cutoff.value) : ""),
+      statePill(s), modeBadge(s), sessionLink(s), detachBtn),
     l.lost && h("p.banner", { role: "status" }, icon("alert"), `Connection lost at ${l.lost}. This is the last verified state and may be out of date. Retrying.`),
     l.phase === "lost" && h("p.banner", { role: "alert", "data-tone": "block" }, icon("alert"), l.error),
     hero(s), flow(l, s), ledger(l, s), table(l, s), trail(s),
@@ -520,23 +569,38 @@ function tabs() {
   });
 }
 
-// Figures count up once when a result lands. The final text is already in the DOM, so a
-// repaint mid-count simply shows the served value.
-function countUp(scope) {
+// Figures count up once when a result lands. The count is visual only: the element's text is
+// always the served value, and the moving digits are drawn by CSS from data-show (desk.css),
+// so neither the page text nor the accessible name ever holds a half-counted amount.
+// The verdict headline is excluded: it shows its final amount from the first frame.
+function countUp(scope, delay = 0) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const start = performance.now(), dur = 650;
-  const els = [...scope.querySelectorAll("[data-count]")].map((el) => [el, Number(el.dataset.count)]).filter(([, n]) => n > 0);
-  for (const [el] of els) el.textContent = inr(0);
+  const start = performance.now() + delay, dur = delay ? 1100 : 650;
+  const els = [...scope.querySelectorAll("[data-count]")].filter((el) => !el.closest(".hero-line"))
+    .map((el) => [el, Number(el.dataset.count)]).filter(([, n]) => n > 0);
+  for (const [el] of els) el.dataset.show = inr(0);
   (function tick(now) {
-    const t = Math.min(1, (now - start) / dur), k = 1 - Math.pow(1 - t, 4);
-    for (const [el, n] of els) if (el.isConnected) el.textContent = inr(t === 1 ? n : Math.round(n * k));
+    const t = Math.min(1, Math.max(0, now - start) / dur), k = 1 - Math.pow(1 - t, 4);
+    for (const [el, n] of els) if (t === 1) delete el.dataset.show; else el.dataset.show = inr(Math.round(n * k));
     if (t < 1) requestAnimationFrame(tick);
   })(start);
+  // Belt and braces: if frames stop (hidden tab), the overlay still goes away.
+  setTimeout(() => { for (const [el] of els) delete el.dataset.show; }, delay + dur + 400);
 }
 
 /* ---------- paint: each region rebuilds only when its own inputs changed ---------- */
-let lastRail = "", lastView = "", lastFresh = "";
+let lastRail = "", lastView = "", lastFresh = "", opening = 0, lastScreen = null;
+// Moving between the homepage and a running case is a view transition: the top bar folds
+// into the side rail and the workspace rises in. Every other repaint is immediate.
 function paint() {
+  const home = !Object.values(lanes).some((x) => x.runId || x.phase === "posting");
+  const moved = lastScreen !== null && lastScreen !== home;
+  lastScreen = home;
+  if (!moved || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return render();
+  root.classList.add("docking");
+  document.startViewTransition(render).finished.finally(() => root.classList.remove("docking"));
+}
+function render() {
   const keep = document.activeElement?.dataset?.k;
   const all = Object.values(lanes), l = lanes[active], started = all.some((x) => x.runId || x.phase === "posting");
   const showPanel = started && !!l.snap;
@@ -557,7 +621,7 @@ function paint() {
     $("view").toggleAttribute("data-fresh", fresh !== lastFresh);
     lastFresh = fresh;
     $("view").replaceChildren(...[started ? caseView(l) : launcher()].flat(Infinity).filter(Boolean));
-    if ($("view").hasAttribute("data-fresh")) countUp($("view"));
+    if ($("view").hasAttribute("data-fresh")) countUp($("view"), started ? 0 : opening);
   }
   $("drawer").hidden = !showPanel;
   if (showPanel) {
@@ -576,7 +640,6 @@ $("panel").addEventListener("ab:pointer", (e) => { lanes[active].peek = e.detail
 $("panel").addEventListener("ab:select", (e) => select(lanes[active], e.detail.ref, true));
 $("to-totals").addEventListener("click", () => select(lanes[active], null, true));
 $("drawer-close").addEventListener("click", () => { drawer = false; paint(); });
-const root = document.documentElement;
 $("theme").setAttribute("aria-checked", String(root.dataset.theme === "paper"));
 $("theme").addEventListener("click", (e) => {
   const paper = root.dataset.theme !== "paper";
@@ -590,7 +653,8 @@ $("theme").addEventListener("click", (e) => {
   const box = e.currentTarget.getBoundingClientRect();
   root.style.setProperty("--vx", box.left + box.width / 2 + "px");
   root.style.setProperty("--vy", box.top + box.height / 2 + "px");
-  document.startViewTransition(apply);
+  root.classList.add("wiping");
+  document.startViewTransition(apply).finished.finally(() => root.classList.remove("wiping"));
 });
 $("tabs").addEventListener("keydown", (e) => {
   if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
@@ -610,4 +674,16 @@ document.addEventListener("keydown", (e) => {
 for (const type of ["dragover", "drop"]) window.addEventListener(type, (e) => e.preventDefault());
 
 restore();
+// The opening plays only on a cold start with no case to restore.
+if (!Object.values(lanes).some((l) => l.runId) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  opening = OPEN_HOLD + 120;
+  document.body.classList.add("opening");
+  setTimeout(() => document.body.classList.remove("opening"), 2500);
+}
+// The backdrop rupee sign drifts a few pixels against the pointer.
+$("view").addEventListener("pointermove", (e) => {
+  const g = $("view").querySelector(".launch-glyph");
+  if (g) g.style.transform = `translate(${(0.5 - e.clientX / innerWidth) * 26}px, ${(0.5 - e.clientY / innerHeight) * 18}px)`;
+});
 paint();
+if (opening) intro();

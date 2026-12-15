@@ -131,8 +131,7 @@ function refView(root, snapshot, ref) {
   const claims = (item?.facts ?? []).filter((f) => /^\/claims\/\d+\/amount$/.test(f.pointer));
   const out = [
     h("header.ab-head", null,
-      h("p.ab-eyebrow", null, "Recovery reference"),
-      h("h2.ab-title", { tabindex: "-1" }, ref),
+      h("h2.ab-title", { tabindex: "-1" }, "Recovery ", ref),
       reason && chip(reason),
       row?.[3] > 0 && h("span.ab-chip", { "data-tone": "warn" }, icon("copy"), `Repeat · billed on ${row[3] + 1} lines`)),
   ];
@@ -168,8 +167,7 @@ const emptyReason = (s) =>
 function totalsView(root, snapshot) {
   const ev = snapshot.evidence, p = snapshot.projection;
   const out = [h("header.ab-head", null,
-    h("p.ab-eyebrow", null, "Invoice " + (snapshot.invoice ?? "")),
-    h("h2.ab-title", { tabindex: "-1" }, "Totals and controls"))];
+    h("h2.ab-title", { tabindex: "-1" }, "Totals for ", snapshot.invoice ?? "this invoice"))];
   if (!ev) {
     out.push(h("p.ab-missing", { role: "note" }, icon("question"), emptyReason(snapshot)));
     return out;
