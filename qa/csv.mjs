@@ -12,7 +12,8 @@ function cell(v) {
   if (v === null) return "";
   if (typeof v !== "string") return Object.is(v, -0) ? "-0" : String(v);
   // A lone surrogate can be written in JSON (\ud800) but not in a UTF-8 file.
-  if (!v.isWellFormed()) throw Error("A note holds text that UTF-8 cannot carry");
+  if (!v.isWellFormed())
+    throw Error("A note holds text that UTF-8 cannot carry");
   return /[",;\t\r\n]/.test(v) ? '"' + v.replaceAll('"', '""') + '"' : v;
 }
 const line = (cols, row) => cols.map((c) => cell(row[c])).join(",");

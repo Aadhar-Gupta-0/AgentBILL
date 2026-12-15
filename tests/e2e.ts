@@ -2,6 +2,7 @@ import { runtime } from "../src/runtime.ts";
 import { run } from "../src/forge.ts";
 import { Audit } from "../src/audit.ts";
 import { load } from "../src/policy.ts";
+import { safeLoad } from "../src/runs/intake.ts";
 import { provider } from "./provider.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -9,13 +10,20 @@ const gold = JSON.parse(readFileSync("eval/expected.json", "utf8"));
 const rt = await runtime(true);
 const fake = await provider();
 try {
-  for (const [file, decision] of [
-    ["02-mixed", "allow"],
-    ["01-clean", "deny"],
-    ["40-no-split-mixed", "none"],
-    ["37-bank-short", "none"],
+  for (const [file, decision, source] of [
+    ["02-mixed", "allow", "json"],
+    ["01-clean", "deny", "json"],
+    ["40-no-split-mixed", "none", "json"],
+    ["37-bank-short", "none", "json"],
+    // The same cases as the CSV template: converted by code, then the same run.
+    ["02-mixed", "allow", "csv"],
+    ["01-clean", "deny", "csv"],
   ] as const) {
-    const audit = new Audit(load("eval/cases/" + file + ".json"));
+    const csv = source === "csv" ? safeLoad("eval/csv/" + file + ".csv") : null;
+    assert.equal(csv?.error, undefined);
+    const audit = new Audit(
+      csv?.invoice ?? load("eval/cases/" + file + ".json"),
+    );
     const r = await run(
       rt.client,
       audit,
@@ -26,7 +34,11 @@ try {
         return decision;
       },
     );
-    console.log(file, r.choice, r.receipt?.amount);
+    console.log(
+      source === "csv" ? file + " (csv)" : file,
+      r.choice,
+      r.receipt?.amount,
+    );
     assert.equal(r.status, "done");
     assert.equal(r.choice, decision === "none" ? "" : decision);
     assert.equal(r.receipt?.amount ?? 0, decision === "allow" ? 7500 : 0);
