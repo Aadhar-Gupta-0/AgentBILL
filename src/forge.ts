@@ -164,7 +164,7 @@ const MAX_RECONNECTS = 3;
 const providers = new WeakMap<TrueForge, Map<string, Promise<string>>>();
 
 /** Register the model provider once per TrueForge client and model; concurrent runs share it. */
-function providerFor(client: TrueForge, model: ModelConfig) {
+export function providerFor(client: TrueForge, model: ModelConfig) {
   let cache = providers.get(client);
   if (!cache) providers.set(client, (cache = new Map()));
   const key = createHash("sha256")
@@ -266,7 +266,8 @@ export async function run(
           {
             name: bank,
             enableTools: [write],
-            requireApprovalForTools: [write],
+            // By name, and by MCP label: any tool this server marks destructive needs a human too.
+            requireApprovalForTools: [write, "@destructive"],
             preload: true,
           },
         ],

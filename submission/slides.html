@@ -96,6 +96,9 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <p>The payload must equal the compiled review exactly, is bound to the run by a digest and expires in 15 minutes.</p>
       <p>Deny → zero ledger writes. Allow → exactly one receipt.</p></div>
   </div>
+  <div class="box" style="margin-top:16px;padding:14px 18px"><span class="tag g">TrueForge: least privilege, on purpose</span>
+    <p style="font-size:18px;line-height:1.35;margin:2px 0 6px"><strong>Switched off:</strong> sandbox, dynamic sub-agents, user questions, web search, memory and generative UI, with a 24-iteration limit. The agent can read evidence and ask for one gated payment. Nothing else.</p>
+    <p style="font-size:18px;line-height:1.35;margin:0"><strong>Used:</strong> a saved agent, two MCP connectors with separate short-lived tokens, approval by tool name and by the <code>@destructive</code> label, resubscribe from the last event, and session tags read by TrueForge's own cost metering.</p></div>
   <div class="foot"><span>Node 24 · TrueForge server + SDK 0.189.0 · MCP SDK 1.32.2 · SQLite mock ledger</span><span>3 / 6</span></div>
 </section>
 
@@ -136,7 +139,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <table>
         <tr><td>Known reference cases, exact on every field</td><td class="n"><b>42 / 42</b></td></tr>
         <tr><td>Independent blind cases, hand answers frozen before first run (<code>d8cb56d</code>, <code>aed463f</code>)</td><td class="n"><b>47 / 47</b></td></tr>
-        <tr><td>Local unit, regression and safety tests</td><td class="n"><b>182 pass</b></td></tr>
+        <tr><td>Local unit, regression and safety tests</td><td class="n"><b>190 pass</b></td></tr>
       </table>
       <span class="tag g" style="margin-top:10px">2 · Scripted provider on the real runtime · wiring only</span>
       <table>
@@ -169,8 +172,11 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
         <li>The undisputed part can move when the contract allows; the rest becomes an unsent discrepancy draft.</li>
         <li>The only consequence — one mock debit — sits behind native TrueForge approval, and a refusal writes nothing.</li>
       </ul>
-      <div class="box" style="margin-top:14px;padding:12px 16px"><span class="tag g">Reported back to TrueForge</span>
-        <p style="font-size:17px;line-height:1.35;margin:0">Three upstream issues, each with a repro: <a href="https://github.com/truefoundry/trueforge/issues/1764" style="color:#0b6b5c">#1764</a> dropped model stream fails the turn, no retry · <a href="https://github.com/truefoundry/trueforge/issues/1765" style="color:#0b6b5c">#1765</a> <code>listTurns</code> order documented wrong · <a href="https://github.com/truefoundry/trueforge/issues/1766" style="color:#0b6b5c">#1766</a> a deny that sticks</p>
+      <div class="box" style="margin-top:14px;padding:12px 16px"><span class="tag g">Wider: month-end close</span>
+        <p style="font-size:17px;line-height:1.35;margin:0">A TrueForge schedule starts a read-only agent: one sub-agent per invoice, and code flags each agency. Live: 9 invoices, 21 s, $0.061.</p>
+      </div>
+      <div class="box" style="margin-top:10px;padding:12px 16px"><span class="tag g">Reported back to TrueForge</span>
+        <p style="font-size:17px;line-height:1.35;margin:0">Three upstream issues with repros, plus two fixes: <a href="https://github.com/truefoundry/trueforge/issues/1764" style="color:#0b6b5c">#1764</a> dropped stream, message fixed in <a href="https://github.com/truefoundry/trueforge/pull/1779" style="color:#0b6b5c">PR #1779</a> · <a href="https://github.com/truefoundry/trueforge/issues/1765" style="color:#0b6b5c">#1765</a> <code>listTurns</code> order, docs fixed in <a href="https://github.com/truefoundry/trueforge/pull/1777" style="color:#0b6b5c">PR #1777</a> · <a href="https://github.com/truefoundry/trueforge/issues/1766" style="color:#0b6b5c">#1766</a> a deny that sticks</p>
       </div>
     </div>
     <div>
@@ -185,7 +191,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       </div>
     </div>
   </div>
-  <p style="margin-top:22px;font-size:26px;font-weight:700">The agent investigates. Code computes. The controller authorizes.</p>
+  <p style="margin-top:16px;font-size:26px;font-weight:700">The agent investigates. Code computes. The controller authorizes.</p>
   <div class="foot"><span>Model, AI coding tools and reuse: see submission/DECLARATIONS.md</span><span>6 / 6</span></div>
 </section>
 </body></html>
