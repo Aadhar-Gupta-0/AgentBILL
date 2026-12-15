@@ -38,7 +38,18 @@ Runtime: Node.js 24.15+ (24.x) with built-in `node:sqlite` and `node:test`. Lice
 
 ## Round 1 reuse
 
-**LEAD TO CONFIRM.** State precisely what was carried over from the Round 1 submission (concept, code, fixtures, documents) and what was built for the finale. The repository history shows an initial AgentBill audit build followed by the 2.0 upgrade; the QA worker cannot tell which commits predate the finale.
+The Round 1 submission was **cIAo Forge**, a VS Code coding agent on TrueForge: <https://github.com/ronitpahuja08/ciao-forge>. AgentBill is a different product, built for the finale. This repository starts at commit `1ccb7cf`.
+
+| Carried over from Round 1 | Answer |
+|---|---|
+| Concept | No. Round 1 was a coding assistant (inline edits, diff review in the editor). AgentBill audits commission invoices. The team chose this problem for the finale (team lead's statement). |
+| Code | No. No file is identical. 3 of this repository's 4,280 distinct non-trivial lines also appear in Round 1; all three are generic one-liners (a DOM lookup, a sleep helper, one field of the OpenAI streaming format). |
+| Test cases, fixtures, recorded runs | No. The Round 1 repository contains no invoice, commission, ledger or receipt material. |
+| Documents | No. |
+
+What the two have in common: the platform (TrueForge and its SDK, MCP SDK 1.32.2) and two working habits, a human decision before any write and a scripted stand-in model for offline tests. Both were written again for this project.
+
+How this was checked: git blob ids of every branch of the Round 1 repository against this repository's tree at `abf6417`; then whitespace-normalised lines of 40 or more characters, leaving out imports, comments, lock files and generated cases.
 
 ## Peer and external material
 
