@@ -114,7 +114,7 @@ test("a ready pack shows the served letter, rows and total, with copy and downlo
   assert.equal(cls(section, "pack-letter")[0].text, view.letter!.replace(/\s+/g, " ").trim());
   const grouped = (n: number) => "₹" + new Intl.NumberFormat("en-IN").format(n);
   assert.equal(cls(section, "pack-total")[0].text, "Total disputed " + grouped(view.total!));
-  assert.equal(section.all((e) => e.tag === "tbody")[0].kids.length, view.rows.length + 1);
+  assert.equal(section.all((e) => e.tag === "tbody")[0].kids.length, view.rows!.length + 1);
   assert.match(cls(section, "pack-sum")[0].text, new RegExp("Left out at your request: " + refs[0]));
   assert.equal(keyed(section, "pack-download")[0].attrs.href, `/api/runs/${RUN_ID}/dispute-pack/letter`);
   assert.equal(keyed(section, "pack-copy")[0].text, "Copy letter");
