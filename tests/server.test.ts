@@ -3,7 +3,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -117,7 +117,7 @@ async function boot(
     body?: Uint8Array | string,
     headers: Record<string, string> = {},
   ) =>
-    new Promise<{ status: number; json: any; text: string }>((res, rej) => {
+    new Promise<{ status: number; json: any; text: string; type: string }>((res, rej) => {
       const req = request(
         {
           host: "127.0.0.1",
@@ -140,7 +140,7 @@ async function boot(
             try {
               json = JSON.parse(text);
             } catch {}
-            res({ status: r.statusCode!, json, text });
+            res({ status: r.statusCode!, json, text, type: String(r.headers["content-type"] ?? "") });
           });
         },
       );
@@ -528,9 +528,15 @@ test("static desk files are optional, confined to desk/ and typed", async () => 
   writeFileSync(join(dir, "panel.js"), "export const renderPanel = () => {};");
   writeFileSync(join(dir, ".secret.json"), "{}");
   writeFileSync(join(dir, "notes.txt"), "x");
+  mkdirSync(join(dir, "fonts"));
+  writeFileSync(join(dir, "fonts", "Geist-Variable.woff2"), Buffer.from("wOF2"));
   const s = await boot(runner, { desk: dir });
   assert.match((await s.call("GET", "/")).text, /desk/);
   assert.equal((await s.call("GET", "/panel.js?v=1")).status, 200);
+  // D18: the desk's self-hosted fonts must be served (CSP font-src 'self'), with a font type.
+  const font = await s.call("GET", "/fonts/Geist-Variable.woff2");
+  assert.equal(font.status, 200);
+  assert.equal(font.type, "font/woff2");
   for (const p of [
     "/.secret.json",
     "/notes.txt",
