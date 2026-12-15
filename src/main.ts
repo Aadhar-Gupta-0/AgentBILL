@@ -1,5 +1,5 @@
 import { runtime } from "./runtime.ts";
-import { effectiveParams, run, type ModelConfig, type RunEvent } from "./forge.ts";
+import { effectiveParams, run, takeLane, type ModelConfig, type RunEvent } from "./forge.ts";
 import { load } from "./policy.ts";
 import { Audit } from "./audit.ts";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -7,11 +7,12 @@ import { createHash } from "node:crypto";
 import { basename } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { visit } from "jsonc-parser";
-const fixture = process.argv.includes("--fixture");
-const native = process.argv.includes("--ui");
-const file =
-  process.argv.slice(2).find((a) => !a.startsWith("--")) ??
-  "eval/cases/02-mixed.json";
+const argv = process.argv.slice(2);
+// --lane full selects the full-fetch measurement baseline (docs/BASELINE.md). Default: adaptive.
+const lane = takeLane(argv);
+const fixture = argv.includes("--fixture");
+const native = argv.includes("--ui");
+const file = argv.find((a) => !a.startsWith("--")) ?? "eval/cases/02-mixed.json";
 const {
   MODEL_BASE_URL: url,
   MODEL_ID: id,
@@ -37,6 +38,10 @@ console.log(
     ? "MODE: FIXTURE · scripted protocol provider · not an AI model · not a judged result"
     : `MODE: LIVE · model ${id} via TrueForge · params ${JSON.stringify(effectiveParams(extra))} · no fixture fallback`,
 );
+if (lane !== "adaptive")
+  console.log(
+    "LANE: FULL-FETCH BASELINE · fixed read-everything instruction for measurement · not the product's adaptive agent",
+  );
 mkdirSync(".state/traces", { recursive: true });
 let bytes: Buffer, invoice: ReturnType<typeof load>;
 try {
@@ -58,7 +63,7 @@ const audit = new Audit(invoice, ".state/mock-bank.db");
 audit.db.exec("PRAGMA busy_timeout = 5000");
 const rt = await runtime(fixture);
 const fake = fixture
-  ? await (await import("../tests/provider.ts")).provider()
+  ? await (await import("../tests/provider.ts")).provider(lane)
   : undefined;
 // Created on first use so a piped decision (echo ALLOW | ...) is still buffered when asked.
 let cli: ReturnType<typeof createInterface> | undefined;
@@ -87,6 +92,7 @@ try {
       observed.push({ ...e, at: new Date().toISOString() });
       if (e.kind !== "session") console.log("[run]", JSON.stringify(e));
     },
+    lane,
   );
   console.log(
     "Session result",
@@ -101,6 +107,7 @@ try {
   // Sanitized run record (reporting contract). No credentials, provider URL or expected answers.
   const trace = {
     mode: fixture ? "fixture" : "live",
+    lane: r.lane,
     model: fixture ? "fixture" : id,
     params: r.params,
     promptVersion: r.promptVersion,
@@ -139,6 +146,7 @@ try {
     new Date().toISOString().replace(/[:.]/g, "-") +
     "-" +
     trace.mode +
+    (r.lane === "adaptive" ? "" : "-" + r.lane) +
     "-" +
     basename(file, ".json") +
     ".json";
@@ -146,7 +154,7 @@ try {
   const u = r.usage;
   console.log(
     `Run record ${out}\n` +
-      `  ${trace.mode.toUpperCase()} · ${r.calls.length} tool calls · ${u.modelCalls} model calls · ${u.inputTokens} in / ${u.outputTokens} out tokens · cost ${u.costUsd === null ? "not reported by provider" : "$" + u.costUsd.toFixed(4) + " (provider-reported via TrueForge)"}\n` +
+      `  ${trace.mode.toUpperCase()} · lane ${r.lane} · ${r.calls.length} tool calls · ${u.modelCalls} model calls · ${u.inputTokens} in / ${u.outputTokens} out tokens · cost ${u.costUsd === null ? "not reported by provider" : "$" + u.costUsd.toFixed(4) + " (provider-reported via TrueForge)"}\n` +
       `  startup ${rt.startupMs} ms · setup ${r.timing.setupMs} ms · to approval ${r.timing.toApprovalMs ?? "-"} ms · active ${r.timing.activeMs} ms · human wait ${r.timing.humanWaitMs} ms`,
   );
   if (r.guarded.length)
@@ -190,20 +198,26 @@ function locate(buf: Buffer, err: unknown): { pointer: string; detail: string } 
   if (err instanceof SyntaxError) return { pointer: "", detail: "invalid JSON: " + err.message };
   let found: { pointer: string; detail: string } | undefined;
   const seen = new Map<string, Set<string>>();
-  visit(text, {
-    onObjectProperty: (k, _o, _l, _sl, _sc, path) => {
-      if (found) return;
-      const at = JSON.stringify(path());
-      const keys = seen.get(at) ?? new Set();
-      if (keys.has(k)) found = { pointer: ptr([...path(), k]), detail: "duplicate key " + JSON.stringify(k) };
-      keys.add(k);
-      seen.set(at, keys);
-    },
-    onLiteralValue: (v, o, l, _sl, _sc, path) => {
-      if (!found && typeof v === "number" && !/^-?\d+$/.test(text.slice(o, o + l)))
-        found = { pointer: ptr(path()), detail: "amounts must be whole numbers" };
-    },
-  });
+  try {
+    visit(text, {
+      onObjectProperty: (k, _o, _l, _sl, _sc, path) => {
+        if (found) return;
+        const at = JSON.stringify(path());
+        const keys = seen.get(at) ?? new Set();
+        if (keys.has(k)) found = { pointer: ptr([...path(), k]), detail: "duplicate key " + JSON.stringify(k) };
+        keys.add(k);
+        seen.set(at, keys);
+      },
+      onLiteralValue: (v, o, l, _sl, _sc, path) => {
+        if (!found && typeof v === "number" && !/^-?\d+$/.test(text.slice(o, o + l)))
+          found = { pointer: ptr(path()), detail: "amounts must be whole numbers" };
+      },
+    });
+  } catch (e) {
+    // A file nested deeply enough to exhaust the stack is malformed, not a crash.
+    if (!(e instanceof RangeError)) throw e;
+    return { pointer: "", detail: "nesting is too deep" };
+  }
   return found ?? { pointer: "", detail: (err as Error).message || "invalid input" };
 }
 

@@ -28,10 +28,12 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <div class="cols"><div>
 <h2>How TrueForge is used</h2>
 <ul>
-<li><b>Saved agent</b> with one fixed instruction; a new session per file; sandbox, sub-agents and user questions disabled.</li>
+<li><b>Saved agent</b> with one fixed instruction and a new session per file. Least privilege on purpose: sandbox, sub-agents, user questions, web search, memory and generative UI are off, with a 24-iteration limit.</li>
 <li><b>Two MCP connectors</b> with separate ephemeral tokens: nine read tools on <code>/evidence</code>, one write tool <code>submit_mock_commission</code> on <code>/bank</code>.</li>
-<li><b>Named approval requirement</b> (<code>requireApprovalForTools</code>) on the write tool: TrueForge pauses the turn before the bank connector is called.</li>
+<li><b>Approval by name and by label</b> (<code>requireApprovalForTools</code> with the tool name and <code>@destructive</code>): TrueForge pauses the turn before the bank connector is called.</li>
 <li><b>Session events and reconnect:</b> the client consumes turn events, and after a pause resubscribes to the same turn from the last event cursor; one pending call, one outcome.</li>
+<li><b>Session tags and metering:</b> each session carries invoice, run, prompt and model tags; TrueForge's Sessions page shows each run's cost, duration, tokens and tool calls.</li>
+<li><b>Month-end close</b> (<code>npm run month</code>): a second saved agent, started by a TrueForge schedule, gives each invoice its own read-only sub-agent; code builds per-agency scorecards. Live: 9 invoices, 3 agencies, 21 s, $0.061.</li>
 <li>All model inference is routed through TrueForge.</li>
 </ul>
 <h2>Models</h2>
@@ -42,7 +44,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <h2>Actual results</h2>
 <table>
 <tr><td colspan="2"><b>1 · Offline compiler (no model)</b></td></tr>
-<tr><td>Known reference cases, exact incl. citations · 182 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
+<tr><td>Known reference cases, exact incl. citations · 190 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
 <tr><td>Independent blind cases, hand-computed answers frozen in commit <code>d8cb56d</code>, <code>aed463f</code> before first run (offline)</td><td class="n"><b>47 / 47</b></td></tr>
 <tr><td colspan="2"><b>2 · Scripted provider on real runtime (wiring only)</b></td></tr>
 <tr><td>End-to-end allow, deny, hold, stop · 9 blind inputs</td><td class="n"><b>4 / 4 · 9 / 9</b></td></tr>

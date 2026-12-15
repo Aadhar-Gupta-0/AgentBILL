@@ -1,6 +1,7 @@
 // Capture sanitized recorded runs from real TrueForge sessions.
 //   node qa/record.ts [--decision allow|deny|mixed] [--parallel | --concurrency N] [--resume]
-//                      [--max-usd X] [--out <dir>] <suite> <case.json> [...]
+//                      [--max-usd X] [--lane adaptive|full|both] [--out <dir>] <suite> <case.json> [...]
+// --lane full records the full-fetch baseline; both records each case in each lane (docs/BASELINE.md).
 // --decision mixed approves even-numbered case names and denies odd ones. --resume skips
 // cases already recorded in --out. --max-usd stops starting new runs once the recorded
 // TrueForge cost estimates reach X. Each record is written as soon as its run ends.
@@ -16,7 +17,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runtime } from "../src/runtime.ts";
-import { run } from "../src/forge.ts";
+import { run, parseLane, type Lane } from "../src/forge.ts";
 import { Audit, write } from "../src/audit.ts";
 import { safeLoad } from "../src/runs/intake.ts";
 import { inputDigest, type RecordedRun } from "./live.ts";
@@ -38,6 +39,9 @@ const live = flag("--live"),
 const decision = (opt("--decision") ?? "deny") as "allow" | "deny" | "mixed";
 const maxUsd = Number(opt("--max-usd") ?? Infinity);
 const pool = Number(opt("--concurrency") ?? 0);
+const laneArg = opt("--lane") ?? "adaptive";
+const laneList: Lane[] =
+  laneArg === "both" ? ["adaptive", "full-fetch"] : [parseLane(laneArg)];
 const decide = (name: string): "allow" | "deny" =>
   decision !== "mixed"
     ? decision
@@ -54,7 +58,7 @@ if (
   !(maxUsd > 0)
 )
   throw Error(
-    "Usage: node qa/record.ts [--live] [--decision allow|deny|mixed] [--parallel | --concurrency N] [--resume] [--max-usd X] [--out dir] <suite> <case.json> [...]",
+    "Usage: node qa/record.ts [--live] [--decision allow|deny|mixed] [--parallel | --concurrency N] [--resume] [--max-usd X] [--lane adaptive|full|both] [--out dir] <suite> <case.json> [...]",
   );
 const organizerCredits = flag("--organizer-credits");
 const {
@@ -74,22 +78,30 @@ if (live) {
   );
 }
 const rt = await runtime(!live);
-const fake = live
-  ? undefined
-  : await (await import("../tests/provider.ts")).provider();
-const model = fake
-  ? { url: fake.url, id: "fixture", key: "fixture" }
-  : {
-      url: url ?? "",
-      id: id!,
-      key: key!,
-      provider: kind as "custom" | "anthropic",
-      params,
-    };
+// One scripted provider per lane: each replays that lane's tool order (tests/provider.ts).
+const fakes = new Map<
+  Lane,
+  { url: string; server: import("node:http").Server }
+>();
+if (!live) {
+  const { provider } = await import("../tests/provider.ts");
+  for (const l of laneList) fakes.set(l, await provider(l));
+}
+const modelFor = (lane: Lane) =>
+  live
+    ? {
+        url: url ?? "",
+        id: id!,
+        key: key!,
+        provider: kind as "custom" | "anthropic",
+        params,
+      }
+    : { url: fakes.get(lane)!.url, id: "fixture", key: "fixture" };
 // Records made off the organizer route say so in the model label.
 const label = kind === "anthropic" ? "anthropic/" + id : id!;
 
-async function one(name: string): Promise<RecordedRun> {
+async function one(name: string, lane: Lane): Promise<RecordedRun> {
+  const model = modelFor(lane);
   const path = join(suiteDir, "cases", name);
   const base = {
     schema: "agentbill.recorded-run.v1" as const,
@@ -97,7 +109,7 @@ async function one(name: string): Promise<RecordedRun> {
     case: name,
     inputSha256: inputDigest(path),
     mode: live ? ("live" as const) : ("fixture" as const),
-    lane: "adaptive" as const,
+    lane,
     model: live ? label : "fixture (scripted provider, tests/provider.ts)",
     operatorInterventions: 0,
   };
@@ -125,7 +137,15 @@ async function one(name: string): Promise<RecordedRun> {
   const audit = new Audit(x);
   const started = Date.now();
   try {
-    const r = await run(rt.client, audit, model, async () => decide(name));
+    const r = await run(
+      rt.client,
+      audit,
+      model,
+      async () => decide(name),
+      undefined,
+      undefined,
+      lane,
+    );
     const p = audit.last ? JSON.parse(JSON.stringify(audit.last)) : null;
     const ledger = (
       audit.db
@@ -197,7 +217,8 @@ async function one(name: string): Promise<RecordedRun> {
         terminalMs: started + r.timing.totalMs - r.timing.setupMs,
       },
       usage:
-        r.usage.source === "none"
+        r.usage.source === "none" ||
+        r.usage.inputTokens + r.usage.outputTokens === 0
           ? null
           : {
               inputTokens: r.usage.inputTokens,
@@ -210,6 +231,15 @@ async function one(name: string): Promise<RecordedRun> {
               usd: r.usage.costUsd,
               source: "TrueForge estimate via " + r.usage.source,
             },
+      measured: {
+        modelCalls: r.usage.modelCalls,
+        toolCalls: r.calls.length,
+        toolBytes: r.calls.some((c) => c.bytes === null)
+          ? null
+          : r.calls.reduce((n, c) => n + c.bytes!, 0),
+        toApprovalMs: r.timing.toApprovalMs,
+        activeMs: r.timing.activeMs,
+      },
       notes: `From run(): ${r.usage.modelCalls} model calls, ${r.calls.length} observed tool calls, setup ${r.timing.setupMs} ms, ${r.reconnects} reconnects. requestedAmount is read from the observed native tool call.`,
     };
   } catch (e) {
@@ -248,30 +278,40 @@ async function one(name: string): Promise<RecordedRun> {
     audit.db.close();
   }
 }
-const fileOf = (name: string) =>
+const fileOf = (name: string, lane: Lane) =>
   join(
     out,
     name.replace(/\.json$/, "") +
-      ".adaptive." +
+      "." +
+      lane +
+      "." +
       decide(name) +
       (parallel ? ".parallel" : "") +
       ".json",
   );
 try {
   mkdirSync(out, { recursive: true });
-  const todo = cases.filter((c) => !(resume && existsSync(fileOf(c))));
-  if (todo.length < cases.length)
-    console.log("Resuming:", cases.length - todo.length, "already recorded");
+  // Case by case, so paired runs sit next to each other in time. The lane that goes first
+  // alternates per case: whichever runs first pays any warm-up, and neither lane always does.
+  const jobs = cases.flatMap((c, i) =>
+    (i % 2 ? [...laneList].reverse() : laneList).map((l) => [c, l] as const),
+  );
+  const todo = jobs.filter(([c, l]) => !(resume && existsSync(fileOf(c, l))));
+  if (todo.length < jobs.length)
+    console.log("Resuming:", jobs.length - todo.length, "already recorded");
   let spent = 0,
     next = 0;
   const worker = async () => {
     while (next < todo.length && spent < maxUsd) {
-      const rec = await one(todo[next++]);
+      const [c, l] = todo[next++];
+      const rec = await one(c, l);
       spent += rec.cost?.usd ?? 0;
-      writeFileSync(fileOf(rec.case), JSON.stringify(rec, null, 2) + "\n");
+      writeFileSync(fileOf(c, l), JSON.stringify(rec, null, 2) + "\n");
       console.log(
         "Recorded",
-        fileOf(rec.case),
+        fileOf(c, l),
+        rec.mode,
+        rec.lane,
         rec.snapshot?.state ?? "REJECTED",
       );
     }
@@ -286,6 +326,8 @@ try {
     console.log(`Recorded cost estimate this invocation: $${spent.toFixed(4)}`);
 } finally {
   rt.close();
-  fake?.server.closeAllConnections();
-  fake?.server.close();
+  for (const f of fakes.values()) {
+    f.server.closeAllConnections();
+    f.server.close();
+  }
 }

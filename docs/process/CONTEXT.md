@@ -4,7 +4,7 @@
 
 **15 December 2026 · IST · Freeze 16 December, 11 AM · TrueFoundry × Techfest, IIT Bombay**
 
-Claude Ultra is the sole AI orchestrator. Open [CLAUDE-ULTRA.md](CLAUDE-ULTRA.md) for the coordinator playbook. Each of the four worker accounts starts with its own brief and [the shared interface](team/CONTRACT.md). Earlier eight-worker plans are obsolete. The four original human finalists retain control over their work and release.
+Claude Ultra is the sole AI orchestrator. Open [CLAUDE-ULTRA.md](CLAUDE-ULTRA.md) for the coordinator playbook. Each of the four worker accounts starts with its own brief and [the shared interface](../../team/CONTRACT.md). Earlier eight-worker plans are obsolete. The four original human finalists retain control over their work and release.
 
 | Worker | Branch and brief | Deliverable |
 |---|---|---|
