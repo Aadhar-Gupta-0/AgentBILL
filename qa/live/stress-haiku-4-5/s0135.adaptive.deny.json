@@ -1,0 +1,93 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0135.json",
+  "inputSha256": "88df282df9b91f164b2682ce26791b016fa67b28c29cef0a92608c38f4c4eae8",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wcd88g2yjnbqf8r756gtty",
+  "turnId": "01m9wcd891yr3w8c85kew244pt",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wcd88g2yjnbqf8r756gtty",
+    "invoice": "S0135",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "HISTORY"
+    },
+    "credited": 0,
+    "paid": null,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "HISTORY",
+          "formula": "Confirm both posted credits and earlier commission payments.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": null
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Confirm both posted credits and earlier commission payments."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797322612981,
+    "reviewMs": 1797322620429,
+    "decidedMs": null,
+    "terminalMs": 1797322620395
+  },
+  "usage": {
+    "inputTokens": 8379,
+    "outputTokens": 419
+  },
+  "cost": {
+    "usd": 0.010473999999999999,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 3 model calls, 5 observed tool calls, setup 34 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

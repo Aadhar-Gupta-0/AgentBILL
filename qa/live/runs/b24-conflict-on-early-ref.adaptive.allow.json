@@ -1,0 +1,123 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b24-conflict-on-early-ref.json",
+  "inputSha256": "9ee92b3620ac0a39cdca0a0af7793efaafedc1eb4c929a60423b0e2ddacc9ff0",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-sonnet-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wdqxrf3gt6fp0dzdksdy88",
+  "turnId": "01m9wdqxrqhdcpn0zstyk3pwrp",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wdqxrf3gt6fp0dzdksdy88",
+    "invoice": "Q-124",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "A",
+          "label": "CONFLICT",
+          "formula": "Reconcile the claimed amount, settlement and reversal.",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 5000
+            },
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 4000
+            },
+            {
+              "pointer": "/proofs/0/pending",
+              "value": 500
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile the claimed amount, settlement and reversal."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797324011262,
+    "reviewMs": 1797324023669,
+    "decidedMs": null,
+    "terminalMs": 1797324023650
+  },
+  "usage": {
+    "inputTokens": 17976,
+    "outputTokens": 1117
+  },
+  "cost": {
+    "usd": 0.047122,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 19 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

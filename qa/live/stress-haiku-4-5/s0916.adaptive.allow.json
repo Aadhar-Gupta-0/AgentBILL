@@ -1,0 +1,160 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0916.json",
+  "inputSha256": "f24c239da70f26aae7cdbfb7f1f0d07e2b2ae0d28674e47eba7b8f5a715ba6a2",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wd9hpk98b7xgddma6fsrb9",
+  "turnId": "01m9wd9hq65vcqw776g6mj0rn5",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wd9hpk98b7xgddma6fsrb9",
+    "invoice": "S0916",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "BANK_UNKNOWN"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "Batch total unavailable",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 1000000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/4/settled",
+              "value": 333
+            },
+            {
+              "pointer": "/proofs/4/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 261575
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/3/settled",
+              "value": 12345
+            },
+            {
+              "pointer": "/proofs/3/reversed",
+              "value": 8128
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 250000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": null
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request a confirmed bank control total."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "B",
+          "X9",
+          "C",
+          "E",
+          "T3"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "B",
+          "X9",
+          "C",
+          "E",
+          "T3"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "E",
+          "T3"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323540166,
+    "reviewMs": 1797323551529,
+    "decidedMs": null,
+    "terminalMs": 1797323551508
+  },
+  "usage": {
+    "inputTokens": 19767,
+    "outputTokens": 777
+  },
+  "cost": {
+    "usd": 0.023652,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 6 model calls, 9 observed tool calls, setup 21 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

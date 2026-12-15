@@ -1,0 +1,133 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0868.json",
+  "inputSha256": "546f8db7e988fabcbea4123323950f4d019a52aed35f068ac9cc0b9261fb5a91",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wd7s9jdzc8b1x8vf6c2f0d",
+  "turnId": "01m9wd7s9t49020fvj8mcd6wbr",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wd7s9jdzc8b1x8vf6c2f0d",
+    "invoice": "S0868",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "ACC-44",
+          "label": "CONFLICT",
+          "formula": "Reconcile the claimed amount, settlement and reversal.",
+          "facts": [
+            {
+              "pointer": "/claims/3/amount",
+              "value": 84000
+            },
+            {
+              "pointer": "/claims/3/ref",
+              "value": "ACC-44"
+            },
+            {
+              "pointer": "/proofs/3/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/3/pending",
+              "value": 84001
+            },
+            {
+              "pointer": "/proofs/3/reversed",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile the claimed amount, settlement and reversal."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "B",
+          "X9",
+          "R-9",
+          "ACC-44",
+          "D"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "B",
+          "X9",
+          "R-9",
+          "ACC-44",
+          "D"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "B",
+          "X9",
+          "ACC-44"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323482403,
+    "reviewMs": 1797323494145,
+    "decidedMs": null,
+    "terminalMs": 1797323494126
+  },
+  "usage": {
+    "inputTokens": 16391,
+    "outputTokens": 709
+  },
+  "cost": {
+    "usd": 0.019936,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 19 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0201.json",
+  "inputSha256": "34d17d718bd0c14e0d13e80b8ab71ed40324f8880ba1729bb144b1925a4fc19d",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wcfcz0dn72384wfxnvha74",
+  "turnId": "01m9wcfcz3634ygmsxd4479rvr",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wcfcz0dn72384wfxnvha74",
+    "invoice": "S0201",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PROOF"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "T3",
+          "label": "PROOF",
+          "formula": "No matching record in /proofs.",
+          "facts": [
+            {
+              "pointer": "/claims/1/amount",
+              "value": 1000
+            },
+            {
+              "pointer": "/claims/1/ref",
+              "value": "T3"
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the missing assignment or settlement evidence."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "LOAN_7",
+          "T3"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "LOAN_7",
+          "T3"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797322683350,
+    "reviewMs": 1797322693573,
+    "decidedMs": null,
+    "terminalMs": 1797322693562
+  },
+  "usage": {
+    "inputTokens": 11729,
+    "outputTokens": 671
+  },
+  "cost": {
+    "usd": 0.015084,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 4 model calls, 7 observed tool calls, setup 11 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

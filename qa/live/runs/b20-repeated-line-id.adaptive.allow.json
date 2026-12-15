@@ -1,0 +1,93 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b20-repeated-line-id.json",
+  "inputSha256": "228cbd19866736cd7b2372b4abda3322bc29589313ab36e84daa30ce7fe81300",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-sonnet-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wdqpmmg6wp7hwpg711qja5",
+  "turnId": "01m9wdqpmt015x2yphq25yvj4m",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wdqpmmg6wp7hwpg711qja5",
+    "invoice": "Q-120",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "KEYS"
+    },
+    "credited": null,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "KEYS",
+          "formula": "Resolve the duplicate line ID or proof reference.",
+          "facts": [
+            {
+              "pointer": "/claims/0/id",
+              "value": "L1"
+            },
+            {
+              "pointer": "/claims/1/id",
+              "value": "L1"
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Resolve the duplicate line ID or proof reference."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797324003974,
+    "reviewMs": 1797324011539,
+    "decidedMs": null,
+    "terminalMs": 1797324011524
+  },
+  "usage": {
+    "inputTokens": 10011,
+    "outputTokens": 767
+  },
+  "cost": {
+    "usd": 0.027691999999999998,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 3 model calls, 5 observed tool calls, setup 15 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

@@ -1,0 +1,116 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0980.json",
+  "inputSha256": "47db6bc4ffe9c28740d678753307766123e6a3ec28e6462206c7275d83ea1042",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wdbnc94339x5ra33zkwg2c",
+  "turnId": "01m9wdbncjjvaymheawngazqbm",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wdbnc94339x5ra33zkwg2c",
+    "invoice": "S0980",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "HISTORY"
+    },
+    "credited": 0,
+    "paid": null,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "HISTORY",
+          "formula": "Confirm both posted credits and earlier commission payments.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": null
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Confirm both posted credits and earlier commission payments."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "AB",
+          "B10",
+          "T3"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "AB",
+          "B10",
+          "T3"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "AB",
+          "T3"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323609457,
+    "reviewMs": 1797323621131,
+    "decidedMs": null,
+    "terminalMs": 1797323621102
+  },
+  "usage": {
+    "inputTokens": 15555,
+    "outputTokens": 686
+  },
+  "cost": {
+    "usd": 0.018985000000000002,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 29 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

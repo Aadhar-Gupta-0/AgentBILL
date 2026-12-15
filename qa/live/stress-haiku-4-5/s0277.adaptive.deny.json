@@ -1,0 +1,160 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0277.json",
+  "inputSha256": "205fd29c4ef7488a1f39225192b80aa79d7b4e8537210b781025daf370ffe528",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wcj1y4ad05y972e1wxzx0h",
+  "turnId": "01m9wcj1yy5xm64cf8dhgm5xty",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wcj1y4ad05y972e1wxzx0h",
+    "invoice": "S0277",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PAID"
+    },
+    "credited": 62798,
+    "paid": 15255,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "1050049 − 1050049 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/3/settled",
+              "value": 102
+            },
+            {
+              "pointer": "/proofs/3/reversed",
+              "value": 102
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 1000000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 50000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 49
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 1050049
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "PAID",
+          "formula": "Review earlier payments before another release.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 62798
+            },
+            {
+              "pointer": "/paid",
+              "value": 15255
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Review earlier payments before another release."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "R-9",
+          "T3",
+          "B2",
+          "Q"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "R-9",
+          "T3",
+          "B2",
+          "Q"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "B2"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797322770327,
+    "reviewMs": 1797322784073,
+    "decidedMs": null,
+    "terminalMs": 1797322784017
+  },
+  "usage": {
+    "inputTokens": 16143,
+    "outputTokens": 840
+  },
+  "cost": {
+    "usd": 0.020343,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 56 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

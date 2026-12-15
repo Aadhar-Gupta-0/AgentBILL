@@ -1,0 +1,128 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0882.json",
+  "inputSha256": "90845326ad174cb1b449fdd815a8b13b26249b87ad1b512bbb302d863eca89cf",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wd88882pvjm9wr21dabaqx",
+  "turnId": "01m9wd888hrbmrmhvgmdkwks6t",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wd88882pvjm9wr21dabaqx",
+    "invoice": "S0882",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PROOF"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "X9",
+          "label": "PROOF",
+          "formula": "Request the missing assignment or settlement evidence.",
+          "facts": [
+            {
+              "pointer": "/claims/4/amount",
+              "value": 975524
+            },
+            {
+              "pointer": "/claims/4/ref",
+              "value": "X9"
+            },
+            {
+              "pointer": "/proofs/1/assigned",
+              "value": "2026-02-04"
+            },
+            {
+              "pointer": "/proofs/1/received",
+              "value": null
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the missing assignment or settlement evidence."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "E",
+          "A_1",
+          "AB",
+          "M1",
+          "X9"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "E",
+          "A_1",
+          "AB",
+          "M1",
+          "X9"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "E",
+          "X9"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323497713,
+    "reviewMs": 1797323511268,
+    "decidedMs": null,
+    "terminalMs": 1797323511240
+  },
+  "usage": {
+    "inputTokens": 16102,
+    "outputTokens": 861
+  },
+  "cost": {
+    "usd": 0.020407,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 28 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

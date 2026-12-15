@@ -1,0 +1,125 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0496.json",
+  "inputSha256": "a16dabbe7eea7104b4767fd5626e509ed5625c2874c2cd18f0ffc0796a65c7d6",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wcsz3bd4ymp050w6yw0gqq",
+  "turnId": "01m9wcsz3k92vp1kmtb67yw9s2",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wcsz3bd4ymp050w6yw0gqq",
+    "invoice": "S0496",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PROOF"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "Z-1",
+          "label": "PROOF",
+          "formula": "No matching record in /proofs.",
+          "facts": [
+            {
+              "pointer": "/claims/1/amount",
+              "value": 912416
+            },
+            {
+              "pointer": "/claims/1/ref",
+              "value": "Z-1"
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the missing assignment or settlement evidence."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "B2",
+          "Z-1",
+          "K",
+          "Q",
+          "AB"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "B2",
+          "Z-1",
+          "K",
+          "Q",
+          "AB"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "B2",
+          "K",
+          "Q"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323029593,
+    "reviewMs": 1797323044631,
+    "decidedMs": null,
+    "terminalMs": 1797323044610
+  },
+  "usage": {
+    "inputTokens": 20061,
+    "outputTokens": 1034
+  },
+  "cost": {
+    "usd": 0.025230999999999996,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 6 model calls, 9 observed tool calls, setup 21 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

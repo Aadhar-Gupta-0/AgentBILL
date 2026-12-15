@@ -1,0 +1,109 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/stress",
+  "case": "s0755.json",
+  "inputSha256": "dcdd8b09b8b810377512a43ca5c554649324259b36dc6114e192f45feb240442",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "tfy-managed/claude-haiku-4-5-20251001",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9wd3j5fny4k2c2f0cdaqxm6",
+  "turnId": "01m9wd3j5q7wecbknf23zkh9s6",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9wd3j5fny4k2c2f0cdaqxm6",
+    "invoice": "S0755",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "DUP_CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "DUP_CONFLICT",
+          "formula": "Request the correct amount for the repeated reference.",
+          "facts": [
+            {
+              "pointer": "/claims/0/ref",
+              "value": "R-9"
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 250000
+            },
+            {
+              "pointer": "/claims/1/ref",
+              "value": "ACC-44"
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 250000
+            },
+            {
+              "pointer": "/claims/2/ref",
+              "value": "R-9"
+            },
+            {
+              "pointer": "/claims/2/amount",
+              "value": 250001
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the correct amount for the repeated reference."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797323344025,
+    "reviewMs": 1797323350892,
+    "decidedMs": null,
+    "terminalMs": 1797323350866
+  },
+  "usage": {
+    "inputTokens": 8435,
+    "outputTokens": 400
+  },
+  "cost": {
+    "usd": 0.010435,
+    "source": "TrueForge estimate via turn.metrics"
+  },
+  "notes": "From run(): 3 model calls, 5 observed tool calls, setup 26 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

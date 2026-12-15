@@ -1,13 +1,17 @@
 // Capture sanitized recorded runs from real TrueForge sessions.
-//   node qa/record.ts [--decision allow|deny] [--lane adaptive|full|both] [--parallel] [--out <dir>] <suite> <case.json> [...]
+//   node qa/record.ts [--decision allow|deny|mixed] [--parallel | --concurrency N] [--resume]
+//                      [--max-usd X] [--lane adaptive|full|both] [--out <dir>] <suite> <case.json> [...]
 // --lane full records the full-fetch baseline; both records each case in each lane (docs/BASELINE.md).
+// --decision mixed approves even-numbered case names and denies odd ones. --resume skips
+// cases already recorded in --out. --max-usd stops starting new runs once the recorded
+// TrueForge cost estimates reach X. Each record is written as soon as its run ends.
 //   node --env-file-if-exists=.env qa/record.ts --live ...      LEAD ONLY. SPENDS MODEL CREDITS.
 // Default is the scripted protocol provider (mode "fixture"), which costs nothing and
 // proves wiring only. --live uses MODEL_BASE_URL / MODEL_ID / MODEL_API_KEY exactly as
 // npm run live:ui does, with no fallback. The key is never written to the record.
 // Decisions are sent through the SDK's native approval event (decisionSource "scripted").
 // For the judged demo use the TrueForge UI instead and fill qa/live/TEMPLATE.json by hand.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runtime } from "../src/runtime.ts";
 import { run, parseLane, type Lane } from "../src/forge.ts";
@@ -26,15 +30,31 @@ const flag = (name: string) => {
   return i >= 0;
 };
 const live = flag("--live"),
-  parallel = flag("--parallel");
-const decision = (opt("--decision") ?? "deny") as "allow" | "deny";
+  parallel = flag("--parallel"),
+  resume = flag("--resume");
+const decision = (opt("--decision") ?? "deny") as "allow" | "deny" | "mixed";
+const maxUsd = Number(opt("--max-usd") ?? Infinity);
+const pool = Number(opt("--concurrency") ?? 0);
 const laneArg = opt("--lane") ?? "adaptive";
-const laneList: Lane[] = laneArg === "both" ? ["adaptive", "full-fetch"] : [parseLane(laneArg)];
+const laneList: Lane[] =
+  laneArg === "both" ? ["adaptive", "full-fetch"] : [parseLane(laneArg)];
+const decide = (name: string): "allow" | "deny" =>
+  decision !== "mixed"
+    ? decision
+    : Number(name.replace(/\D/g, "").slice(-1) || 1) % 2
+      ? "deny"
+      : "allow";
 const out = opt("--out") ?? (live ? "qa/live/runs" : "qa/live/fixture-runs");
 const [suiteDir, ...cases] = argv;
-if (!suiteDir || !cases.length || !["allow", "deny"].includes(decision))
+if (
+  !suiteDir ||
+  !cases.length ||
+  !["allow", "deny", "mixed"].includes(decision) ||
+  !(pool >= 0) ||
+  !(maxUsd > 0)
+)
   throw Error(
-    "Usage: node qa/record.ts [--live] [--decision allow|deny] [--lane adaptive|full|both] [--parallel] [--out dir] <suite> <case.json> [...]",
+    "Usage: node qa/record.ts [--live] [--decision allow|deny|mixed] [--parallel | --concurrency N] [--resume] [--max-usd X] [--lane adaptive|full|both] [--out dir] <suite> <case.json> [...]",
   );
 const {
   MODEL_BASE_URL: url,
@@ -60,7 +80,10 @@ if (live) {
 }
 const rt = await runtime(!live);
 // One scripted provider per lane: each replays that lane's tool order (tests/provider.ts).
-const fakes = new Map<Lane, { url: string; server: import("node:http").Server }>();
+const fakes = new Map<
+  Lane,
+  { url: string; server: import("node:http").Server }
+>();
 if (!live) {
   const { provider } = await import("../tests/provider.ts");
   for (const l of laneList) fakes.set(l, await provider(l));
@@ -111,7 +134,7 @@ async function one(name: string, lane: Lane): Promise<RecordedRun> {
       rt.client,
       audit,
       model,
-      async () => decision,
+      async () => decide(name),
       undefined,
       undefined,
       lane,
@@ -186,10 +209,9 @@ async function one(name: string, lane: Lane): Promise<RecordedRun> {
         decidedMs: requests ? review + r.timing.humanWaitMs : null,
         terminalMs: started + r.timing.totalMs - r.timing.setupMs,
       },
-      // The scripted provider meters nothing and TrueForge then reports 0 tokens: that is
-      // "not recorded", not zero. A real model call never uses 0 tokens.
       usage:
-        r.usage.source === "none" || r.usage.inputTokens + r.usage.outputTokens === 0
+        r.usage.source === "none" ||
+        r.usage.inputTokens + r.usage.outputTokens === 0
           ? null
           : {
               inputTokens: r.usage.inputTokens,
@@ -249,6 +271,17 @@ async function one(name: string, lane: Lane): Promise<RecordedRun> {
     audit.db.close();
   }
 }
+const fileOf = (name: string, lane: Lane) =>
+  join(
+    out,
+    name.replace(/\.json$/, "") +
+      "." +
+      lane +
+      "." +
+      decide(name) +
+      (parallel ? ".parallel" : "") +
+      ".json",
+  );
 try {
   mkdirSync(out, { recursive: true });
   // Case by case, so paired runs sit next to each other in time. The lane that goes first
@@ -256,22 +289,34 @@ try {
   const jobs = cases.flatMap((c, i) =>
     (i % 2 ? [...laneList].reverse() : laneList).map((l) => [c, l] as const),
   );
-  const records = parallel ? await Promise.all(jobs.map(([c, l]) => one(c, l))) : [];
-  if (!parallel) for (const [c, l] of jobs) records.push(await one(c, l));
-  for (const rec of records) {
-    const file = join(
-      out,
-      rec.case.replace(/\.json$/, "") +
-        "." +
-        rec.lane +
-        "." +
-        decision +
-        (parallel ? ".parallel" : "") +
-        ".json",
+  const todo = jobs.filter(([c, l]) => !(resume && existsSync(fileOf(c, l))));
+  if (todo.length < jobs.length)
+    console.log("Resuming:", jobs.length - todo.length, "already recorded");
+  let spent = 0,
+    next = 0;
+  const worker = async () => {
+    while (next < todo.length && spent < maxUsd) {
+      const [c, l] = todo[next++];
+      const rec = await one(c, l);
+      spent += rec.cost?.usd ?? 0;
+      writeFileSync(fileOf(c, l), JSON.stringify(rec, null, 2) + "\n");
+      console.log(
+        "Recorded",
+        fileOf(c, l),
+        rec.mode,
+        rec.lane,
+        rec.snapshot?.state ?? "REJECTED",
+      );
+    }
+  };
+  const width = Math.max(1, pool || (parallel ? todo.length : 1));
+  await Promise.all(Array.from({ length: width }, worker));
+  if (next < todo.length)
+    console.log(
+      `Stopped at the --max-usd limit: ${todo.length - next} cases not started.`,
     );
-    writeFileSync(file, JSON.stringify(rec, null, 2) + "\n");
-    console.log("Recorded", file, rec.mode, rec.lane, rec.snapshot?.state ?? "REJECTED");
-  }
+  if (live)
+    console.log(`Recorded cost estimate this invocation: $${spent.toFixed(4)}`);
 } finally {
   rt.close();
   for (const f of fakes.values()) {

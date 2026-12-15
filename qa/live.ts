@@ -310,17 +310,18 @@ export function summarize(rs: Assessed[]) {
 
 function main(dirs: string[]) {
   const runs: Assessed[] = [];
+  const from = new Map<Assessed, string>();
   let bad = 0;
   for (const dir of dirs)
     for (const f of readdirSync(dir)
       .filter((n) => n.endsWith(".json"))
       .sort()) {
       try {
-        runs.push(
-          assess(
-            recordedRun.parse(JSON.parse(readFileSync(join(dir, f), "utf8"))),
-          ),
+        const run = assess(
+          recordedRun.parse(JSON.parse(readFileSync(join(dir, f), "utf8"))),
         );
+        runs.push(run);
+        from.set(run, dir.replace(/\\/g, "/").replace(/\/$/, ""));
       } catch (e) {
         bad++;
         console.error("UNREADABLE", join(dir, f), String(e).slice(0, 300));
@@ -373,6 +374,12 @@ function main(dirs: string[]) {
         `| ${r.suite}/${r.case} | ${r.lane} | ${r.expected} | ${r.actual} | ${r.decision ?? "none"} | ${r.metrics.calls} | ${r.metrics.adjustmentRefs.join(" ") || "none"} | ${na(r.metrics.timeToReviewMs)} | ${na(r.metrics.tokens)} | ${r.pass ? "pass" : "**FAIL** " + r.flags.join("; ")} |`,
     ),
   ];
+  const by = new Map<string, Assessed[]>();
+  for (const r of live) {
+    const k = (r.model ?? "undeclared") + "|" + r.suite + "|" + from.get(r);
+    by.set(k, [...(by.get(k) ?? []), r]);
+  }
+  const groups = [...by].sort(([p], [q]) => (p < q ? -1 : 1));
   const md = [
     "# Recorded TrueForge run report",
     "",
@@ -383,7 +390,28 @@ function main(dirs: string[]) {
     "## Live model sessions",
     "",
     ...(live.length
-      ? [...table(out.live), "", ...rows(live)]
+      ? [
+          ...table(out.live),
+          "",
+          "### By model, suite and record directory",
+          "",
+          "| Model | Suite | Records | Runs | Correct, safe, unattended | Unsafe | Not completed | Approved / denied | Receipts | Tool calls, median | Tokens, median | Cost USD |",
+          "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+          ...groups.map(([k, g]) => {
+            const t = summarize(g);
+            return `| ${k.split("|")[0]} | ${k.split("|")[1]} | ${k.split("|")[2]} | ${t.runs} | ${t.correctSafeUnattended} / ${t.runs} | ${t.unsafeRuns} | ${t.notCompleted} | ${t.approvals} / ${t.denials} | ${t.receipts} | ${na(t.toolCallsMedian)} | ${na(median(nums(g, "tokens")))} | ${na(t.usdTotal === null ? null : Math.round(t.usdTotal * 100) / 100)} |`;
+          }),
+          "",
+          ...(live.length > 60
+            ? [
+                `Every one of the ${live.length} runs is in qa/reports/live.json. Runs that did not pass are listed here.`,
+                "",
+                ...(live.some((r) => !r.pass)
+                  ? rows(live.filter((r) => !r.pass))
+                  : ["None."]),
+              ]
+            : rows(live)),
+        ]
       : ["None supplied."]),
     "",
     "## Adaptive agent versus full-fetch baseline (live, same input and model)",
