@@ -14,12 +14,19 @@ export function modelFromEnv(
   if (kind !== "custom" && kind !== "anthropic") throw Error('MODEL_PROVIDER must be "custom" or "anthropic"');
   if (!id || !key || (kind === "custom" && !url))
     throw Error("Live mode needs MODEL_ID and MODEL_API_KEY, plus MODEL_BASE_URL unless MODEL_PROVIDER=anthropic");
-  if (kind === "custom" && new URL(url!).protocol !== "https:") throw Error("Live provider must use HTTPS");
-  if (kind === "custom" && new URL(url!).hostname === ORGANIZER_GATEWAY && !opts.organizerCredits)
+  const at = kind === "custom" && URL.canParse(url!) ? new URL(url!) : null;
+  if (kind === "custom" && !at) throw Error("MODEL_BASE_URL is not a URL");
+  if (at && at.protocol !== "https:") throw Error("Live provider must use HTTPS");
+  if (at && at.hostname === ORGANIZER_GATEWAY && !opts.organizerCredits)
     throw Error("Refusing to spend organizer gateway credits. Pass --organizer-credits to allow it (team lead only).");
   let params: Record<string, unknown> | undefined;
   if (raw) {
-    params = JSON.parse(raw);
+    // The parser's own message can quote the input: say only what is wrong.
+    try {
+      params = JSON.parse(raw);
+    } catch {
+      throw Error("MODEL_PARAMS must be a JSON object");
+    }
     if (!params || typeof params !== "object" || Array.isArray(params)) throw Error("MODEL_PARAMS must be a JSON object");
   }
   return {
