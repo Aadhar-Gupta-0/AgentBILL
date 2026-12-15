@@ -8,7 +8,7 @@ Answer in two or three sentences, then stop. Concede the weakness first when the
 The money *is* a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
 
 **2. So what does the model add, measurably?**
-A fixed join would compute the same answer. The agent's job is choosing which records to read and explaining the exceptions, which the live session shows. We do not claim a measured advantage over a fixed join.
+It reads selectively, and you saw it on your own files: adjustment detail only for the flagged references, with every exception explained from its source (the stress-run count is in the README). On inputs this small a fixed join would compute the same numbers. That is by design, because the money is code. We have not run a full-fetch baseline, so we don't claim a cost advantage over one.
 
 **3. Doesn't `compile_review` just hand the agent the answer?**
 It hands back the answer only after the code has seen that the required records were actually read. If the agent skipped something, it gets a list of missing evidence — twice at most, then the run is INCOMPLETE.
