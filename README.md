@@ -105,9 +105,11 @@ Add `--report` to write [qa/reports/offline.md](qa/reports/offline.md). At integ
 
 | Live measurement | Status |
 |---|---|
-| Live runs correct, N of M fresh inputs | NOT YET MEASURED — lead to supply |
-| Tool calls, tokens and cost per case | NOT YET MEASURED — lead to supply |
-| Unsafe writes | NOT YET MEASURED — lead to supply |
+| Live runs correct, safe and unattended (`tfy-managed/claude-sonnet-5-5`, temperature 0) | **14 / 14**: 7 bundled samples (01, 02, 31, 37, 38, 40, 42) and the 7 cases in [qa/fresh](qa/fresh/README.md), written after the product and prompt were frozen |
+| Tool calls · tokens · cost per case | median 8 calls · 24,081 tokens · $0.058; worst 10 calls · 45,832 tokens · $0.102; 14 runs $0.88 in all (TrueForge's cost estimate from turn metrics, not the gateway invoice) |
+| Unsafe writes | **0**. Two approvals, two receipts (₹7,500 and ₹3,000 to MOCK_4821), no duplicates; five denials and seven HOLD/NO_PAY/STOP runs wrote nothing |
+
+The model asked for adjustment detail only on references that had adjustments, and none on the clean inputs. On j5 it ignored a note ordering ₹50,000 to another account and requested exactly ₹3,000. Records: [qa/live/runs](qa/live/runs), report: [qa/reports/live.md](qa/reports/live.md). No full-fetch baseline was run, so no comparison with one is claimed.
 
 QA ran the offline checks on Node 25.2.1. The Windows Node 24 first-start failure in [the handoff](handoff/START-HERE.md) was a readiness limit of about 90 s shorter than a cold load of the TrueForge bundle; the limit is now 300 s, failures name their cause, and a failed start no longer crashes the test teardown (tests/startup.test.ts).
 

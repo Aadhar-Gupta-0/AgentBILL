@@ -6,7 +6,7 @@ Items marked **LEAD TO CONFIRM** are not known to the QA worker and must be comp
 
 | Use | Model | Route | Status |
 |---|---|---|---|
-| Agent investigation in live mode | **LEAD TO CONFIRM** — exact `MODEL_ID` and version | Organizer-approved OpenAI-compatible endpoint, registered as a custom provider in TrueForge (`MODEL_BASE_URL`, `MODEL_ID`, `MODEL_API_KEY`) | **LEAD TO CONFIRM** that live runs used this route and no other |
+| Agent investigation in live mode | `tfy-managed/claude-sonnet-5-5`, temperature 0 | Organizer's TrueFoundry AI gateway (OpenAI-compatible), registered as a custom provider in TrueForge (`MODEL_BASE_URL`, `MODEL_ID`, `MODEL_API_KEY`) | Verified: all 14 recorded live runs name this model and route (qa/live/runs) |
 | `npm run demo`, `demo:ui`, `e2e` | None. `tests/provider.ts` is a scripted OpenAI-compatible stub | Local loopback | Wiring test only; never presented as model output |
 
 All product inference is routed through TrueForge. No financial figure is produced by a model; amounts come from `src/policy.ts`.
@@ -59,4 +59,4 @@ All inputs are synthetic. No real personal or financial data. The only action is
 | Scripted-provider end-to-end, 4 of 4 runtime cases | `npm run e2e` | Verified (protocol wiring, not a model) |
 | Scripted-provider sessions on 9 blind inputs incl. two simultaneous and three FORMAT rejections, 9 of 9 | `node qa/live.ts qa/live/fixture-runs` | Verified (protocol wiring, not a model) |
 | Scripted-provider end-to-end | `npm run e2e` | See `qa/reports` |
-| Live runs correct (N of M), tool calls, tokens and cost per case, unsafe writes | `qa/reports/live.md` | **NOT YET MEASURED** |
+| Live runs correct 14 of 14; median 8 tool calls, 24,081 tokens, $0.058 per case (TrueForge estimate); 0 unsafe writes | `node qa/live.ts qa/live/runs` → `qa/reports/live.md` | Verified from recorded sessions |

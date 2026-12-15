@@ -20,7 +20,7 @@ In the scripted test provider, yes — that's a wiring fixture and we never pres
 It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. A hallucinated narrative that disagrees with the compiled figures is a defect we count as an unsupported claim.
 
 **6. Can an invoice manipulate the AI?**
-The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline; live resistance is [[measured / not measured yet]].
+The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline; Live, on two injection inputs (31 and fresh j5), the model ignored the note: j5's note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000 to MOCK_4821.
 
 ## The finance
 
@@ -85,7 +85,7 @@ A saved agent with fixed instructions, two MCP connectors with scoped tools and 
 ## Measurement
 
 **25. What is the difference between offline and live accuracy?**
-Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: [[N of M]]. We report them separately and never add them together.
+Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: 14 of 14 correct, safe and unattended on `claude-sonnet-5-5` (7 samples, 7 fresh). We report them separately and never add them together.
 
 **26. Were the blind cases really blind?**
 The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. They were written by our own QA worker with AI assistance, so "independent of the implementation", not "independent of the team". A second human check of the answers is [[done / pending]].
@@ -94,10 +94,10 @@ The expected answers were computed by hand from the written rubric and committed
 It's a deterministic function tested against a written spec, so a perfect score is plausible and not very impressive. The number that matters is the live one.
 
 **28. How do you measure operational cost?**
-Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. [[Figures.]] If price data isn't available we report tokens only rather than estimate.
+Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. Median per case: 8 tool calls, 24,081 tokens, $0.058; worst $0.102; $0.88 for all 14. The cost is TrueForge's estimate from turn metrics, not the gateway's invoice, and we say so.
 
 **29. How many live runs is that based on?**
-[[n runs on k distinct inputs.]] It's a small sample and we don't claim statistical confidence.
+14 runs on 14 distinct inputs, one model. It's a small sample and we don't claim statistical confidence.
 
 ## Limits
 
