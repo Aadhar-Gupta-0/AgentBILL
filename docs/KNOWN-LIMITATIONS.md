@@ -4,7 +4,7 @@ Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is
 
 ## What has and has not been measured
 
-- **No live model accuracy has been measured yet.** The 172 local tests, the 42 + 47 offline score and `npm run e2e` exercise the calculation engine, the evidence gates and the TrueForge wiring. `npm run e2e` and `npm run demo` use a scripted provider (`tests/provider.ts`) that replays a fixed tool order. That is a protocol test. It says nothing about whether the approved model chooses the right evidence on a fresh file.
+- **No live model accuracy has been measured yet.** The 178 local tests, the 42 + 47 offline score and `npm run e2e` exercise the calculation engine, the evidence gates and the TrueForge wiring. `npm run e2e` and `npm run demo` use a scripted provider (`tests/provider.ts`) that replays a fixed tool order. That is a protocol test. It says nothing about whether the approved model chooses the right evidence on a fresh file.
 - Live completion rate, hard-case handling, time to approval, tool calls, tokens and cost are all **NOT YET MEASURED — lead to supply** from authorized runs. `node qa/live.ts <dir>` reports them from recorded runs only.
 - There is no full-fetch baseline lane, so no comparison against one is claimed. A fixed join would compute the same answer.
 - QA ran the offline checks on Node 25.2.1. The project requires Node 24.15+ (24.x). A clean-clone check on Node 24 is still owed.

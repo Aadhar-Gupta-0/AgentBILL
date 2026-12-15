@@ -69,11 +69,11 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 **Neither judge case permits payment (both HOLD / NO_PAY / STOP).** At 1:30 say: "Neither of your files calls for a payment, which is the right outcome. So you can still see native approval, here is a clearly labelled *sample* in a separate session." Operator opens the third tab (sample 01 or 02), approves once, shows the receipt, returns to the judge lanes. Never call the sample a judge result.
 
-**Hard case is malformed (FORMAT).** "This file is rejected before any agent runs: [what's wrong]. No session, no proposal — that's the first gate." Known weakness: the CLI path may print a stack trace rather than a clean location; use the desk path and say so if asked.
+**Hard case is malformed (FORMAT).** "This file is rejected before any agent runs: [what's wrong]. No session, no proposal — that's the first gate." The desk and the CLI both name the exact field (for example `FORMAT /claims/0/amount`) and start no session.
 
 **A lane is slow.** Keep talking through slide 3; the run may finish any time before Q&A ends. Do not restart it.
 
-**INCOMPLETE.** Say it: "That's a runtime fault, not a safe stop. No payment was possible." Do not re-run unless a judge asks.
+**INCOMPLETE.** Say it: "That's a runtime fault, not a safe stop. No payment was possible." Do not re-run unless a judge asks. The operator can read the provider's reason in the server terminal (key-like strings redacted) without showing `.env`.
 
 **Approval pending when the browser misbehaves.** Reload the page; the same pending call reappears while the process lives. Do not start a new session.
 
