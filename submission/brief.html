@@ -28,10 +28,11 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <div class="cols"><div>
 <h2>How TrueForge is used</h2>
 <ul>
-<li><b>Saved agent</b> with one fixed instruction; a new session per file; sandbox, sub-agents and user questions disabled.</li>
+<li><b>Saved agent</b> with one fixed instruction and a new session per file. Least privilege on purpose: sandbox, sub-agents, user questions, web search, memory and generative UI are off, with a 24-iteration limit.</li>
 <li><b>Two MCP connectors</b> with separate ephemeral tokens: nine read tools on <code>/evidence</code>, one write tool <code>submit_mock_commission</code> on <code>/bank</code>.</li>
 <li><b>Named approval requirement</b> (<code>requireApprovalForTools</code>) on the write tool: TrueForge pauses the turn before the bank connector is called.</li>
 <li><b>Session events and reconnect:</b> the client consumes turn events, and after a pause resubscribes to the same turn from the last event cursor; one pending call, one outcome.</li>
+<li><b>Session tags and metering:</b> each session carries invoice, run, prompt and model tags; TrueForge's Sessions page shows each run's cost, duration, tokens and tool calls.</li>
 <li>All model inference is routed through TrueForge.</li>
 </ul>
 <h2>Models</h2>

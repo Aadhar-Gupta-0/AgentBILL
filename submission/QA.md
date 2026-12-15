@@ -80,9 +80,9 @@ The client keeps the last event cursor and resubscribes to the same turn, so a b
 A saved agent with fixed instructions, two MCP connectors with scoped tools and separate secrets, a named approval requirement, session/turn event streaming and turn resubscription. Sandbox, sub-agents and user questions are deliberately off.
 
 **24. Did you contribute anything back to TrueForge?**
-Yes: three issues filed on truefoundry/trueforge on 15 Dec, each checked against the source and with a reproduction. They are filed issues, not merged code.
+Yes: three issues filed on truefoundry/trueforge on 15 Dec, each checked against the source and with a reproduction, and pull request #1777 fixing #1765. None is merged yet.
 - #1764: a model stream that closes mid-answer fails the turn as "Request failed (200)", with no retry. We saw it in the stress run.
-- #1765: the API reference says turns are listed newest first, but they come back oldest first.
+- #1765: the API reference says turns are listed newest first, but they come back oldest first. PR #1777 fixes the description.
 - #1766: a deny that sticks, so a model can't re-request a refused payment. Our client enforces this today.
 
 Links are in the README under "Reported back to TrueForge".
@@ -99,6 +99,7 @@ The expected answers were computed by hand from the written rubric and committed
 It's a deterministic function tested against a written spec, so a perfect score is plausible and not very impressive. The number that matters is the live one.
 
 **28. How do you measure operational cost?**
+On the day we show it live: TrueForge's Sessions page meters each run (duration, cost, tokens, tool calls) under our session tags for invoice, run, prompt version and model.
 Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. Median per session: Sonnet 7 tool calls, 20,705 tokens, $0.050; Haiku 8 calls, 21,060 tokens, $0.026. About $33 for all 1,118 sessions. The cost is TrueForge's estimate from turn metrics, not the gateway's invoice, and we say so.
 
 **29. How many live runs is that based on?**

@@ -32,9 +32,11 @@ Operator: scroll the tool calls; open one `inspect_adjustments` call and show it
 >
 > Now the only action with a consequence. TrueForge has paused the turn on the payment tool. This is the native approval, with the exact payload: invoice, destination, amount. It must match the compiled review field for field or the bank connector rejects it.
 >
-> Approve once. … And there's the mock receipt, same amount, one row in the ledger."
+> Approve once. … And there's the mock receipt, same amount, one row in the ledger.
+>
+> What did that cost? TrueForge meters every run itself: duration, tokens, tool calls and dollars, and our tags tie it to your invoice and the prompt version. [Read the cost and duration from the screen.]"
 
-Operator: click a figure → source row; open pending tool call; **Approve once** (never session-wide); show receipt.
+Operator: click a figure → source row; open pending tool call; **Approve once** (never session-wide); show receipt. Then TrueForge sidebar → **Sessions** → click lane A's session: the strip shows Duration, Cost, Tokens and Tool calls, with the `invoice`, `run`, `prompt` and `model` tags above it. Ten seconds, then back to the desk.
 
 ## 2:40–4:10 · Your difficult case (lane B)
 
@@ -59,7 +61,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 > "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. Duplicate protection is per run, not across runs. We check contract eligibility; we make no claim the vendor caused anyone to pay.
 >
-> We also reported back to TrueForge: three issues filed upstream from what we hit, each with a reproduction. A model stream that drops mid-answer fails the turn without a retry, the turn order is documented wrong, and a refused payment should stay refused.
+> We also reported back to TrueForge: three issues filed upstream from what we hit, each with a reproduction, and a pull request fixing one of them. A model stream that drops mid-answer fails the turn without a retry, the turn order is documented wrong, and a refused payment should stay refused.
 >
 > The agent investigates, code computes, the controller authorizes. Thank you — both your runs are still on screen for questions."
 
