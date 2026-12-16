@@ -81,7 +81,7 @@ The `desk/month.html` page reads `GET /api/month`, which computes the month with
 ## Verified on this branch (16 Dec 2026)
 
 - `npm run check`: clean.
-- `npm test`: 447 / 447.
+- `npm test`: 457 / 457 after the final merge into `main` (447 / 447 on the branch).
 - `npm run score`: eval 84/84, qa/blind 89/89, qa/stress 1082/1082, qa/stress-wide 442/442, qa/stress-xl 4042/4042.
 - `npm run e2e`: exit 0.
 - Rehearsal check: 4/4.
