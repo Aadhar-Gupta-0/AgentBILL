@@ -1,0 +1,106 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b19-dup-conflict-before-history.json",
+  "inputSha256": "609374d22e64a0cc095d8f1d1d0db15c88159404af0862371f77fc874053c125",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye950nnc4xqns4kkt7tvzt",
+  "turnId": "01m9ye951218dywr6yz7yfpbvs",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye950nnc4xqns4kkt7tvzt",
+    "invoice": "Q-119",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "DUP_CONFLICT"
+    },
+    "credited": null,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "DUP_CONFLICT",
+          "formula": "Request the correct amount for the repeated reference.",
+          "facts": [
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 5000
+            },
+            {
+              "pointer": "/claims/1/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 5001
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the correct amount for the repeated reference."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391684596,
+    "reviewMs": 1797391692810,
+    "decidedMs": null,
+    "terminalMs": 1797391692769
+  },
+  "usage": {
+    "inputTokens": 9938,
+    "outputTokens": 1523
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 3,
+    "toolCalls": 5,
+    "toolBytes": 822,
+    "toApprovalMs": null,
+    "activeMs": 8214
+  },
+  "report": "**Decision: STOP.** compile_review status is STOP, with stop code DUP_CONFLICT from /projection/stop. execution_ceiling is 0, so no payment was requested and no money moved.\n\n**Reason:** Two claims both cite ref A with different amounts. Ref A is the exception:\n- Claim L1: amount 5000, ref A (/claims/0/amount)\n- Claim L2: amount 5001, ref A (/claims/1/amount)\n\nThe invoice gate is DUP_CONFLICT (/invoice). The fee questioned is not determined, because the correct amount for ref A has not been established.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values. The only projection field is stop (/projection/stop = DUP_CONFLICT).\n\n**Bank control:** bank_net is null (/bank_net). compile_review gives no bank control formula; its bankGap is null.\n\n**Invoice balance:** compile_review gives no balance formula. Its only formula is: \"Request the correct amount for the repeated reference.\" (/evidence/items/0, label DUP_CONFLICT).\n\n**Terms and history:** rate 10, part true, cutoff 2026-12-10 (/rate, /part, /cutoff). credited is null and paid is 0 (/credited, /paid). Null credited means prior credits are unknown.\n\n**Not run:** Because compile_review stopped on DUP_CONFLICT, I did not run the assignment, bank summary or adjustment reads.\n\n**Payment outcome:** Never requested. Nothing was submitted.\n\n**Next step:** Have the vendor or controller confirm the correct amount for ref A, then re-run the audit.",
+  "notes": "From run(): 3 model calls, 5 observed tool calls, setup 41 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

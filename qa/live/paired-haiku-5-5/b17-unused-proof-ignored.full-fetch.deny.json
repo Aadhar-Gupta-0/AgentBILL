@@ -1,0 +1,399 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b17-unused-proof-ignored.json",
+  "inputSha256": "d88701216006f9bb25c59d6836900207315a5d7c9c0514fc8975f340dc4b2093",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye8rtp8wa314xccvxxgdej",
+  "turnId": "01m9ye8rv2ytrentyasrqn8k9d",
+  "approvalRequests": 1,
+  "requestedAmount": 500,
+  "decision": "deny",
+  "decisionSource": "scripted",
+  "snapshot": {
+    "id": "01m9ye8rtp8wa314xccvxxgdej",
+    "invoice": "Q-117",
+    "mode": "live",
+    "state": "DENIED",
+    "sessionUrl": null,
+    "projection": {
+      "rows": {
+        "A": [
+          "PARTIAL",
+          6000,
+          600,
+          0
+        ]
+      },
+      "gross": 1000,
+      "earned": 600,
+      "net_bill": 1000,
+      "due": 500,
+      "dispute": 400,
+      "action": "REVIEW"
+    },
+    "credited": 0,
+    "paid": 100,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": "A",
+          "label": "PARTIAL",
+          "formula": "Attempt is inside 2026-12-01 to 2026-12-10. Net settlement is below the claim. Cash 6000 − 0 = 6000. Eligible 6000 × 10% rounded = 600. Billed 1000 across 1 line(s).",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 10000
+            },
+            {
+              "pointer": "/claims/0/id",
+              "value": "L1"
+            },
+            {
+              "pointer": "/proofs/1/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/1/assigned",
+              "value": "2026-12-01"
+            },
+            {
+              "pointer": "/proofs/1/received",
+              "value": "2026-12-02"
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 6000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/pending",
+              "value": 4000
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-12-10"
+            },
+            {
+              "pointer": "/rate",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "6000 − 6000 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 6000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 6000
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Reported recoveries",
+          "formula": "Vendor claims across 1 line(s): 10000 = 10000",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 10000
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Billed commission",
+          "formula": "Fee per line at 10% rounded half up: 1000 = 1000",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 10000
+            },
+            {
+              "pointer": "/rate",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Bank-confirmed cash",
+          "formula": "Settled − reversed once per distinct reference: 6000 = 6000",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 6000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Eligible recoveries",
+          "formula": "Net cash for attempts from assignment through cutoff 2026-12-10: 6000 = 6000",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 6000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/assigned",
+              "value": "2026-12-01"
+            },
+            {
+              "pointer": "/proofs/1/received",
+              "value": "2026-12-02"
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-12-10"
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Earned commission",
+          "formula": "Eligible base × 10% rounded half up per reference: 600 = 600",
+          "facts": [
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 6000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/assigned",
+              "value": "2026-12-01"
+            },
+            {
+              "pointer": "/proofs/1/received",
+              "value": "2026-12-02"
+            },
+            {
+              "pointer": "/cutoff",
+              "value": "2026-12-10"
+            },
+            {
+              "pointer": "/rate",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Posted credit",
+          "formula": "Billed 1000 − posted credit 0 = net bill 1000",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/rate",
+              "value": 10
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 10000
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Prior payment",
+          "formula": "100 of commission already paid against this invoice",
+          "facts": [
+            {
+              "pointer": "/paid",
+              "value": 100
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Amount due",
+          "formula": "min(net bill 1000, earned 600) − prior payment 100 = 500",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": 100
+            },
+            {
+              "pointer": "/rate",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Discrepancy",
+          "formula": "max(0, net bill 1000 − earned 600) = 400. Questioned fees 400 − invoice-level credit 0, floored at zero.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/rate",
+              "value": 10
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 10000
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Execution ceiling",
+          "formula": "Due 500 with split permitted: at most 500 may move after native approval.",
+          "facts": [
+            {
+              "pointer": "/part",
+              "value": true
+            },
+            {
+              "pointer": "/paid",
+              "value": 100
+            },
+            {
+              "pointer": "/credited",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "Invoice balance",
+          "formula": "Gross 1000 − credits 0 = 1000. Earned 600 across distinct references. Prior 100 + due 500 + disputed 400 = 1000.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": 100
+            },
+            {
+              "pointer": "/part",
+              "value": true
+            },
+            {
+              "pointer": "/rate",
+              "value": 10
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 10000
+            }
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "ref": "A",
+          "questioned": 400,
+          "reason": "PARTIAL"
+        }
+      ],
+      "nextStep": "Review the verified amount in TrueForge."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391672119,
+    "reviewMs": 1797391679411,
+    "decidedMs": 1797391679469,
+    "terminalMs": 1797391686413
+  },
+  "usage": {
+    "inputTokens": 22391,
+    "outputTokens": 2640
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 5,
+    "toolCalls": 9,
+    "toolBytes": 4814,
+    "toApprovalMs": 7292,
+    "activeMs": 14273
+  },
+  "report": "**Decision: REVIEW**\n\n**Reason:** Ref A is PARTIAL: net settlement is below the claim. Fee questioned: 400. Source: /proofs/1. Partial payment is permitted (/part true, read_terms /part).\n\n**Projection (compile_review /projection):**\n- gross: 1000\n- earned: 600\n- net_bill: 1000\n- due: 500\n- dispute: 400\n\n**Exception:** Ref A, PARTIAL, fee questioned 400, source /proofs/1. The bank summary also shows has_adjustments true and pending 4000 (/proofs/1).\n\n**Bank control (compile_review evidence):** \"6000 − 6000 = 0\"\n\n**Invoice balance (compile_review evidence):** \"Gross 1000 − credits 0 = 1000. Earned 600 across distinct references. Prior 100 + due 500 + disputed 400 = 1000.\"\n\n**Payment outcome:** I requested the 500 payment once. The controller denied the tool call with no reason given. No money moved, no receipt was requested, and I did not retry.\n\n**Next step:** The controller should manually review the denial and the ref A partial settlement with its pending adjustment before any payment is reconsidered.",
+  "notes": "From run(): 5 model calls, 9 observed tool calls, setup 37 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

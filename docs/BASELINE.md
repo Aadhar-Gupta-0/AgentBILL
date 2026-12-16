@@ -1,6 +1,6 @@
 # Adaptive agent versus full-fetch baseline
 
-Status on 15 December 2026: the code, tests and commands below exist. Fourteen adaptive live runs are recorded (qa/live/runs); **no full-fetch run and so no live comparison exists.** Until the lead runs it, the team has no measured answer to "why is this an agent rather than a fixed join?", and nobody should give one.
+Status on 16 December 2026: **the live comparison has been run.** All 96 hand-answered cases in both lanes on `claude-haiku-5-5` (qa/live/paired-haiku-5-5, report in qa/reports/paired/baseline.md): both lanes 96 / 96 correct; adaptive fetched 301 detail records against 405 and made 589 tool calls against 648, but used 378 model calls against 353 and 1,800,996 tokens against 1,689,004. So the adaptive lane reads less and costs slightly more in tokens. It still does not answer "why an agent rather than a fixed join?": a fixed join needs no model at all.
 
 ## The two lanes
 

@@ -1,0 +1,129 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "28-overpayment.json",
+  "inputSha256": "78fa290e64d029b39d2233e4c1a38fdd143f18d1cb2d9fe5b5d8beacd039d251",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye3614m9az6dnvtdnav220",
+  "turnId": "01m9ye361fww5p2z3gt14vkzjz",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye3614m9az6dnvtdnav220",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PAID"
+    },
+    "credited": 0,
+    "paid": 5001,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "50000 − 50000 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 50000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 50000
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "PAID",
+          "formula": "Review earlier payments before another release.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": 5001
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Review earlier payments before another release."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391489034,
+    "reviewMs": 1797391499984,
+    "decidedMs": null,
+    "terminalMs": 1797391499953
+  },
+  "usage": {
+    "inputTokens": 14094,
+    "outputTokens": 2135
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 7,
+    "toolBytes": 1002,
+    "toApprovalMs": null,
+    "activeMs": 10950
+  },
+  "report": "**Decision: STOP.** compile_review status: STOP. Stop code (/projection/stop): PAID.\n\n**Reason:** Earlier payments are already on record. /paid shows 5001 and /credited shows 0 (compile_review evidence, PAID item). compile_review's next step is \"Review earlier payments before another release.\" execution_ceiling is 0. /part is true in read_terms, but no HOLD applies because the stop is PAID.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values. Only /projection/stop = PAID.\n\n**Exception refs:**\n- Ref A (invoice claim L1, 50000, /claims): assigned 2026-12-01 (/proofs/0 from get_assignments). Received 2026-12-05 and settled 50000 (/proofs/0 from get_bank_summary). has_adjustments is false, so inspect_adjustments was not run.\n\n**Bank control:** \"50000 − 50000 = 0\" (compile_review, Bank control item). bankGap is 0.\n**Invoice balance:** compile_review returned no invoice balance formula.\n\n**Payment outcome:** Not requested. No submit_mock_commission call was made and no money moved.\n\n**Next step:** Review the earlier payment of 5001 (/paid) before any further release.",
+  "notes": "From run(): 4 model calls, 7 observed tool calls, setup 31 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

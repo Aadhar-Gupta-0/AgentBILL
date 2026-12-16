@@ -1,0 +1,128 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "21-bank-gap.json",
+  "inputSha256": "d21088dd862ea55c50fd4ce04a4c978e1616e64e0e400d672842456607f426ef",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye23rpx2mz618x5jq3rk8c",
+  "turnId": "01m9ye23rwcythxkhjye0qm3hb",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye23rpx2mz618x5jq3rk8c",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "A",
+          "label": "CONFLICT",
+          "formula": "Reconcile the claimed amount, settlement and reversal.",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 50000
+            },
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 49000
+            },
+            {
+              "pointer": "/proofs/0/pending",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile the claimed amount, settlement and reversal."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391453962,
+    "reviewMs": 1797391461946,
+    "decidedMs": null,
+    "terminalMs": 1797391461931
+  },
+  "usage": {
+    "inputTokens": 13750,
+    "outputTokens": 1454
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 1036,
+    "toApprovalMs": null,
+    "activeMs": 7984
+  },
+  "report": "**Decision: STOP**, stop code **CONFLICT** (/projection/stop). No payment was requested, so no money moved.\n\n**Reason:** CONFLICT. Evidence next step: \"Reconcile the claimed amount, settlement and reversal.\"\n\n**Exception (ref A):**\n- Claimed amount 50000 (/claims/0/amount)\n- Settled 49000 (/proofs/0/settled)\n- Pending 0 (/proofs/0/pending); reversed 0 (/proofs/0/reversed)\n- Bank adjustments flag false (/proofs/0)\n- Fee questioned: compile_review gives no fee figure, so none is stated here.\n\n**Totals:** compile_review returned no /projection gross, earned, net_bill, due or dispute values. It gave only the stop code.\n\n**Bank control:** bank_net 49000 (/bank_net). The compile_review bank-gap field is null, so no bank gap formula was returned.\n\n**Invoice balance:** compile_review gives no balance formula. Its only formula is: \"Reconcile the claimed amount, settlement and reversal.\"\n\n**Other evidence:** Assignment 2026-12-01 (/proofs/0). Bank receipt 2026-12-05 (/proofs/0). Terms: rate 10 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff). History: paid 0 (/paid), credited 0 (/credited). Vendor notes: none on the invoice.\n\n**Next step:** Reconcile the claimed amount of 50000 against the settled amount of 49000 for ref A, then re-run the review. The controller should review this manually.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 15 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

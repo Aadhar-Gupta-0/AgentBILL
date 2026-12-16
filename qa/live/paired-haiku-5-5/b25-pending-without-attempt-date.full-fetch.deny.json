@@ -1,0 +1,124 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b25-pending-without-attempt-date.json",
+  "inputSha256": "1ea9b9e0ca63e15e6e951b110c21bbefe9caa82637918a6e9e4f4b710494fe1a",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9yea1v7sb63ga8gkgd5d063",
+  "turnId": "01m9yea1vb8qsdh4a1y24qresf",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9yea1v7sb63ga8gkgd5d063",
+    "invoice": "Q-125",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PROOF"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "A",
+          "label": "PROOF",
+          "formula": "Request the missing assignment or settlement evidence.",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 3000
+            },
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/0/assigned",
+              "value": "2026-12-01"
+            },
+            {
+              "pointer": "/proofs/0/received",
+              "value": null
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the missing assignment or settlement evidence."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391714141,
+    "reviewMs": 1797391722953,
+    "decidedMs": null,
+    "terminalMs": 1797391722941
+  },
+  "usage": {
+    "inputTokens": 13885,
+    "outputTokens": 1611
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 984,
+    "toApprovalMs": null,
+    "activeMs": 8812
+  },
+  "report": "**Decision: STOP**, stop code **PROOF** (/projection/stop).\n\n**Reason:** Ref A is claimed for 3000 (/claims/0/amount) but has no bank receipt. Settlement is null (/proofs/0/received), and bank settled is 0 (/proofs/0). Ref A also has 3000 pending under inspect_adjustments (/proofs/0). Assignment is dated 2026-12-01 (/proofs/0/assigned). The evidence is unresolved, so no payment can be made.\n\n**Exception:**\n- Ref A, fee questioned: 3000 claimed, reason PROOF, source /claims/0/amount.\n\n**Projection:** compile_review returned no gross, earned, net_bill, due or dispute totals. It gave only the stop code.\n\n**Bank control:** read_bank_control shows bank_net 0 (/bank_net). Compile_review gives bankGap as null. No bank control formula was provided.\n\n**Invoice balance:** compile_review gives no invoice balance formula.\n\n**Terms:** rate 10, part true (/part), cutoff 2026-12-10 (/cutoff). Part payment is allowed under these terms, but compile_review did not permit one.\n\n**Payment outcome:** Never requested. No money moved.\n\n**Next step:** Request the missing settlement evidence for ref A, as compile_review directs: \"Request the missing assignment or settlement evidence.\" Then compile again.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 12 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

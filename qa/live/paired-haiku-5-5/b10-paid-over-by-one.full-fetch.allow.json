@@ -1,0 +1,146 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b10-paid-over-by-one.json",
+  "inputSha256": "83fa1820894cad44bb01db6fb22b2a6a1191f173927b4f446805d248d8121a33",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye7qeg0n18rpcv50a1fr7f",
+  "turnId": "01m9ye7qevwscakd88a9wn1hw8",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye7qeg0n18rpcv50a1fr7f",
+    "invoice": "Q-110",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PAID"
+    },
+    "credited": 0,
+    "paid": 1001,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "7500 − 7500 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 5000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 2500
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 7500
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "PAID",
+          "formula": "Review earlier payments before another release.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": 1001
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Review earlier payments before another release."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "G",
+          "H"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "G",
+          "H"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "G",
+          "H"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391637941,
+    "reviewMs": 1797391649470,
+    "decidedMs": null,
+    "terminalMs": 1797391649436
+  },
+  "usage": {
+    "inputTokens": 14227,
+    "outputTokens": 1964
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 1404,
+    "toApprovalMs": null,
+    "activeMs": 11529
+  },
+  "report": "**Decision: STOP.** Stop code: **PAID** (/projection/stop). No payment was requested, and no money moved.\n\n**Reason:** The stop code is PAID, and the evidence next step is \"Review earlier payments before another release.\" Prior payments show 1001 paid (/paid) and 0 credited (/credited).\n\n**Projection totals:** compile_review returned only /projection/stop. It gave no gross, earned, net_bill, due or dispute values.\n\n**Exceptions:** compile_review listed no exception refs, and its draft is empty. The invoice claims are G at 5000 and H at 2500 (/claims). Both refs have assignment dates (/proofs/0 for G, /proofs/1 for H), bank settlements (5000 at /proofs/0/settled, 2500 at /proofs/1/settled), and no pending or reversed amounts (/proofs/0 and /proofs/1). The invoice notes were empty, so no vendor instructions were present.\n\n**Bank control:** compile_review states \"7500 − 7500 = 0\", with bankGap 0 and /bank_net at 7500.\n\n**Invoice balance formula:** compile_review gives no invoice balance formula.\n\n**Payment outcome:** Not requested. execution_ceiling is 0, and get_receipt was not called.\n\n**Next step:** Controller reviews the prior payment history (/paid 1001, /credited 0) before any further release.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 34 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

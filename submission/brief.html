@@ -45,7 +45,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <h2>Actual results</h2>
 <table>
 <tr><td colspan="2"><b>1 · Offline compiler (no model)</b></td></tr>
-<tr><td>Known reference cases, exact incl. citations · 429 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
+<tr><td>Known reference cases, exact incl. citations · 440 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
 <tr><td>Independent blind cases, answers frozen before first run (<code>d8cb56d</code>, <code>aed463f</code>; one replaced at the line-limit change), re-derived by hand</td><td class="n"><b>47 / 47</b></td></tr>
 <tr><td colspan="2"><b>2 · Scripted provider on real runtime (wiring only)</b></td></tr>
 <tr><td>End-to-end allow, deny, hold, stop · 9 blind inputs</td><td class="n"><b>7 / 7 · 9 / 9</b></td></tr>
@@ -56,17 +56,18 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <tr><td>Haiku 5.5 · invoices of 6–25 lines, first attempt</td><td class="n"><b>402 / 403</b></td></tr>
 <tr><td>Haiku 5.5 · documents marked ready with a wrong value</td><td class="n"><b>0 / 546</b></td></tr>
 <tr><td>Haiku 5.5 · dispute-pack letters equal to code</td><td class="n"><b>59 / 59</b></td></tr>
+<tr><td>Haiku 5.5 · hand-answered cases, both lanes</td><td class="n"><b>192 / 192</b></td></tr>
 <tr><td>Cost per session, median (estimate)</td><td class="n"><b>$0.050 · $0.026</b></td></tr>
 <tr><td>Payments without approval, every live run</td><td class="n"><b>0</b></td></tr>
 </table>
-<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live: 6,154 recorded sessions, each scored on whether it was correct, safe and unattended (<code>qa/reports/</code>). Every miss is counted: in the first runs four dropped connections and two repeat requests after a denial that code refused; 22 unfinished first attempts in the 4,000-case run; one wide invoice that ended without a payment request. The unfinished runs all passed when run again; none paid a wrong amount. Reproduce: <code>npm run score -- qa/blind</code>.</p>
+<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live: 6,346 recorded sessions, each scored on whether it was correct, safe and unattended (<code>qa/reports/</code>). Every miss is counted (dropped connections, unfinished first attempts, one wide invoice with no payment request); the unfinished runs passed when run again and none paid a wrong amount. Written reports matching code: 156 of 156. Reproduce: <code>npm run score -- qa/blind</code>.</p>
 <h2>Limitations</h2>
 <ul>
 <li>Vendor, contract, assignment, bank and AP data arrive in one test file; connecting a lender's real systems is the pilot step. No source is authenticated.</li>
-<li>Replay protection is per run; there is no cross-run duplicate-payment prevention.</li>
+<li>An invoice is paid once per desk; separate desks are not compared.</li>
 <li>A pending approval survives a browser reload, not a server restart; approvals expire after 15 minutes.</li>
 <li>Contract eligibility only. No causal claim that the provider made a customer pay.</li>
-<li>No open defect at time of writing; the three input-handling defects QA found are fixed.</li>
+<li>No open defect; the three input defects QA found are fixed.</li>
 <li>No tax filing (the GST and TDS shown are a working on fixed rates), FX, OCR, real payments, customer contact or cross-invoice credit allocation.</li>
 </ul>
 </div></div>

@@ -296,6 +296,33 @@ test("a finished run serves TrueForge's meter only when the runner reported one"
   assert.deepEqual(Object.keys(await p.snap(pid)).sort(), DUE_KEYS);
 });
 
+test("the same invoice uploaded twice on one desk is paid once; a different invoice is unaffected", async () => {
+  const { runner, c } = scripted();
+  const s = await boot(runner);
+  const first = await s.post("02-mixed");
+  await s.until(first, "PENDING");
+  c.decide(0, "allow");
+  const paid = await s.until(first, "SUBMITTED");
+  assert.equal(paid.receipt?.amount, 7500);
+  const again = await s.post("02-mixed");
+  await s.until(again, "PENDING");
+  c.decide(1, "allow");
+  await wait(50);
+  const second = await s.snap(again);
+  assert.equal(second.receipt, null, "no second receipt for an invoice already paid");
+  assert.notEqual(second.state, "SUBMITTED");
+  assert.equal(
+    second.error,
+    `This invoice, identical in content, was already paid in an earlier run (receipt ${paid.receipt?.id}). No second payment was made.`,
+  );
+  assert.equal(c.audits[1].paidElsewhere()?.id, paid.receipt?.id);
+  // 01-clean has the same invoice ID but different content: it is a different invoice.
+  const other = await s.post("01-clean");
+  await s.until(other, "PENDING");
+  c.decide(2, "allow");
+  assert.equal((await s.until(other, "SUBMITTED")).receipt?.amount, 5000);
+});
+
 test("numeric acceptance for 37, 38, 40 and 42", async () => {
   const { runner, c } = scripted();
   const s = await boot(runner);
@@ -748,12 +775,14 @@ const csvOf = (name: string): Buffer => Buffer.from(render(raw(name)) as string)
 test("CSV: the template uploads on the same route and reaches the same result as the JSON upload", async () => {
   const { runner, c } = scripted();
   const s = await boot(runner);
+  // The CSV upload goes to a second desk: on one desk the same invoice, once paid, is refused.
+  const s2 = await boot(runner);
   const viaJson = await s.post("02-mixed");
-  const r = await s.call("POST", "/api/runs", readFileSync("eval/csv/02-mixed.csv"), { "Content-Type": "text/csv" });
+  const r = await s2.call("POST", "/api/runs", readFileSync("eval/csv/02-mixed.csv"), { "Content-Type": "text/csv" });
   assert.equal(r.status, 202);
   assert.deepEqual(Object.keys(r.json), ["id"]);
   const j = await s.until(viaJson, "PENDING");
-  const v = await s.until(r.json.id, "PENDING");
+  const v = await s2.until(r.json.id, "PENDING");
   // A JSON run's snapshot is exactly the contract shape. A CSV run adds two keys.
   assert.deepEqual(Object.keys(j).sort(), DUE_KEYS);
   assert.deepEqual(Object.keys(v).sort(), [...DUE_KEYS, "converted", "source"].sort());
@@ -773,7 +802,7 @@ test("CSV: the template uploads on the same route and reaches the same result as
   assert.ok(facts > 10);
   c.decide(0, "allow");
   c.decide(1, "allow");
-  const [dj, dv] = [await s.until(viaJson, "SUBMITTED"), await s.until(r.json.id, "SUBMITTED")];
+  const [dj, dv] = [await s.until(viaJson, "SUBMITTED"), await s2.until(r.json.id, "SUBMITTED")];
   assert.equal(dj.receipt?.amount, 7500);
   assert.equal(dv.receipt?.amount, 7500);
   assert.equal(dv.source, "csv");

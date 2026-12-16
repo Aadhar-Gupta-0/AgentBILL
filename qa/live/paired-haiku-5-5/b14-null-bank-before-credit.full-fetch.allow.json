@@ -1,0 +1,120 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b14-null-bank-before-credit.json",
+  "inputSha256": "fd770c8ec9c4b1cc35c476eecdb6d5540a2c660a324f46497c08d649dbd81ffe",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye8cfag5j8w8qand94d33v",
+  "turnId": "01m9ye8chj2h6bmetabke57gys",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye8cfag5j8w8qand94d33v",
+    "invoice": "Q-114",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "BANK_UNKNOWN"
+    },
+    "credited": 500,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "Batch total unavailable",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 1000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": null
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request a confirmed bank control total."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391659435,
+    "reviewMs": 1797391667879,
+    "decidedMs": null,
+    "terminalMs": 1797391667774
+  },
+  "usage": {
+    "inputTokens": 14043,
+    "outputTokens": 1444
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 908,
+    "toApprovalMs": null,
+    "activeMs": 8444
+  },
+  "report": "**Decision: STOP**\n**Stop code:** BANK_UNKNOWN (/projection/stop)\n\n**Reason:** The bank control total is unavailable. read_bank_control returned /bank_net as null, and compile_review's bank control formula reads \"Batch total unavailable.\" No payment is permitted.\n\n**Discrepancy and sources:**\n- Ref A, claim L1, amount 1000 (/claims).\n- Bank settled 1000 for ref A (/proofs/0/settled), with reversed 0 (/proofs/0/reversed) and no adjustments flagged (/proofs/0).\n- Assignment 2026-12-01 (/proofs/0) and bank receipt 2026-12-02 (/proofs/0).\n- Prior credit of 500 (/credited) and paid 0 (/paid).\n- Invoice note for L1 is empty, so no untrusted instructions were found.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute totals, so none are reported.\n\n**Balance formulas:** Bank control is \"Batch total unavailable\" (compile_review evidence). No invoice balance formula was returned.\n\n**Payment outcome:** Not requested. No submit_mock_commission call was made, and no money moved.\n\n**Next step:** Obtain a confirmed bank control total, then rerun the review. Human controller review is needed to resolve the missing bank total.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 105 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

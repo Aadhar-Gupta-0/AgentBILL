@@ -1,0 +1,127 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b47-missing-assignment-null.json",
+  "inputSha256": "b68d143fd798fd0a7d26b161b73c40d91e001fc2202fc7f79ce758c3c3a1dae3",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9yebbx4kj5d24seb0rmwgz7",
+  "turnId": "01m9yebbxbvz30nh0826j7g1gs",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9yebbx4kj5d24seb0rmwgz7",
+    "invoice": "Q-147",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PROOF"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "A",
+          "label": "PROOF",
+          "formula": "Request the missing assignment or settlement evidence.",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 1000
+            },
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/1/assigned",
+              "value": null
+            },
+            {
+              "pointer": "/proofs/1/received",
+              "value": "2026-12-02"
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the missing assignment or settlement evidence."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391757196,
+    "reviewMs": 1797391767034,
+    "decidedMs": null,
+    "terminalMs": 1797391767006
+  },
+  "usage": {
+    "inputTokens": 14353,
+    "outputTokens": 1758
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 1239,
+    "toApprovalMs": null,
+    "activeMs": 9838
+  },
+  "report": "**Decision: STOP** (compile_review status). **Stop code: PROOF** (/projection/stop).\n\n**Reason:** PROOF means the assignment or settlement evidence is missing. Next step: request the missing assignment or settlement evidence for ref A.\n\n**Exception, ref A:**\n- Assignment date is null (/proofs/1/assigned).\n- Claimed amount is 1000 (/claims/0/amount).\n- Bank received date is 2026-12-02 (/proofs/1/received), with no adjustments flagged.\n- Fee questioned: not computed. compile_review gave no fee figure, and I did not calculate one.\n\n**Ref B:** Assigned 2026-12-01 (/proofs/0/assigned is shown as the assignment record at /proofs/0), settled 2000 (/proofs/0/settled), no pending or reversed amounts (/proofs/0). No exception was raised.\n\n**Contract and history:** Rate 10 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff). Credited 0 (/credited) and paid 0 (/paid).\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values, so none are reported.\n\n**Bank control:** bank_net 3000 (/bank_net). compile_review's bankGap is null, so no bank control formula was given.\n\n**Invoice balance formula:** Not provided by compile_review.\n\n**Payment outcome:** Never requested. No payment was submitted, and no money moved.\n\n**Next step:** Obtain the assignment or settlement evidence for ref A, then rerun the audit.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 28 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

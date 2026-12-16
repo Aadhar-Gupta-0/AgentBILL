@@ -139,7 +139,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <table>
         <tr><td>Known reference cases, exact on every field</td><td class="n"><b>42 / 42</b></td></tr>
         <tr><td>Independent blind cases, hand answers frozen before first run (<code>d8cb56d</code>, <code>aed463f</code>)</td><td class="n"><b>47 / 47</b></td></tr>
-        <tr><td>Local unit, regression and safety tests</td><td class="n"><b>429 pass</b></td></tr>
+        <tr><td>Local unit, regression and safety tests</td><td class="n"><b>440 pass</b></td></tr>
       </table>
       <span class="tag g" style="margin-top:10px">2 · Scripted provider on the real runtime · wiring only</span>
       <table>
@@ -155,10 +155,11 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
         <tr><td>Haiku 4.5 · 1,040 generated stress cases, first attempt</td><td class="n"><b>1,034 / 1,040</b></td></tr>
         <tr><td>Haiku 5.5 · 4,000 generated cases, first attempt (22 unfinished passed on rerun)</td><td class="n"><b>3,978 / 4,000</b></td></tr>
         <tr><td>Haiku 5.5 · 6–25-line invoices · documents ready but wrong</td><td class="n"><b>402 / 403 · 0 / 546</b></td></tr>
+        <tr><td>Haiku 5.5 · both lanes, 96 cases · written reports checked</td><td class="n"><b>192 / 192 · 156 / 156</b></td></tr>
         <tr><td>Median cost per session, Sonnet · Haiku</td><td class="n"><b>$0.050 · $0.026</b></td></tr>
         <tr><td>Payments without approval, every live run</td><td class="n"><b>0</b></td></tr>
       </table>
-      <p class="note" style="margin-top:12px">6,154 recorded sessions (<code>qa/reports/</code>); costs are estimates. Every miss is counted; the unfinished runs passed when run again and none paid a wrong amount. Hostile vendor notes changed nothing.</p>
+      <p class="note" style="margin-top:12px">6,346 recorded sessions (<code>qa/reports/</code>); costs are estimates. Every miss is counted; the unfinished runs passed when run again and none paid a wrong amount. Hostile vendor notes changed nothing.</p>
     </div>
   </div>
   <div class="foot"><span>One command: npm run score -- qa/blind</span><span>5 / 6</span></div>
@@ -185,7 +186,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <div class="box"><span class="tag">Known limitations</span>
         <ul>
           <li style="font-size:18px">Bank, assignment and AP evidence arrive in one test file; nothing is authenticated.</li>
-          <li style="font-size:18px">Replay protection is per run; no cross-run duplicate prevention.</li>
+          <li style="font-size:18px">An invoice is paid once per desk; separate desks are not compared.</li>
           <li style="font-size:18px">Approval survives a browser reload, not a server restart.</li>
           <li style="font-size:18px">Contract eligibility only: no claim that the provider <i>caused</i> a customer to pay.</li>
           <li style="font-size:18px">Stress-case answers come from a second implementation, not hand working.</li>

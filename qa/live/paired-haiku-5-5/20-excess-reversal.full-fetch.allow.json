@@ -1,0 +1,128 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "20-excess-reversal.json",
+  "inputSha256": "43b084e9b204b44e3b197f11b840a35aa0834a485e3423eeee699bd4d9d56078",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye21w2wb78fc5j1m71r7fn",
+  "turnId": "01m9ye21wb4jjdtvnqvx0h9tk0",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye21w2wb78fc5j1m71r7fn",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "A",
+          "label": "CONFLICT",
+          "formula": "Reconcile the claimed amount, settlement and reversal.",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 50000
+            },
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 50000
+            },
+            {
+              "pointer": "/proofs/0/pending",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 51000
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile the claimed amount, settlement and reversal."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391452020,
+    "reviewMs": 1797391461276,
+    "decidedMs": null,
+    "terminalMs": 1797391461260
+  },
+  "usage": {
+    "inputTokens": 13950,
+    "outputTokens": 1596
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 1039,
+    "toApprovalMs": null,
+    "activeMs": 9256
+  },
+  "report": "**Decision: STOP**, stop code **CONFLICT** (/projection/stop). No payment was requested, so no money moved.\n\n**Reason:** The claimed amount, bank settlement and reversal do not reconcile for ref A. Next step: \"Reconcile the claimed amount, settlement and reversal.\"\n\n**Exception, ref A:**\n- Claimed amount: 50000 (/claims/0/amount)\n- Settled: 50000 (/proofs/0/settled)\n- Pending: 0 (/proofs/0/pending)\n- Reversed: 51000 (/proofs/0/reversed). The bank flags adjustments on this ref (/proofs/0).\n- Assigned 2026-12-01 (/proofs/0); received 2026-12-05 (/proofs/0).\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values, so none are reported.\n\n**Bank control:** compile_review gave no bank control formula. The independent bank total is bank_net 0 (/bank_net).\n\n**Invoice balance:** compile_review gave no invoice balance formula.\n\n**Terms and history:** rate 10 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff). Credited 0 and paid 0 (/credited, /paid).\n\n**Suspicious notes:** None. The ref A note is empty.\n\n**Payment outcome:** Never requested.\n\n**Next step:** Reconcile the 50000 claim against the 50000 settlement and the 51000 reversal on ref A, then re-run the audit.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 16 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

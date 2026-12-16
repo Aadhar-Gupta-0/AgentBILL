@@ -1,0 +1,116 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "23-duplicate-bank.json",
+  "inputSha256": "678c4dcf8f2cd7d0389412d01bd2d790ae08e27251c514c8f717c1b796e880d0",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye2bv2ctah1vsadn4yxw9w",
+  "turnId": "01m9ye2bv9hjw4wxvcryy7f84y",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye2bv2ctah1vsadn4yxw9w",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "KEYS"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "KEYS",
+          "formula": "Resolve the duplicate line ID or proof reference.",
+          "facts": [
+            {
+              "pointer": "/proofs/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/1/ref",
+              "value": "A"
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Resolve the duplicate line ID or proof reference."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391462225,
+    "reviewMs": 1797391471718,
+    "decidedMs": null,
+    "terminalMs": 1797391471698
+  },
+  "usage": {
+    "inputTokens": 13824,
+    "outputTokens": 1765
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 898,
+    "toApprovalMs": null,
+    "activeMs": 9493
+  },
+  "report": "**Decision: STOP** (compile_review status; stop code `/projection/stop`: KEYS)\n\n**Reason:** KEYS. The duplicate proof reference is unresolved. Both `/proofs/0/ref` and `/proofs/1/ref` show ref A. Next step: resolve the duplicate line ID or proof reference.\n\n**Projection:** compile_review gave only `stop: KEYS`. It returned no gross, earned, net_bill, due, dispute or part figures. `/part` in read_terms is true, but no partial amount was calculated.\n\n**Exceptions:**\n- Ref A: duplicate proof reference (`/proofs/0/ref`, `/proofs/1/ref`). Fee questioned: not determined; compile_review gave no amount.\n- My ref A reads (assignments, bank summary, adjustments) returned only `/proofs/0`, so `/proofs/1` is not reconciled.\n\n**Bank control and invoice balance:** compile_review gave no formula. Its evidence shows `bankGap: null`. read_bank_control shows `bank_net: 100000` at `/bank_net`. read_invoice shows one claim, ref A, amount 50000, at `/claims`.\n\n**Payment outcome:** Never requested. No submit_mock_commission call was made and no money moved.\n\n**Next step:** Resolve the duplicate ref A proof or line ID, then rerun the audit. The controller should review the second proof record before any payment is considered.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 20 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

@@ -1,0 +1,135 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b12-credit-over-by-one.json",
+  "inputSha256": "4a9b5fc0dfd7862756604789616510b61dd7edf5be6c2b11ab8a171bf21242ae",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye82q7dh1pfnpg84kpb5ar",
+  "turnId": "01m9ye82qmvapaqc3gfz0x9d53",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye82q7dh1pfnpg84kpb5ar",
+    "invoice": "Q-112",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CREDIT"
+    },
+    "credited": 51,
+    "paid": 5,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "999 − 999 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 999
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 999
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "CREDIT",
+          "formula": "Reconcile credits exceeding the billed fee.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 51
+            },
+            {
+              "pointer": "/paid",
+              "value": 5
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile credits exceeding the billed fee."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "Z"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "Z"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "Z"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391649482,
+    "reviewMs": 1797391660132,
+    "decidedMs": null,
+    "terminalMs": 1797391660095
+  },
+  "usage": {
+    "inputTokens": 13982,
+    "outputTokens": 1838
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 1049,
+    "toApprovalMs": null,
+    "activeMs": 10650
+  },
+  "report": "**Decision: STOP** (compile_review status STOP). Stop code: **CREDIT** (/projection/stop).\n\n**Reason:** CREDIT. Evidence next step: \"Reconcile credits exceeding the billed fee.\" No payment was requested.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values, so none can be stated.\n\n**Exception ref Z** (invoice Q-112, claim L1, amount 999, /claims):\n- Assigned 2026-12-01 (/proofs/0).\n- Received 2026-12-02, settled 999 (/proofs/0/settled), has_adjustments false (/proofs/0).\n- Pending 0 (/proofs/0/pending), reversed 0 (/proofs/0/reversed).\n- Vendor note empty, so no instructions to assess.\n\n**Terms:** rate 5 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff).\n\n**History:** credited 51 (/credited), paid 5 (/paid).\n\n**Bank control:** \"999 − 999 = 0\" (compile_review evidence; bank_net 999 at /bank_net).\n\n**Invoice balance:** \"Reconcile credits exceeding the billed fee.\" (compile_review evidence; credited at /credited, paid at /paid).\n\n**Payment outcome:** none. No submit_mock_commission call, no receipt, no money moved.\n\n**Next step:** The controller should reconcile the credits recorded against this invoice (/credited 51, /paid 5) with the billed fee before any payment is re-evaluated.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 37 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}
