@@ -11,7 +11,6 @@ import {
   PackRejected,
   allowedFigures,
   assemble,
-  buildReview,
   expectedLines,
   figures,
   openuiBlock,

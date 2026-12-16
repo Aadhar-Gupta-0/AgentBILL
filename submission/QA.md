@@ -95,7 +95,7 @@ Links are in the README under "Reported back to TrueForge".
 Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: 96 of 96 hand-answered cases on `claude-sonnet-5-5`, and 1,034 of 1,040 generated stress cases on the cheaper `claude-haiku-4-5` at the first attempt. We report them separately and never add them together.
 
 **26. Were the blind cases really blind?**
-The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. Our QA worker, an AI assistant, wrote them from the rubric alone. So they are independent of the implementation, not of the team. Two separate code oracles agree with every answer. Team members then re-derived every answer by hand on 16 December, as DECLARATIONS.md records.
+The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. Our QA worker, an AI assistant, wrote them from the rubric alone. So they are independent of the implementation, not of the team. Two separate code oracles agree with every answer. All four team members then re-derived and signed off every answer by hand on 16 December, as DECLARATIONS.md records.
 
 **27. 89 out of 89 — isn't that suspicious?**
 It's a deterministic function tested against a written spec, so a perfect score is plausible and not very impressive. The number that matters is the live one.
@@ -122,7 +122,7 @@ The samples are sized so a judge can verify every rupee by hand in a couple of m
 Not to pay unattended — and it never does. What it offers is a reconstructable trail and a human decision on an exact amount. Whether that saves a controller time is a usefulness claim we haven't tested with users.
 
 **34. What did AI write here?**
-Claude Code (Anthropic) was the only AI tool: coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. Round 1 was a different product, a VS Code coding agent; no code, cases or documents were carried over. Details are in DECLARATIONS.md.
+Claude Code (Anthropic) did the coding, QA and these materials; OpenAI Codex prepared only the practice rehearsal kit in qa/rehearsal; the competition model runs only through TrueForge on the organizer route. Round 1 was a different product, a VS Code coding agent; no code, cases or documents were carried over. Details are in DECLARATIONS.md.
 
 **35. What would you improve with another week?**
 Real separate sources with authentication for bank and assignment data; one shared payment memory for every entry point; restart-safe approvals; and a larger set of live runs on fresh inputs.

@@ -4,7 +4,7 @@ Four practice invoices for rehearsing the stage demo on the desk, and the answer
 
 **Practice inputs, not judge cases and not evidence.** They are not in any suite, score or test count, and no model has been run on them in a recorded session. Each has its own `TRAIN_` invoice ID. Test files only, no real borrower data; every payment is a mock.
 
-The answers were worked from the published policy ([docs/JUDGE-RUBRIC.md](../../docs/JUDGE-RUBRIC.md)) by an AI assistant, and the product's own code agrees with every one: `node qa/rehearsal/check.ts` (offline: no model, no network, no credentials, nothing written).
+The answers were worked from the published policy ([docs/JUDGE-RUBRIC.md](../../docs/JUDGE-RUBRIC.md)), first drafted with OpenAI Codex and re-derived by hand and signed off by all four team members on 16 December 2026; the product's own code agrees with every one: `node qa/rehearsal/check.ts` (offline: no model, no network, no credentials, nothing written).
 
 | File       | Answer                                                                            | What the operator should see                                                                                                                                            |
 | ---------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

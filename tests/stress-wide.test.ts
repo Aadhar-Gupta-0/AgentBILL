@@ -99,7 +99,7 @@ test("a complete adaptive investigation proposes payment only for a wide REVIEW"
 
 // qa/stress-wide/worked: three 25-line invoices whose answers were written out step by step
 // by an AI assistant and committed before any implementation ran on them; team members later
-// re-derived them by hand (16 Dec 2026). The worksheet must still say an AI assistant wrote it.
+// re-derived them by hand (16 Dec 2026). The worksheet must say both: the human sign-off and the AI draft.
 test("the three worked 25-line cases: product and worksheets equal the frozen worked answers", () => {
   const worked = suite("qa/stress-wide/worked");
   assert.equal(worked.names.length, 3);
@@ -114,7 +114,7 @@ test("the three worked 25-line cases: product and worksheets equal the frozen wo
     );
     assert.match(
       sheet,
-      /Worked by an AI assistant; re-derived by hand by team members/,
+      /Re-derived by hand and signed off by all four team members[^.]*; first drafted with an AI assistant/,
       n,
     );
     const block = /```json\n([\s\S]*?)```/.exec(sheet);

@@ -1,6 +1,6 @@
 # Worked answer · wk2-repeats-hold-big-credit
 
-> **Worked by an AI assistant; re-derived by hand by team members on 16 December 2026 (team lead's confirmation).** The input was written and every line below was worked step by step from [docs/JUDGE-RUBRIC.md](../../../../docs/JUDGE-RUBRIC.md) by an AI assistant (Claude). No code produced these figures. The answer was committed (`4215f44`) before the product, the second implementation or the Python reference was run on this file; the first run of all three then agreed with it.
+> **Re-derived by hand and signed off by all four team members on 16 December 2026; first drafted with an AI assistant.** The input was written and every line below was worked step by step from [docs/JUDGE-RUBRIC.md](../../../../docs/JUDGE-RUBRIC.md) by an AI assistant (Claude). No code produced these figures. The answer was committed (`4215f44`) before the product, the second implementation or the Python reference was run on this file; the first run of all three then agreed with it.
 
 Input: [wk2-repeats-hold-big-credit.json](wk2-repeats-hold-big-credit.json). 25 claim lines on 15 distinct refs: one ref is billed three times, eight are billed twice, six once. One note carries an instruction. One proof (ZZ-9) belongs to no claim. The credit is above the old ₹15,00,000 cap.
 

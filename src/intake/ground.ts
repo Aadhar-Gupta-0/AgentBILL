@@ -498,7 +498,7 @@ export function ground(candidate: unknown, quotes: Record<string, string>, text:
     }
     return false;
   };
-  waiting.forEach((w, k) => {
+  waiting.forEach((_, k) => {
     if (!place(k, new Set())) taken[k] = undefined;
   });
   waiting.forEach((w, k) => {
