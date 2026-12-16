@@ -14,6 +14,7 @@ import type { Model } from "./runs/forge-runner.ts";
 import { randomUUID } from "node:crypto";
 import { recheck, renderMarkdown } from "./recheck.ts";
 import { UPLOAD_LIMIT, parseUpload } from "./runs/recheck.ts";
+import { monthOverview } from "./month-view.ts";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -233,6 +234,12 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
           : reply(200, found);
       }
       // ---------------------------------------
+      // ---- Month overview: read-only, computed by code from the month folder ----
+      if (path === "/api/month") {
+        if (req.method !== "GET")
+          return reply(405, { error: "METHOD" }, { Allow: "GET" });
+        return reply(200, monthOverview());
+      }
       const m = RUN_ID.exec(path);
       if (m) {
         if (req.method !== "GET")

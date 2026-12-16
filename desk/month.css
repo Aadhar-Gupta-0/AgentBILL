@@ -1,0 +1,44 @@
+/* Month overview. Uses the desk's tokens and grid (desk.css); only what the overview adds lives here. */
+.mo-root { display: flex; flex-direction: column; }
+.mo-state { padding: 20px 28px; color: var(--ink-2); }
+.mo-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); border-bottom: 1px solid var(--line); }
+.mo-kpi { padding: 12px 18px 14px; display: grid; gap: 3px; align-content: start; box-shadow: inset -1px -1px 0 var(--line); }
+.mo-kpi-label { font-size: 13px; font-weight: 650; color: var(--ink-2); }
+.mo-kpi-value { font: 700 24px/1.15 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.mo-kpi-note { font-size: 12.5px; color: var(--ink-3); line-height: 1.35; }
+.mo-kpi[data-tone="warn"] .mo-kpi-value { color: var(--amber); }
+.mo-kpi[data-tone="ok"] .mo-kpi-value { color: var(--teal); }
+.mo-kpi[data-tone="bad"] .mo-kpi-value { color: var(--red); }
+.mo-section { padding: 16px 28px 18px; border-bottom: 1px solid var(--line); }
+.mo-h { font: 700 17px/1.2 var(--display); letter-spacing: -0.01em; margin-bottom: 4px; }
+.mo-rule { font-size: 13px; color: var(--ink-3); margin-bottom: 10px; max-width: 120ch; }
+.mo-grid { width: 100%; }
+.mo-grid td, .mo-grid th { font-size: 14px; }
+.mo-grid .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-grid td[data-q="true"] { color: var(--amber); font-weight: 650; }
+.mo-row { cursor: pointer; }
+@media (hover: hover) { .mo-row:hover { background: var(--well); } }
+.mo-row[data-open="true"] { background: var(--well); }
+.mo-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.mo-chev { width: 28px; color: var(--ink-3); }
+.mo-sub > td { padding: 8px 0 12px 18px; background: var(--paper); }
+.mo-next-cell { white-space: normal; min-width: 26ch; font-size: 13.5px; color: var(--ink-2); }
+.mo-flag, .mo-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.mo-flag[data-flag="CLEAN"], .mo-status[data-status="REVIEW"] { color: var(--teal); background: var(--teal-tint); }
+.mo-flag[data-flag="WATCH"], .mo-status[data-status="HOLD"] { color: var(--amber); background: var(--amber-tint); }
+.mo-flag[data-flag="ESCALATE"], .mo-status[data-status="STOP"] { color: var(--red); background: var(--red-tint); }
+.mo-status[data-status="NO_PAY"] { color: var(--ink-2); background: var(--well); }
+.mo-detail { display: grid; gap: 8px; padding-right: 12px; }
+.mo-formula { font-size: 13.5px; font-weight: 600; }
+.mo-calc { white-space: normal; min-width: 30ch; font-size: 13px; color: var(--ink-2); }
+.mo-src code, .mo-src-line code, .mo-live code { font-size: 12px; overflow-wrap: anywhere; }
+.mo-next, .mo-block { font-size: 13.5px; color: var(--ink-2); }
+.mo-block { display: flex; gap: 6px; align-items: center; color: var(--red); font-weight: 600; }
+.mo-live { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; max-width: 130ch; }
+@media (max-width: 900px) { .mo-section { padding-inline: 16px; } }
+/* Drill-down stays inside the page width: long cells wrap instead of widening the table. */
+.mo-sub > td > * { max-width: calc(100vw - 300px); overflow-x: auto; }
+.mo-sub .mo-grid { table-layout: auto; }
+.mo-detail td, .mo-detail th, .mo-invoices td { white-space: normal; }
+.mo-why { white-space: nowrap !important; }
+.mo-section { overflow-x: auto; }
