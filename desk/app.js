@@ -23,6 +23,8 @@ const STATES = {
   STOP: { text: "Stopped", icon: "stop" },
   INCOMPLETE: { text: "Incomplete", icon: "alert" },
   STALE: { text: "Stale", icon: "clock" },
+  DUPLICATE: { text: "Duplicate prevented", icon: "stop" },
+  RECONCILE: { text: "Reconcile first", icon: "alert" },
 };
 const stateOf = (s) => STATES[s] ?? { text: String(s ?? "Unknown"), icon: "question" };
 
@@ -333,11 +335,22 @@ function hero(s) {
       sub = `${s.evidence?.nextStep ?? ""} No totals are shown and nothing can be paid while the stop is open.`.trim(); break;
     case "INCOMPLETE": line = ["The run did not finish. No payment can follow from it."]; sub = s.error ?? "A tool or the runtime failed before a result. This is not a verified stop."; break;
     case "STALE": line = ["This review is out of date. A new decision is needed."]; sub = s.error ?? sub; break;
+    case "DUPLICATE": {
+      const m = s.settlement, last = m?.prior?.[m.prior.length - 1];
+      line = ["Duplicate payment prevented. ", amt(m?.settled ?? 0), " was already paid on this bill."];
+      sub = `Previously settled: ${inr(m?.settled ?? 0)}. Additional payment permitted: ${inr(0)}.` +
+        (last ? ` Previous receipt ${last.receipt}, posted ${new Date(last.posted).toLocaleString("en-IN")}.` : "") +
+        " No approval was requested."; break;
+    }
+    case "RECONCILE": line = ["Reconcile first: the ledger already shows ", amt(s.settlement?.settled ?? 0), " paid on this bill."];
+      sub = (s.settlement?.message ?? "") + " No approval was requested."; break;
     default: line = ["The server reported a state this desk does not know: " + s.state];
   }
   // How far the money got: verified → approval gate → executed.
-  const reach = { NO_PAY: 1, HOLD: 1, PENDING: 2, DENIED: 2, SUBMITTED: r ? 3 : 2 }[s.state] ?? 0;
-  const settled = ["DENIED", "HOLD", "NO_PAY", "STOP"].includes(s.state);
+  // Earlier payments on this bill that the ledger remembers, shown beside a new proposal.
+  if (s.settlement && !["DUPLICATE", "RECONCILE"].includes(s.state)) sub = [sub, s.settlement.message].filter(Boolean).join(" ");
+  const reach = { NO_PAY: 1, HOLD: 1, DUPLICATE: 1, RECONCILE: 1, PENDING: 2, DENIED: 2, SUBMITTED: r ? 3 : 2 }[s.state] ?? 0;
+  const settled = ["DENIED", "HOLD", "NO_PAY", "STOP", "DUPLICATE", "RECONCILE"].includes(s.state);
   const node = (i, label, value, note, mark) =>
     h("li.node", { "data-on": i < reach, "data-mark": mark, "data-wait": s.state === "PENDING" && i === 2 },
       h("span.node-dot", null, icon(mark === "lock" ? "lock" : mark === "x" ? "x" : i < reach ? "check" : "dot")),

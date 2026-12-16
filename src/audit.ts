@@ -27,6 +27,83 @@ export const reads = [
   "get_receipt",
 ];
 export const write = "submit_mock_commission";
+
+// ---- Persistent payment memory (cross-session duplicate-payment prevention) ----
+// A settlement row is written in the same transaction as the receipt it records,
+// so the ledger file remembers every paid obligation across runs and restarts.
+// Keys are computed by code from the uploaded file, never from model arguments.
+const sortKeys = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(sortKeys)
+    : v && typeof v === "object"
+      ? Object.fromEntries(
+          Object.keys(v as object)
+            .sort()
+            .map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]),
+        )
+      : v;
+const canon = (v: unknown) => JSON.stringify(sortKeys(v));
+const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+const rows = (a: unknown[]) => a.map(canon).sort();
+/**
+ * The business obligation: this vendor billing this invoice number for these
+ * claimed recoveries (reference and amount) under this cutoff. Row order and
+ * field order do not change it; a different claimed amount is a different bill.
+ */
+export function obligationOf(x: Invoice) {
+  return sha(
+    canon([
+      "obligation-v1",
+      "COLLECT_DEMO",
+      "MOCK_4821",
+      x.invoice,
+      x.cutoff,
+      // Reference and amount only: an edited note or renumbered line is the same bill.
+      rows(x.claims.map((c) => ({ ref: c.ref, amount: c.amount }))),
+    ]),
+  );
+}
+/** The same invoice number and claimed references, whatever the amounts. */
+export function scopeOf(x: Invoice) {
+  return sha(
+    canon([
+      "scope-v1",
+      "COLLECT_DEMO",
+      x.invoice,
+      x.cutoff,
+      [...new Set(x.claims.map((c) => c.ref))].sort(),
+    ]),
+  );
+}
+/** Canonical content of the whole file: equal for reordered rows and fields. */
+export function fingerprintOf(x: Invoice) {
+  const y = sortKeys(x) as Record<string, unknown>;
+  y.claims = rows(x.claims);
+  y.proofs = rows(x.proofs);
+  return sha(canon(["content-v1", y]));
+}
+export type Prior = {
+  receipt: string;
+  amount: number;
+  posted: string;
+  run: string;
+};
+export type Settlement = {
+  /**
+   * NEW: no earlier payment on this obligation. DUPLICATE: this exact bill was
+   * paid before; nothing more may be paid. TOP_UP: paid before, and this file's
+   * own payment history already records it, so only the remaining due can be
+   * proposed. RECONCILE: paid before, but this file's history does not record
+   * that payment; nothing may be paid until the two agree.
+   */
+  status: "NEW" | "DUPLICATE" | "TOP_UP" | "RECONCILE";
+  settled: number; // sum of earlier receipts on this obligation
+  prior: Prior[];
+  related: Prior[]; // earlier payments on the same invoice number and refs with other amounts
+  message: string;
+};
+const SETTLEMENT_DDL =
+  "CREATE TABLE IF NOT EXISTS settlements(obligation TEXT NOT NULL, fingerprint TEXT NOT NULL, scope TEXT NOT NULL, run TEXT NOT NULL UNIQUE, receipt TEXT NOT NULL UNIQUE, amount INTEGER NOT NULL, paid_before INTEGER, posted TEXT NOT NULL, UNIQUE(obligation, fingerprint))";
 export class Audit {
   x: Invoice;
   db: DatabaseSync;
@@ -43,12 +120,78 @@ export class Audit {
   denied = false;
   // Records that a write was refused because the review no longer holds.
   stale = false;
+  // Set when the payment memory refused this bill (DUPLICATE or RECONCILE).
+  blocked?: Settlement;
+  // The memory's answer at the last compile or post, for the desk.
+  settlement?: Settlement;
   constructor(x: Invoice, path = ":memory:") {
     this.x = structuredClone(x);
     this.db = new DatabaseSync(path);
+    // Several runs share one ledger file: wait for the write lock instead of failing.
+    if (path !== ":memory:") this.db.exec("PRAGMA busy_timeout = 5000");
     this.db.exec(
       "CREATE TABLE IF NOT EXISTS receipts(run TEXT PRIMARY KEY, invoice TEXT, digest TEXT UNIQUE, id TEXT UNIQUE, amount INTEGER, destination TEXT, posted TEXT)",
     );
+    this.db.exec(SETTLEMENT_DDL);
+  }
+  /** What the ledger already knows about this bill. Read-only. */
+  memory(): Settlement {
+    const x = this.x,
+      ob = obligationOf(x),
+      fp = fingerprintOf(x);
+    const pick =
+      "SELECT s.receipt, s.amount, s.posted, s.run, s.fingerprint FROM settlements s WHERE ";
+    const prior = (
+      this.db
+        .prepare(pick + "s.obligation=? AND s.run<>? ORDER BY s.posted")
+        .all(ob, this.run) as (Prior & { fingerprint: string })[]
+    ).map((r) => ({ ...r }));
+    const related = (
+      this.db
+        .prepare(pick + "s.scope=? AND s.obligation<>? ORDER BY s.posted")
+        .all(scopeOf(x), ob) as (Prior & { fingerprint: string })[]
+    ).map(({ fingerprint: _, ...r }) => ({ ...r }));
+    const settled = prior.reduce((n, r) => n + r.amount, 0);
+    const out = (
+      status: Settlement["status"],
+      message: string,
+    ): Settlement => ({
+      status,
+      settled,
+      prior: prior.map(({ fingerprint: _, ...r }) => r),
+      related,
+      message,
+    });
+    if (!prior.length)
+      return out(
+        "NEW",
+        related.length
+          ? "No earlier payment on this exact bill. The ledger holds an earlier payment on the same invoice number and references with different amounts: check it is not the same bill."
+          : "No earlier payment on this bill.",
+      );
+    const last = prior[prior.length - 1]!;
+    if (prior.some((r) => r.fingerprint === fp))
+      return out(
+        "DUPLICATE",
+        `Duplicate payment prevented. This bill was already paid: ${settled} INR, receipt ${last.receipt} at ${last.posted}. Additional payment permitted: 0.`,
+      );
+    if (x.paid !== null && x.paid >= settled)
+      return out(
+        "TOP_UP",
+        `Earlier payments on this bill total ${settled} INR and this file's history records ${x.paid} paid, so only the remaining due can be proposed, through a fresh approval.`,
+      );
+    return out(
+      "RECONCILE",
+      `The ledger shows ${settled} INR already paid on this bill (receipt ${last.receipt}), but this file's history shows ${x.paid ?? "unknown"} paid. Nothing can be paid until the history and the ledger agree.`,
+    );
+  }
+  /** "" when the memory allows a payment, otherwise the reason it refuses. */
+  memoryBlock(): string {
+    if (this.receipt()) return "";
+    const m = this.memory();
+    return m.status === "DUPLICATE" || m.status === "RECONCILE"
+      ? m.message
+      : "";
   }
   receipt() {
     return (
@@ -197,6 +340,24 @@ export class Audit {
             return n + p.settled - p.reversed;
           }, 0) - x.bank_net!
         : undefined;
+    let settlement: Settlement | undefined;
+    if (projection.action === "REVIEW" && !this.receipt()) {
+      settlement = this.settlement = this.memory();
+      if (
+        settlement.status === "DUPLICATE" ||
+        settlement.status === "RECONCILE"
+      ) {
+        this.blocked = settlement;
+        return {
+          projection,
+          gap,
+          status: settlement.status,
+          execution_ceiling: 0,
+          evidence: this.explanation,
+          settlement,
+        };
+      }
+    }
     if (projection.action === "REVIEW" && !this.review) {
       const id = randomUUID();
       this.expires = Date.now() + 900000;
@@ -217,6 +378,11 @@ export class Audit {
       execution_ceiling: projection.action === "REVIEW" ? projection.due : 0,
       evidence: this.explanation,
       payment: projection.action === "REVIEW" ? this.review : undefined,
+      // Only shown when the ledger holds an earlier payment that matters here.
+      ...(settlement &&
+      (settlement.status !== "NEW" || settlement.related.length)
+        ? { settlement }
+        : {}),
     };
   }
   post(args: Payment) {
@@ -242,16 +408,39 @@ export class Audit {
           this.stale = true;
           throw Error("STALE");
         }
+        // Checked again inside the write lock: another session may have paid
+        // this bill since the review was compiled.
+        const m = this.memory();
+        if (m.status === "DUPLICATE" || m.status === "RECONCILE") {
+          this.settlement = this.blocked = m;
+          throw Error(m.status);
+        }
+        const id = randomUUID(),
+          posted = new Date().toISOString();
         this.db
           .prepare("INSERT INTO receipts VALUES(?,?,?,?,?,?,?)")
           .run(
             this.run,
             args.invoice,
             args.digest,
-            randomUUID(),
+            id,
             args.amount,
             args.destination,
-            new Date().toISOString(),
+            posted,
+          );
+        // UNIQUE(obligation, fingerprint) is the last line: the same bill can
+        // never hold two settlements, even if two writers raced past the check.
+        this.db
+          .prepare("INSERT INTO settlements VALUES(?,?,?,?,?,?,?,?)")
+          .run(
+            obligationOf(this.x),
+            fingerprintOf(this.x),
+            scopeOf(this.x),
+            this.run,
+            id,
+            args.amount,
+            this.x.paid,
+            posted,
           );
       }
       const receipt = this.receipt();

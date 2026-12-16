@@ -243,6 +243,10 @@ export class Runs {
       error: string | null = null;
     if (row)
       state = "SUBMITTED"; // a stored receipt wins over any message
+    else if (a.blocked)
+      // The payment memory refused this bill: no review was offered, or the
+      // write was refused inside the ledger lock.
+      state = a.blocked.status as "DUPLICATE" | "RECONCILE";
     else if (!entry.ended) {
       if (entry.choice === "deny") state = "DENIED";
       else if (a.stale || (entry.pending && Date.now() > a.expires))
@@ -297,6 +301,10 @@ export class Runs {
           : 0,
       evidence,
       tools: a.log.map((l) => ({ tool: l.tool, refs: [...l.refs] })),
+      ...(a.settlement &&
+      (a.settlement.status !== "NEW" || a.settlement.related.length)
+        ? { settlement: structuredClone(a.settlement) }
+        : {}),
       receipt: row
         ? { id: row.id, amount: row.amount, destination: row.destination }
         : null,

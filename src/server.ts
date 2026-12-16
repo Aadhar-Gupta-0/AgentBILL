@@ -332,7 +332,8 @@ if (import.meta.main) {
     runner: forgeRunner(rt.client, model, rt.baseUrl),
     packer: forgePacker(rt.client, model, rt.baseUrl),
     mode: fixture ? "fixture" : "live",
-    ledger: ".state/desk-ledger.db",
+    // Test-mode payments are kept apart from the live desk's payment memory.
+    ledger: fixture ? ".state/desk-ledger-fixture.db" : ".state/desk-ledger.db",
     baseUrl: rt.baseUrl,
   });
   const app = createApp({ runs });

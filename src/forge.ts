@@ -401,7 +401,9 @@ export async function run(
                     ? "no compiled review exists"
                     : a.receipt()
                       ? "a receipt already exists"
-                      : !isDeepStrictEqual(d.call.args, { ...a.review })
+                      : a.memoryBlock()
+                        ? "payment memory: " + a.memoryBlock()
+                        : !isDeepStrictEqual(d.call.args, { ...a.review })
                         ? "arguments differ from the compiled review"
                         : "";
             if (reason) {

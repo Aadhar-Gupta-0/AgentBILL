@@ -222,7 +222,9 @@ test("vendor notes cannot move a financial control", () => {
   a.db.close();
 });
 
-test("two runs with identical IDs on one ledger keep separate receipt scopes", () => {
+// Before the persistent payment memory, b's own request below was paid too, so
+// one bill held two receipts. Receipt scopes are unchanged; the second debit is not.
+test("two runs with identical IDs on one ledger keep separate receipt scopes, and the same bill is paid once", () => {
   const dir = mkdtempSync(join(tmpdir(), "ab-ledger-"));
   const path = join(dir, "ledger.db");
   const a = new Audit(file("02-mixed"), path),
@@ -234,11 +236,10 @@ test("two runs with identical IDs on one ledger keep separate receipt scopes", (
     const ra = a.post(a.review!);
     assert.equal(b.receipt(), null);
     assert.throws(() => b.post(a.review!), /BLOCKED/);
-    const rb = b.post(b.review!);
-    assert.notEqual(ra.receipt!.id, rb.receipt!.id);
+    assert.throws(() => b.post(b.review!), /DUPLICATE/);
+    assert.equal(b.receipt(), null);
     assert.deepEqual(a.post(a.review!), ra);
-    assert.deepEqual(b.post(b.review!), rb);
-    assert.equal(count(a), 2);
+    assert.equal(count(a), 1);
   } finally {
     a.db.close();
     b.db.close();
