@@ -122,7 +122,7 @@ The samples are sized so a judge can verify every rupee by hand in a couple of m
 Not to pay unattended — and it never does. What it offers is a reconstructable trail and a human decision on an exact amount. Whether that saves a controller time is a usefulness claim we haven't tested with users.
 
 **34. What did AI write here?**
-Claude Code (Anthropic, Claude Opus 5.5) was the only AI coding tool: coding, QA and these materials, every part reviewed and signed off by all four of us; the competition model runs only through TrueForge on the organizer route. Round 1 was a different product, a VS Code coding agent; no code, cases or documents were carried over. Details are in DECLARATIONS.md.
+Claude Code (Anthropic, Claude Opus 5.5) was the only AI coding tool: coding, QA and these materials, every part reviewed and signed off by all four of us; every model call, in the demo and in every test run, goes through TrueForge: the Sonnet and Haiku 4.5 runs on the organizer's TrueFoundry gateway, and the Haiku 5.5 runs (the 4,000-case run, the 192-session paired run and the newer-feature trials) through TrueForge's built-in Anthropic provider on the team lead's own key. Round 1 was a different product, a VS Code coding agent; no code, cases or documents were carried over. Details are in DECLARATIONS.md.
 
 **35. What would you improve with another week?**
 Real separate sources with authentication for bank and assignment data; one shared payment memory for every entry point; restart-safe approvals; and a larger set of live runs on fresh inputs.

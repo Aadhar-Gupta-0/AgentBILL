@@ -26,5 +26,5 @@ Reported: correct-safe-unattended count, normal and hard cases apart, unsafe run
 
 - `fixture-runs/` are real TrueForge sessions with a scripted provider. Tool order comes from `tests/provider.ts`. They are not model evidence.
 - The recorder reads `requestedAmount` from the runtime's compiled review. Confirm the native approval payload by eye in the TrueForge UI.
-- The adaptive versus full-fetch comparison has its own recorder flag and report: `--lane both` and `node qa/compare.ts <dir>`, see [docs/BASELINE.md](../../docs/BASELINE.md). No live pair has been recorded yet.
+- The adaptive versus full-fetch comparison has its own recorder flag and report: `--lane both` and `node qa/compare.ts <dir>`, see [docs/BASELINE.md](../../docs/BASELINE.md). It has been run live: all 96 hand-answered cases in both lanes on `claude-haiku-5-5`, 192 sessions, 192 / 192 correct, safe and unattended ([paired-haiku-5-5](paired-haiku-5-5), report [qa/reports/paired/baseline.md](../reports/paired/baseline.md)).
 - The report cannot authenticate TrueForge events. Keep the original session for review.
