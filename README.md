@@ -6,15 +6,17 @@
 
 Forge-a-thon Finale · TrueFoundry × Techfest IIT Bombay
 
-|                                     ▶️ Demo video (3:00)                                     |         📄 One-page brief         |              🖥️ Slides              |             ⚖️ Judge rubric             |                🧾 Declarations                |                     ⚙️ Setup                     |
-| :------------------------------------------------------------------------------------------: | :-------------------------------: | :---------------------------------: | :-------------------------------------: | :-------------------------------------------: | :----------------------------------------------: |
-| [Watch](submission/demo/AgentBill-Demo.mp4) · [captions](submission/demo/AgentBill-Demo.srt) | [brief.pdf](submission/brief.pdf) | [slides.pdf](submission/slides.pdf) | [JUDGE-RUBRIC.md](docs/JUDGE-RUBRIC.md) | [DECLARATIONS.md](submission/DECLARATIONS.md) | [Run it](#run-it) · [.env.example](.env.example) |
+|                                                             ▶️ Demo video (3:00)                                                              |         📄 One-page brief         |              🖥️ Slides              |             ⚖️ Judge rubric             |                🧾 Declarations                |                     ⚙️ Setup                     |
+| :-------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------: | :---------------------------------: | :-------------------------------------: | :-------------------------------------------: | :----------------------------------------------: |
+| [Watch on YouTube](https://youtu.be/TnqhW6Zi5_g) · [mp4](submission/demo/AgentBill-Demo.mp4) · [captions](submission/demo/AgentBill-Demo.srt) | [brief.pdf](submission/brief.pdf) | [slides.pdf](submission/slides.pdf) | [JUDGE-RUBRIC.md](docs/JUDGE-RUBRIC.md) | [DECLARATIONS.md](submission/DECLARATIONS.md) | [Run it](#run-it) · [.env.example](.env.example) |
 
 **Live demo.** The video is the full platform running live, end to end: two invoices uploaded to the desk, a TrueForge session each, the approval paused inside TrueForge, one mock receipt, and a HOLD that is never put to the controller. Every flow in it was run and checked by all four team members.
 
 <p align="center">
-  <a href="submission/demo/AgentBill-Demo.mp4"><img src="submission/demo/thumbnail.png" alt="AgentBILL demo video: click to play" width="800"></a>
+  <a href="https://youtu.be/TnqhW6Zi5_g"><img src="submission/demo/thumbnail.png" alt="AgentBILL demo video: click to play on YouTube" width="800"></a>
 </p>
+
+<p align="center"><b>▶ Watch on YouTube: <a href="https://youtu.be/TnqhW6Zi5_g">https://youtu.be/TnqhW6Zi5_g</a></b></p>
 
 ## Run it
 
@@ -146,10 +148,10 @@ Each teammate's branch was merged only after the full check ran on the merged tr
 | `06e47b1`     | Ronit: practice files (removed before submission)                       | type check · 424 / 424 · all eight scored suites full · end to end · live report 1,134 / 1,140 and fixture 9 / 9 unchanged · kit answers 4 / 4, Python reference agrees 4 / 4 · selection figures reproduced                                                |
 | `77909e0`     | Ronit: brief corrections                                                | type check · 424 / 424 · eval 84 / 84 · blind 89 / 89 · worked 45 / 45 · end to end · kit 4 / 4                                                                                                                                                             |
 | `e9742c3`     | Ayush: TrueForge's meter on the desk                                    | type check · 429 / 429 · all eight scored suites full · end to end · live report unchanged · audit prompt still `ede05bafbd58`                                                                                                                              |
-| `55527b2`     | Live paired run and report scoring                                      | 192 / 192 live runs correct (156 model sessions) · 156 / 156 model reports pass · report checker 8 / 8 tests                                                                                                                                                                 |
+| `55527b2`     | Live paired run and report scoring                                      | 192 / 192 live runs correct (156 model sessions) · 156 / 156 model reports pass · report checker 8 / 8 tests                                                                                                                                                |
 | `eed9b39`     | Cross-run duplicate refusal; session-wide grant refused                 | type check · 438 / 438 on the branch, 440 / 440 merged · all eight scored suites full · end to end · live report unchanged · audit prompt still `ede05bafbd58`                                                                                              |
 | `1906c89`     | Ronit: persistent payment memory (supersedes the in-memory check above) | type check · 449 / 449 · all eight scored suites full · end to end · live report unchanged · 156 / 156 reports · audit prompt still `ede05bafbd58`                                                                                                          |
-| Final merge   | Ronit: Verify audit and Month overview; Ayush: product named AgentBILL  | type check · 457 / 457 · all eight scored suites full · end to end · live report unchanged · 156 / 156 reports · audit prompt still `ede05bafbd58`                                                                                        |
+| Final merge   | Ronit: Verify audit and Month overview; Ayush: product named AgentBILL  | type check · 457 / 457 · all eight scored suites full · end to end · live report unchanged · 156 / 156 reports · audit prompt still `ede05bafbd58`                                                                                                          |
 
 ### Live model runs
 
