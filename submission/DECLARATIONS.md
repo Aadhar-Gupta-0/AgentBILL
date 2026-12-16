@@ -54,7 +54,9 @@ How this was checked: git blob ids of every branch of the Round 1 repository aga
 
 ## Peer and external material
 
-- Eleven further synthetic cases were checked offline during development. A team member wrote them, separately from the 42 bundled cases. They are **not** in this repository and are **not** counted in any result here, blind or otherwise. No outside material was used (confirmed by the team).
+- A team member built a separate prototype of the same product during development (`agentbill-2026-12-15.zip`). [docs/process/handoff/product/AgentBill-Archive-Review.md](../docs/process/handoff/product/AgentBill-Archive-Review.md) records what was taken from it into this code: per-reference evidence explanations, the two-repair limit, safety tests for stale and contradictory evidence, and a scorer that checks several answer sets. It is team work, not outside material.
+- That prototype also held eleven further synthetic cases, written by the same team member, separately from the 42 bundled cases. They were checked offline during development. They are **not** in this repository and are **not** counted in any result here, blind or otherwise.
+- No outside material was used (confirmed by the team).
 - No code or assistance was exchanged with another finalist team (confirmed by the team).
 
 ## Data and actions
