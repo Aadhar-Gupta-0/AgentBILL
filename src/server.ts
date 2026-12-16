@@ -14,6 +14,7 @@ import type { Model } from "./runs/forge-runner.ts";
 import { randomUUID } from "node:crypto";
 import { recheck, renderMarkdown } from "./recheck.ts";
 import { UPLOAD_LIMIT, parseUpload } from "./runs/recheck.ts";
+import { monthOverview } from "./month-view.ts";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -34,6 +35,7 @@ const HEADERS = {
     "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 const RUN_ID = /^\/api\/runs\/([0-9a-f-]{36})$/;
+const VERIFY = /^\/api\/runs\/([0-9a-f-]{36})\/verify$/;
 // Uploads: invoice JSON, or the CSV template. Browsers label a .csv file
 // text/csv or application/vnd.ms-excel. The content, not the label, decides
 // which it is (src/runs/intake.ts).
@@ -233,6 +235,20 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
           : reply(200, found);
       }
       // ---------------------------------------
+      // ---- Month overview: read-only, computed by code from the month folder ----
+      if (path === "/api/month") {
+        if (req.method !== "GET")
+          return reply(405, { error: "METHOD" }, { Allow: "GET" });
+        return reply(200, monthOverview());
+      }
+      // ---- Verify audit: read-only checks against code that did not compute the result ----
+      const v = VERIFY.exec(path);
+      if (v) {
+        if (req.method !== "GET")
+          return reply(405, { error: "METHOD" }, { Allow: "GET" });
+        const out = o.runs.verify(v[1]);
+        return out ? reply(200, out) : reply(404, { error: "NOT_FOUND" });
+      }
       const m = RUN_ID.exec(path);
       if (m) {
         if (req.method !== "GET")

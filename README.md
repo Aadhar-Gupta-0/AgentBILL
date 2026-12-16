@@ -451,6 +451,14 @@ node qa/recheck.ts --runs qa/recheck/runs --evidence qa/recheck/evidence        
 
 Hand-worked answers for both: [qa/recheck/README.md](qa/recheck/README.md).
 
+## Finale upgrade: payment memory, Verify audit, Month overview
+
+- **Persistent payment memory.** The same bill cannot be paid twice across sessions, restarts or a race. An exact repeat shows **Duplicate payment prevented** with the earlier receipt. Changed evidence needs reconciliation unless the file's own history records the earlier payment, and then only the remaining verified due is proposed, through a fresh approval. Run `npm run ledger:archive` before a judged run.
+- **Verify audit.** A panel on every case re-checks the result against a second implementation written from the policy text, redone arithmetic, every cited field in the file, and the receipt read back from the ledger. A payable result the second implementation does not reproduce is never proposed.
+- **Month overview** (`/month.html`). Agency performance and totals are computed by code from the month's files, with drill-down to the source record.
+
+Details, tests and what is not claimed: [docs/FINALE-UPGRADE.md](docs/FINALE-UPGRADE.md).
+
 ## What ships today, and what does not
 
 Ships: the audit of one invoice end to end, the two-lane controller desk, native approval, the mock ledger, the offline scorer, the recorder and the report; a read-only month-end close with per-agency scorecards and a controller playbook served as a native TrueForge Skill; and a code-only re-check against later evidence.

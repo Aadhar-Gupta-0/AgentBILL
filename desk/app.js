@@ -544,6 +544,39 @@ function trail(s) {
       : h("p.empty", null, s.state === "RUNNING" ? "Waiting for the first step." : "The API reported no tool calls for this run."));
 }
 
+// Verify audit: re-checks this run with code that did not compute it (GET /api/runs/:id/verify).
+// Read-only; the desk only lists what the server returns.
+async function runVerify(l) {
+  const id = l.runId;
+  l.verify = { busy: true, data: null, error: null, for: id };
+  paint();
+  try {
+    const r = await fetch("/api/runs/" + encodeURIComponent(id) + "/verify");
+    if (!r.ok) throw Error("The server answered " + r.status + ".");
+    const data = await r.json();
+    if (l.runId === id) l.verify = { busy: false, data, error: null, for: id };
+  } catch (e) {
+    if (l.runId === id) l.verify = { busy: false, data: null, error: "Verification could not run. " + (e?.message ?? ""), for: id };
+  }
+  paint();
+}
+function verifySection(l, s) {
+  if (!s.projection) return null; // nothing compiled yet
+  const v = l.verify?.for === l.runId ? l.verify : null, d = v?.data;
+  return h("section.verify", { "aria-label": "Verify audit" },
+    h("div.sec-head", null,
+      h("h2", null, "Verify audit", d ? h("span.count", { "data-ok": d.ok }, d.ok ? `${d.checks.length} of ${d.checks.length} checks pass` : `${d.checks.filter((c) => !c.ok).length} check(s) failed`) : null),
+      h("button.btn", { type: "button", "data-k": "verify", disabled: v?.busy, onclick: () => runVerify(l) }, v?.busy ? "Verifying…" : d ? "Verify again" : "Verify audit")),
+    !d && !v?.error && h("p.verify-intro", null, "Re-checks this result with a second implementation written from the policy text, arithmetic redone separately, every cited field looked up in the file and the receipt read back from the ledger. Read-only."),
+    v?.error && h("p.lane-error", { role: "alert" }, icon("alert"), v.error),
+    d && h("ul.verify-list", null, d.checks.map((c) =>
+      h("li.verify-item", { "data-ok": c.ok },
+        h("span.verify-mark", null, icon(c.ok ? "check" : "x")),
+        h("div", null,
+          h("b", null, c.label), " ", h("span.verify-tag", null, c.independent ? "independent" : "production code"),
+          h("p", null, c.detail))))));
+}
+
 function caseView(l) {
   const s = l.snap;
   if (!l.runId) return h("div.single", null, laneCard(l));
@@ -561,7 +594,7 @@ function caseView(l) {
     l.lost && h("p.banner", { role: "status" }, icon("alert"), `Connection lost at ${l.lost}. This is the last verified state and may be out of date. Retrying.`),
     l.phase === "lost" && h("p.banner", { role: "alert", "data-tone": "block" }, icon("alert"), l.error),
     meterLine(s), // present only once the run has ended and TrueForge reported usage
-    hero(s), flow(l, s), ledger(l, s), taxes(s), table(l, s), trail(s),
+    hero(s), verifySection(l, s), flow(l, s), ledger(l, s), taxes(s), table(l, s), trail(s),
     packSection(l, paint), // only on a finished run that questions a fee
   ];
 }

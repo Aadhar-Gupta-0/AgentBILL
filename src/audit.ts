@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { solve, refsOf, early, distinct, type Invoice } from "./policy.ts";
 import { explain, type Explanation } from "./evidence.ts";
 import { z } from "zod";
+import { disagreement } from "./verify.ts";
 
 export const payment = z.strictObject({
   invoice: z.string(),
@@ -120,6 +121,11 @@ export class Audit {
   denied = false;
   // Records that a write was refused because the review no longer holds.
   stale = false;
+  // The rules that compute every figure. Replaceable only in tests, to prove the
+  // independent check below catches a wrong figure.
+  solver: (x: Invoice) => ReturnType<typeof solve> = solve;
+  // Set when the second implementation disagreed with a payable result.
+  verifyFailed = "";
   // Set when the payment memory refused this bill (DUPLICATE or RECONCILE).
   blocked?: Settlement;
   // The memory's answer at the last compile or post, for the desk.
@@ -210,7 +216,7 @@ export class Audit {
           "v2",
           "COLLECT_DEMO",
           "MOCK_4821",
-          solve(this.x),
+          this.solver(this.x),
         ]),
       )
       .digest("hex");
@@ -330,7 +336,17 @@ export class Audit {
       }
       if (keys.length) return missing(keys);
     }
-    const projection = solve(x);
+    const projection = this.solver(x);
+    // A payable result must be reproduced by the second implementation, written
+    // separately from the policy text. If it is not, no amount is proposed.
+    if (projection.action === "REVIEW" && !this.review) {
+      const why = disagreement(x, projection);
+      if (why) {
+        this.verifyFailed = why;
+        this.incomplete = true;
+        return { status: "INCOMPLETE", execution_ceiling: 0 };
+      }
+    }
     this.last = projection;
     this.explanation = explain(x, projection);
     const gap =
@@ -398,12 +414,13 @@ export class Audit {
       const existing = this.receipt();
       if (!existing) {
         if (this.denied) throw Error("BLOCKED");
-        const result = solve(this.x);
+        const result = this.solver(this.x);
         if (
           Date.now() > this.expires ||
           args.digest !== this.hash(args.review_id, this.expires) ||
           result.action !== "REVIEW" ||
-          result.due !== args.amount
+          result.due !== args.amount ||
+          disagreement(this.x, result)
         ) {
           this.stale = true;
           throw Error("STALE");

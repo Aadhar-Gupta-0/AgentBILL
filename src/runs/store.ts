@@ -17,6 +17,7 @@ import type {
 import { digestOf, type LedgerReceipt, type RunRecord } from "../recheck.ts";
 import { readLedger, receiptsOf } from "./recheck.ts";
 import { taxOn } from "../tax.ts";
+import { verifyAudit } from "../verify.ts";
 
 type Entry = {
   id: string;
@@ -270,6 +271,10 @@ export class Runs {
       error = entry.choice ? MESSAGES.noReceipt : MESSAGES.noRequest;
     }
     if (state === "STALE") error = MESSAGES.stale;
+    if (state === "INCOMPLETE" && a.verifyFailed)
+      error =
+        "The independent check disagreed with the computed result, so no amount was proposed. " +
+        a.verifyFailed;
     const open = state === "RUNNING" || state === "PENDING";
     const history = a.observed.has("read_history");
     let evidence: Explanation | null = null;
@@ -318,6 +323,11 @@ export class Runs {
       ...(entry.pack ? { pack: entry.pack.view() } : {}),
       ...(entry.metered ? { metered: { ...entry.metered } } : {}),
     };
+  }
+  /** Verify audit for one run: read-only checks (src/verify.ts). */
+  verify(id: string) {
+    const entry = this.entries.get(id);
+    return entry ? verifyAudit(entry.audit as any) : null;
   }
   /* ---- dispute pack: starts only from a finished run that questions a fee ---- */
   startPack(
