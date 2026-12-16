@@ -272,6 +272,30 @@ test("deny leaves the ledger empty and a later write is blocked", async () => {
   assert.equal(c.audits[0].receipt(), null);
 });
 
+test("a finished run serves TrueForge's meter only when the runner reported one", async () => {
+  const { runner, c } = scripted();
+  const metered = { costUsd: 0.0227, inputTokens: 18_000, outputTokens: 1_200, modelCalls: 5, activeMs: 13_240 };
+  const s = await boot(async (a, e) => ({ ...(await runner(a, e)), metered }));
+  const id = await s.post("01-clean");
+  const pending = await s.until(id, "PENDING");
+  assert.equal("metered" in pending, false); // not while the run is still open
+  c.decide(0, "allow");
+  await s.until(id, "SUBMITTED");
+  await wait(20);
+  const done = await s.snap(id);
+  assert.deepEqual(done.metered, metered);
+  assert.deepEqual(Object.keys(done).sort(), [...DUE_KEYS, "metered"].sort());
+  // A runner that reports nothing keeps the v1 keys: the meter is additive.
+  const plain = scripted();
+  const p = await boot(plain.runner);
+  const pid = await p.post("01-clean");
+  await p.until(pid, "PENDING");
+  plain.c.decide(0, "allow");
+  await p.until(pid, "SUBMITTED");
+  await wait(20);
+  assert.deepEqual(Object.keys(await p.snap(pid)).sort(), DUE_KEYS);
+});
+
 test("numeric acceptance for 37, 38, 40 and 42", async () => {
   const { runner, c } = scripted();
   const s = await boot(runner);

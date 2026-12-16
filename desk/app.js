@@ -6,6 +6,7 @@ import { h, icon, inr, num, signed, regroup, day, reasonOf, factAt, STOPS, BLANK
 import { renderPanel } from "./panel.js";
 import { looksCsv, peekView } from "./peek.js";
 import { packSection } from "./pack.js"; // dispute pack for a finished run (desk/pack.js)
+import { meterLine } from "./meter.js"; // TrueForge's own cost, tokens and time for a finished run
 import { openForm } from "./form.js";
 
 const POLL_MS = 750;
@@ -546,6 +547,7 @@ function caseView(l) {
       statePill(s), modeBadge(s), sessionLink(s), detachBtn),
     l.lost && h("p.banner", { role: "status" }, icon("alert"), `Connection lost at ${l.lost}. This is the last verified state and may be out of date. Retrying.`),
     l.phase === "lost" && h("p.banner", { role: "alert", "data-tone": "block" }, icon("alert"), l.error),
+    meterLine(s), // present only once the run has ended and TrueForge reported usage
     hero(s), flow(l, s), ledger(l, s), taxes(s), table(l, s), trail(s),
     packSection(l, paint), // only on a finished run that questions a fee
   ];
