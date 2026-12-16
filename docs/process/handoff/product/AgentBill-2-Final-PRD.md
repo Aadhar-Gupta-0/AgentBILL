@@ -1,7 +1,7 @@
-# AgentBill 2.0
+# AgentBILL
 ## Final product requirements / Forge-a-thon · 14 December 2026
 
-**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBill investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
+**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBILL investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
 
 ### The decision in four numbers
 

@@ -1,4 +1,4 @@
-# AgentBill 2.0 · six-minute script
+# AgentBILL · six-minute script
 
 Hard stop at 6:00; rehearse to finish at 5:30 and keep the last 30 seconds as buffer. Two people: **Speaker** talks, **Operator** drives the laptop. The live run is the priority; slides are backdrop. Anything in `[[double brackets]]` is a figure the lead fills from a recorded run — if it is still empty on the day, say "we have not measured that" and move on. Never read a number that is not in `qa/reports/`.
 

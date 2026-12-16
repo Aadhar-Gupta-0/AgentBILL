@@ -45,7 +45,7 @@ async function run() {
     data = await got.json();
     history.replaceState(null, "", "#" + made.id);
   } catch (e) {
-    error = e instanceof TypeError ? "Could not reach the AgentBill server. No report was made." : e.message;
+    error = e instanceof TypeError ? "Could not reach the AgentBILL server. No report was made." : e.message;
   }
   busy = false; paint();
 }
@@ -58,7 +58,7 @@ async function restore() {
     const got = await fetch("/api/recheck/" + id, { cache: "no-store" });
     if (got.ok) data = await got.json();
     else error = "The server no longer holds that report. Run the re-check again.";
-  } catch { error = "Could not reach the AgentBill server."; }
+  } catch { error = "Could not reach the AgentBILL server."; }
   paint();
 }
 

@@ -1,4 +1,4 @@
-# AgentBill hand-calculation worksheet
+# AgentBILL hand-calculation worksheet
 
 Rules: [JUDGE-RUBRIC.md](JUDGE-RUBRIC.md). `fee(x) = floor((x × rate + 50) / 100)`.
 

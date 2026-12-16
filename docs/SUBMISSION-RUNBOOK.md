@@ -1,4 +1,4 @@
-# Submission runbook · AgentBill 2.0
+# Submission runbook · AgentBILL
 
 > **Historical.** Written on 15 December; its test counts, line numbers and open items are as of that day. Current figures are in the [README](../README.md).
 
@@ -220,7 +220,7 @@ Nothing in this table may be closed by anyone except the owner named. Twelve ite
    git switch main && git pull --ff-only
    git merge --ff-only ishaan/submission      # or merge the reviewed pull request
    git push origin main
-   git tag -a finale -m "AgentBill 2.0 · Forge-a-thon finale"
+   git tag -a finale -m "AgentBILL · Forge-a-thon finale"
    git push origin finale
    ```
    Tag the commit you will demonstrate. If anything changes after tagging, do not move the tag silently; tell the team and retag deliberately before the freeze.

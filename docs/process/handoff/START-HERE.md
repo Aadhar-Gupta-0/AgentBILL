@@ -1,4 +1,4 @@
-# Start here · AgentBill 2.0 collaborator handoff
+# Start here · AgentBILL collaborator handoff
 
 **15 December 2026 · IIT Bombay Forge-a-thon Finale · Freeze 16 December at 11 AM IST**
 

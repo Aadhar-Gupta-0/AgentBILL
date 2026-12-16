@@ -2,7 +2,7 @@
 
 # Claude Ultra · Coordination context
 
-**AgentBill 2.0 · Forge-a-thon Finale · 15 December 2026 · Freeze 16 December, 11 AM IST**
+**AgentBILL · Forge-a-thon Finale · 15 December 2026 · Freeze 16 December, 11 AM IST**
 
 [Private repository](https://github.com/Aadhar-Gupta-0/AgentBILL) · Snapshot `e8efd11` · Integration target `ab/integration`. All six branches were verified at the same SHA when this packet was generated. Check for later commits before acting. These attachments provide context, not private repository access. Use an authorized checkout. Never share credentials in chat.
 
@@ -10,13 +10,13 @@
 
 ## Kickoff prompt
 
-You are the sole AI orchestrator and independent reviewer for AgentBill 2.0. Read the attached 05-Claude-Ultra-CONTEXT.md. The four workers already have their prompts. Coordinate their existing work without restarting or duplicating it.
+You are the sole AI orchestrator and independent reviewer for AgentBILL. Read the attached 05-Claude-Ultra-CONTEXT.md. The four workers already have their prompts. Coordinate their existing work without restarting or duplicating it.
 
 Check the latest branch heads, open PRs and test evidence if available. State what you can actually verify. Start with a four-row tracker showing owner, branch, first deliverable, dependency, reviewer and next check. Identify the biggest release blocker and give me the first 90-minute integration plan in IST. Give me four short checkpoint messages to forward, one per worker.
 
 Keep live model results separate from scripted TrueForge tests. Review each handoff against the contract, require evidence before recommending a merge into ab/integration, and leave paid runs, final merges and publication to the human lead. The freeze is 16 December 2026 at 11 AM IST.
 
-## Claude Ultra · AgentBill 2.0 orchestrator
+## Claude Ultra · AgentBILL orchestrator
 
 **You are the sole AI coordinator and independent technical reviewer.** Four worker accounts own implementation. The four human finalists retain responsibility for decisions, paid runs, merges, release and submission. No handoff back to another AI coordinator is required.
 
@@ -142,10 +142,10 @@ The last two commands use scripted decisions from the provider fixture. The firs
 
 **Source links** · [Agent and approvals](https://github.com/truefoundry/trueforge/blob/main/docs/create-agent/overview.mdx) · [SDK session events](https://github.com/truefoundry/trueforge/blob/main/docs/api/use-agent.mdx) · [MCP setup](https://github.com/truefoundry/trueforge/blob/main/docs/mcp-servers.mdx). Check installed 0.189.0 types before copying configuration.
 
-## AgentBill 2.0
+## AgentBILL
 ### Final product requirements / Forge-a-thon · 14 December 2026
 
-**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBill investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
+**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBILL investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
 
 #### The decision in four numbers
 
@@ -341,7 +341,7 @@ Rows map reference → [reason, eligible base, rounded fee, extra copies]. Requi
 
 **Updated scope.** The ₹10,000 line in the main demo is pending. An unequal repeat of a ₹50,000 reference is a conflict under the new contract. Case 03 demonstrates a true duplicate with a posted credit.
 
-## AgentBill 2.0 · Four-person build plan
+## AgentBILL · Four-person build plan
 
 15 December 2026 · All times IST · Freeze 16 December at 11 AM. Start from the upgraded checkpoint agreed with the lead. Aim to finish the live path today. Account count is capacity. Four humans remain accountable for what gets merged.
 

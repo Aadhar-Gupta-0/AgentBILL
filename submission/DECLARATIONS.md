@@ -1,4 +1,4 @@
-# Declarations · AgentBill 2.0
+# Declarations · AgentBILL
 
 Items that only the team could know were confirmed by the team on 16 Dec 2026.
 
@@ -41,11 +41,11 @@ Runtime: Node.js 24.15+ (24.x) with built-in `node:sqlite` and `node:test`. Lice
 
 ## Round 1 reuse
 
-The Round 1 submission was **cIAo Forge**, a VS Code coding agent on TrueForge: <https://github.com/ronitpahuja08/ciao-forge>. AgentBill is a different product, built for the finale. This repository starts at commit `1ccb7cf`.
+The Round 1 submission was **cIAo Forge**, a VS Code coding agent on TrueForge: <https://github.com/ronitpahuja08/ciao-forge>. AgentBILL is a different product, built for the finale. This repository starts at commit `1ccb7cf`.
 
 | Carried over from Round 1           | Answer                                                                                                                                                                                                               |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Concept                             | No. Round 1 was a coding assistant (inline edits, diff review in the editor). AgentBill audits commission invoices. The team chose this problem for the finale (team lead's statement).                              |
+| Concept                             | No. Round 1 was a coding assistant (inline edits, diff review in the editor). AgentBILL audits commission invoices. The team chose this problem for the finale (team lead's statement).                              |
 | Code                                | No. No file is identical. 3 of this repository's 4,280 distinct non-trivial lines also appear in Round 1; all three are generic one-liners (a DOM lookup, a sleep helper, one field of the OpenAI streaming format). |
 | Test cases, fixtures, recorded runs | No. The Round 1 repository contains no invoice, commission, ledger or receipt material.                                                                                                                              |
 | Documents                           | No.                                                                                                                                                                                                                  |

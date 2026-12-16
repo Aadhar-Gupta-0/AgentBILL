@@ -1,4 +1,4 @@
-// AgentBill controller desk. Two independent case lanes over the shared interface v1:
+// AgentBILL controller desk. Two independent case lanes over the shared interface v1:
 //   POST /api/runs (raw invoice JSON, or the CSV template) → 202 {id}      GET /api/runs/:id → Snapshot
 // The desk only reads. Approval happens in the native TrueForge session; every amount on
 // screen is a value the API served, never one computed here.
@@ -117,7 +117,7 @@ async function launch(l) {
   } catch {
     server = false;
     if (l.seq !== token) return;
-    l.phase = "ready"; l.error = "Could not reach the AgentBill server. The case was not started.";
+    l.phase = "ready"; l.error = "Could not reach the AgentBILL server. The case was not started.";
     return paint();
   }
   if (l.seq !== token) return;
@@ -255,7 +255,7 @@ function launcher() {
     h("h1.launch-title", null, h("span.h1-line", null, "Did the collections provider "), h("span.h1-line", null, h("span.mark", null, "earn its fee?"))),
     h("header.launch-head", null,
       h("div.launch-copy", null,
-        h("p.launch-lede", null, "Load one success-fee invoice per lane. AgentBill checks every claimed recovery against the assignment register, bank settlements and payment history, then brings any payable amount to you for approval in TrueForge. Payments here are mock only."),
+        h("p.launch-lede", null, "Load one success-fee invoice per lane. AgentBILL checks every claimed recovery against the assignment register, bank settlements and payment history, then brings any payable amount to you for approval in TrueForge. Payments here are mock only."),
         h("ol.hows", { "aria-label": "How an audit runs" },
           how(1, "doc", "It investigates", "The agent picks which records to read."),
           how(2, "sort", "Code calculates", "Every rupee comes from typed rules."),
@@ -291,7 +291,7 @@ function intro() {
   for (const [k, v] of [["width", "24"], ["height", "24"], ["rx", "5"]]) box.setAttribute(k, v);
   tick.setAttribute("d", "M6.5 12.5l3.8 3.8L17.5 8.5"); tick.setAttribute("pathLength", "1");
   svg.append(box, tick);
-  const sheet = h("div.intro", { "aria-hidden": "true" }, svg, h("span", null, "AgentBill"));
+  const sheet = h("div.intro", { "aria-hidden": "true" }, svg, h("span", null, "AgentBILL"));
   const done = () => { sheet.remove(); removeEventListener("keydown", skip); };
   const skip = () => { done(); $("view").classList.add("now"); };
   sheet.addEventListener("click", skip);

@@ -1,4 +1,4 @@
-# AgentBill 2.0 · offline development kit
+# AgentBILL · offline development kit
 
 Use the v2 cases with bank_net. The fixtures are synthetic. Commands run from this directory using Python 3.11+ with no dependencies.
 

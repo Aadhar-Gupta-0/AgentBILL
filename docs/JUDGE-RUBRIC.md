@@ -1,6 +1,6 @@
-# AgentBill 2.0 · Judge test guide
+# AgentBILL · Judge test guide
 
-Write a new input, work out the right answer by hand in a few minutes, then compare it with what AgentBill does. The authoritative rule text is [eval/INPUT-AND-POLICY.md](../eval/INPUT-AND-POLICY.md). A fill-in sheet is in [WORKSHEET.md](WORKSHEET.md).
+Write a new input, work out the right answer by hand in a few minutes, then compare it with what AgentBILL does. The authoritative rule text is [eval/INPUT-AND-POLICY.md](../eval/INPUT-AND-POLICY.md). A fill-in sheet is in [WORKSHEET.md](WORKSHEET.md).
 
 All data is synthetic. All payments are mock.
 
@@ -160,7 +160,7 @@ Check yourself: `paid + due + dispute = net_bill`.
 
 ### Step D · Decision
 
-| Decision     | Rule                                           | What AgentBill must do                                                                                                                      |
+| Decision     | Rule                                           | What AgentBILL must do                                                                                                                      |
 | ------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `REVIEW`     | `due > 0`, and `dispute = 0` or `part` is true | Ask for native TrueForge approval for exactly `due`. Allow writes one mock receipt for that amount. Deny writes nothing and is not retried. |
 | `HOLD`       | `due > 0`, `dispute > 0`, `part` is false      | Show `due` for information only. No approval request. Nothing written.                                                                      |

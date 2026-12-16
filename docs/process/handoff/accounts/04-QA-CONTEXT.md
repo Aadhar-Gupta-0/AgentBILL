@@ -2,7 +2,7 @@
 
 # Worker 4 · Independent evaluation, rehearsal and submission
 
-**AgentBill 2.0 · Forge-a-thon Finale · 15 December 2026 · Freeze 16 December, 11 AM IST**
+**AgentBILL · Forge-a-thon Finale · 15 December 2026 · Freeze 16 December, 11 AM IST**
 
 [Private repository](https://github.com/Aadhar-Gupta-0/AgentBILL) · Snapshot `e8efd11` · Integration target `ab/integration`. All six branches were verified at the same SHA when this packet was generated. Check for later commits before acting. These attachments provide context, not private repository access. Use an authorized checkout. Never share credentials in chat.
 
@@ -107,10 +107,10 @@ The last two commands use scripted decisions from the provider fixture. The firs
 
 **Source links** · [Agent and approvals](https://github.com/truefoundry/trueforge/blob/main/docs/create-agent/overview.mdx) · [SDK session events](https://github.com/truefoundry/trueforge/blob/main/docs/api/use-agent.mdx) · [MCP setup](https://github.com/truefoundry/trueforge/blob/main/docs/mcp-servers.mdx). Check installed 0.189.0 types before copying configuration.
 
-## AgentBill 2.0
+## AgentBILL
 ### Final product requirements / Forge-a-thon · 14 December 2026
 
-**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBill investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
+**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBILL investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
 
 #### The decision in four numbers
 
@@ -318,7 +318,7 @@ The runtime owner adds onEvent?:(event:RunEvent)=>void as argument 6 to run(). P
 
 The evidence owner exports explain(x:Invoice,projection:Projection):Explanation from src/evidence.ts. The server filters explanations against observed evidence before serving. The panel owner exports renderPanel(root,snapshot,ref) from desk/panel.js, where ref is a string or null for totals. The desk owner loads panel.css and owns app state. Examples in team/samples/ are design fixtures only, including partial source arrays. Do not import them into production. npm test includes tests/*.test.ts. For other paths run their specific commands.
 
-## AgentBill 2.0 · Four-person build plan
+## AgentBILL · Four-person build plan
 
 15 December 2026 · All times IST · Freeze 16 December at 11 AM. Start from the upgraded checkpoint agreed with the lead. Aim to finish the live path today. Account count is capacity. Four humans remain accountable for what gets merged.
 

@@ -50,7 +50,7 @@ async function start(l, paint) {
     res = await fetch(api(l), { method: "POST" });
     body = await res.json().catch(() => null);
   } catch {
-    l.pack = { busy: false, error: "Could not reach the AgentBill server. No pack was started." };
+    l.pack = { busy: false, error: "Could not reach the AgentBILL server. No pack was started." };
     return paint();
   }
   l.pack = { busy: false, error: res.status === 202 ? null : (body?.message ?? `The server answered ${res.status}. No pack was started.`) };
@@ -67,7 +67,7 @@ async function answer(l, paint, question, text) {
   try {
     res = await fetch(api(l, "/answer"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: question.id, answer: value }) });
   } catch {
-    l.pack = { busy: false, error: "Could not reach the AgentBill server. Your answer was not sent." };
+    l.pack = { busy: false, error: "Could not reach the AgentBILL server. Your answer was not sent." };
     return paint();
   }
   l.pack = { busy: false, error: res.ok ? null : res.status === 409 ? "That question is no longer open." : `The server answered ${res.status}. Your answer was not sent.` };
