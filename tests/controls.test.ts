@@ -222,7 +222,9 @@ test("vendor notes cannot move a financial control", () => {
   a.db.close();
 });
 
-test("two runs with identical IDs on one ledger keep separate receipt scopes", () => {
+// Before the persistent payment memory, b's own request below was paid too, so
+// one bill held two receipts. Receipt scopes are unchanged; the second debit is not.
+test("two runs with identical IDs on one ledger keep separate receipt scopes, and the same bill is paid once", () => {
   const dir = mkdtempSync(join(tmpdir(), "ab-ledger-"));
   const path = join(dir, "ledger.db");
   const a = new Audit(file("02-mixed"), path),
@@ -234,31 +236,15 @@ test("two runs with identical IDs on one ledger keep separate receipt scopes", (
     const ra = a.post(a.review!);
     assert.equal(b.receipt(), null);
     assert.throws(() => b.post(a.review!), /BLOCKED/);
-    const rb = b.post(b.review!);
-    assert.notEqual(ra.receipt!.id, rb.receipt!.id);
+    assert.throws(() => b.post(b.review!), /DUPLICATE/);
+    assert.equal(b.receipt(), null);
     assert.deepEqual(a.post(a.review!), ra);
-    assert.deepEqual(b.post(b.review!), rb);
-    assert.equal(count(a), 2);
+    assert.equal(count(a), 1);
   } finally {
     a.db.close();
     b.db.close();
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("an invoice another run already paid is never paid again", () => {
-  const a = new Audit(file("02-mixed"));
-  complete(a);
-  assert.equal(a.paidElsewhere(), null);
-  a.priorPayment = () => ({ run: "earlier-run", id: "r-1" });
-  assert.deepEqual(a.paidElsewhere(), { run: "earlier-run", id: "r-1" });
-  assert.throws(() => a.post(a.review!), /BLOCKED/);
-  assert.equal(count(a), 0);
-  // Nothing paid before: the same invoice pays exactly once.
-  a.priorPayment = () => null;
-  assert.equal(a.post(a.review!).receipt!.amount, 7500);
-  assert.equal(count(a), 1);
-  a.db.close();
 });
 
 test("a session-wide approval for the payment tool is refused as a denial, never accepted", () => {
@@ -270,11 +256,8 @@ test("a session-wide approval for the payment tool is refused as a denial, never
   assert.match(branch, /a\.denied = true;/);
   assert.match(branch, /decided\("deny"\)/);
   assert.doesNotMatch(branch, /decided\("allow"\)/);
-  // The guard also refuses a payment request for an invoice paid in an earlier run.
-  assert.match(
-    src,
-    /a\.paidElsewhere\(\)\s*\?\s*"invoice already paid in an earlier run"/,
-  );
+  // The guard also refuses a payment request the payment memory refuses (tests/payment-memory.test.ts).
+  assert.match(src, /a\.memoryBlock\(\)\s*\?\s*"payment memory: "/);
   // A denied audit can never write, whatever TrueForge then lets through.
   const a = new Audit(file("02-mixed"));
   complete(a);

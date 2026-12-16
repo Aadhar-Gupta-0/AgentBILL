@@ -107,12 +107,13 @@ const open: (() => void)[] = [];
 after(() => open.forEach((f) => f()));
 async function boot(
   runner: Runner,
-  extra: { desk?: string; maxActive?: number } = {},
+  extra: { desk?: string; maxActive?: number; ledger?: string } = {},
 ) {
   const runs = new Runs({
     runner,
     mode: "fixture",
     maxActive: extra.maxActive,
+    ledger: extra.ledger,
   });
   const app = createApp({ runs, desk: extra.desk ?? "no-such-desk-dir" });
   await new Promise<void>((r) => app.listen(0, "127.0.0.1", r));
@@ -298,28 +299,25 @@ test("a finished run serves TrueForge's meter only when the runner reported one"
 
 test("the same invoice uploaded twice on one desk is paid once; a different invoice is unaffected", async () => {
   const { runner, c } = scripted();
-  const s = await boot(runner);
+  // A ledger file, as the real desk uses (src/server.ts): the payment memory lives in it.
+  const ledger = join(mkdtempSync(join(tmpdir(), "agentbill-desk-")), "ledger.db");
+  const s = await boot(runner, { ledger });
   const first = await s.post("02-mixed");
   await s.until(first, "PENDING");
   c.decide(0, "allow");
   const paid = await s.until(first, "SUBMITTED");
   assert.equal(paid.receipt?.amount, 7500);
   const again = await s.post("02-mixed");
-  await s.until(again, "PENDING");
-  c.decide(1, "allow");
-  await wait(50);
-  const second = await s.snap(again);
+  // The payment memory refuses the bill at compile time: no approval is ever requested.
+  const second = await s.until(again, "DUPLICATE");
   assert.equal(second.receipt, null, "no second receipt for an invoice already paid");
-  assert.notEqual(second.state, "SUBMITTED");
-  assert.equal(
-    second.error,
-    `This invoice, identical in content, was already paid in an earlier run (receipt ${paid.receipt?.id}). No second payment was made.`,
-  );
-  assert.equal(c.audits[1].paidElsewhere()?.id, paid.receipt?.id);
+  assert.equal(second.settlement?.status, "DUPLICATE");
+  assert.equal(second.settlement?.settled, 7500);
+  assert.equal(second.settlement?.prior.at(-1)?.receipt, paid.receipt?.id);
   // 01-clean has the same invoice ID but different content: it is a different invoice.
   const other = await s.post("01-clean");
   await s.until(other, "PENDING");
-  c.decide(2, "allow");
+  c.decide(c.audits.length - 1, "allow");
   assert.equal((await s.until(other, "SUBMITTED")).receipt?.amount, 5000);
 });
 

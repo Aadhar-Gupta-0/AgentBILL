@@ -110,7 +110,7 @@ Per run we record tool calls, wall time to the approval request with human waiti
 ## Limits
 
 **30. What limitations prevent production deployment?**
-Unauthenticated synthetic evidence in a single file; duplicate control within one desk only; no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; no line cap beyond the 32 KB file limit, and no live run wider than 25 lines.
+Unauthenticated synthetic evidence in a single file; duplicate control per ledger file (desk and command line are separate); no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; no line cap beyond the 32 KB file limit, and no live run wider than 25 lines.
 
 **31. What's broken right now?**
 None open; the three we found are fixed. They were input-handling faults: a stack trace on a malformed file, a non-UTF-8 file not reported as FORMAT, and FORMAT stops without a location. Now a UTF-16 file, a missing key, a duplicate key and a decimal amount each give FORMAT with the location, no session starts and nothing is paid. None of them ever produced a payment.
@@ -125,7 +125,7 @@ Not to pay unattended — and it never does. What it offers is a reconstructable
 Claude Code (Anthropic) was the only AI tool: coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. Round 1 was a different product, a VS Code coding agent; no code, cases or documents were carried over. Details are in DECLARATIONS.md.
 
 **35. What would you improve with another week?**
-Real separate sources with authentication for bank and assignment data; duplicate control across desk processes on the ledger file; restart-safe approvals; and a larger set of live runs on fresh inputs.
+Real separate sources with authentication for bank and assignment data; one shared payment memory for every entry point; restart-safe approvals; and a larger set of live runs on fresh inputs.
 
 **36. If the model route goes down mid-demo?**
 We tell the organizer and show nothing fake. The scripted provider is a test fixture and we won't present it as the judged run.

@@ -24,7 +24,9 @@ export type State =
   | "NO_PAY"
   | "STOP"
   | "INCOMPLETE"
-  | "STALE";
+  | "STALE"
+  | "DUPLICATE"
+  | "RECONCILE";
 export type Snapshot = {
   id: string;
   invoice: string;
@@ -37,6 +39,8 @@ export type Snapshot = {
   ceiling: number | null;
   evidence: Explanation | null;
   tools: { tool: string; refs: string[] }[];
+  /** What the persistent payment memory knew about this bill; absent when nothing matters. */
+  settlement?: import("../audit.ts").Settlement;
   receipt: { id: string; amount: number; destination: string } | null;
   error: string | null;
   // Present only when the upload was the CSV template (absent means JSON):

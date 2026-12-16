@@ -2,7 +2,7 @@
 
 Hard stop at 6:00; rehearse to finish at 5:30 and keep the last 30 seconds as buffer. Two people: **Speaker** talks, **Operator** drives the laptop. The live run is the priority; slides are backdrop. Anything in `[[double brackets]]` is a figure the lead fills from a recorded run — if it is still empty on the day, say "we have not measured that" and move on. Never read a number that is not in `qa/reports/`.
 
-Before the slot: **desk server already started and warm** (`npm run desk`, then wait for the printed URL to load). A cold start takes long enough to miss the opening, so never start it inside the slot. Service running, desk and native TrueForge view open, sample file for the fallback approval ready in a third tab, no terminal showing `.env`.
+Before the slot: **ledger archived** (`npm run ledger:archive`, desk stopped) and **desk server already started and warm** (`npm run desk`, then wait for the printed URL to load). A cold start takes long enough to miss the opening, so never start it inside the slot. Service running, desk and native TrueForge view open, sample file for the fallback approval ready in a third tab, no terminal showing `.env`.
 
 ## 0:00–0:15 · Start both judge inputs (Operator acts, Speaker narrates)
 
@@ -54,7 +54,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 ## 4:10–5:15 · Controls and what we measured (slide 5)
 
-> "Two things on trust. A denial writes nothing. If the agent asks again, our guard refuses it before you see it: in 1,353 denied live runs that happened twice, and both were refused. The same invoice is never paid twice on one desk, and a session-wide approval counts as a denial. A proposal is tied to its run and expires in fifteen minutes; replaying it returns the same receipt, not a second debit.
+> "Two things on trust. A denial writes nothing. If the agent asks again, our guard refuses it before you see it: in 1,353 denied live runs that happened twice, and both were refused. The ledger remembers every paid bill, so the same bill is never paid twice, even after a restart; and a session-wide approval counts as a denial. A proposal is tied to its run and expires in fifteen minutes; replaying it returns the same receipt, not a second debit.
 >
 > On accuracy we want to be exact about what we know. Offline, the policy code matches all 42 reference cases and all 47 blind cases, whose answers were worked out from the written rubric alone and committed before the product ever ran on them. That tests our arithmetic and gates — it is not model accuracy.
 >

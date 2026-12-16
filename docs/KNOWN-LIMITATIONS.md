@@ -26,7 +26,7 @@ Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is
 
 ## Safety boundaries
 
-- **Duplicate control covers one desk.** One receipt per run, and repeating a completed payload returns the same receipt. Across runs, the desk refuses to pay an invoice identical in content to one another run on the same desk already paid (src/audit.ts `paidElsewhere`, src/runs/store.ts). Two desk processes, the command-line run, or a re-typed file with any changed field are not compared.
+- **Duplicate control is per ledger file.** The payment memory (src/audit.ts `memory()`, a `settlements` table written in the same transaction as the receipt, `UNIQUE(obligation, fingerprint)`) remembers paid bills across sessions and restarts. The desk (`.state/desk-ledger.db`), the fixture desk (`.state/desk-ledger-fixture.db`) and the command-line run (`.state/mock-bank.db`) are separate files and do not see each other. A bill re-typed with a different claimed amount is a different obligation; it is flagged as related, not refused. Rehearsal payments persist until `npm run ledger:archive`, so a rehearsal of a judge's file would mark it as already paid.
 - **No restart recovery.** Refreshing the browser during a pending approval works while the process is alive. If the server process dies, the pending approval is lost.
 - **Single-user trust boundary.** Standalone TrueForge is a trusted local service. The local runtime holds the bank connector credential. Connector tokens, `.state` and the local database are inside the trust boundary. This is not production authorization.
 - The proposal digest detects changed arguments. It is not an approval credential.

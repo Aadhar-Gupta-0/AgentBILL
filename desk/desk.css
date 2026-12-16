@@ -47,7 +47,7 @@ html[data-theme="paper"] :focus-visible { outline-color: var(--ink); }
 .tab[data-state="PENDING"] small { color: var(--hi); }
 html[data-theme="paper"] .tab[data-state="PENDING"] small { color: var(--ink); }
 .tab[data-state="HOLD"] small { color: var(--amber); }
-.tab[data-state="STOP"] small, .tab[data-state="INCOMPLETE"] small { color: var(--red); }
+.tab[data-state="STOP"] small, .tab[data-state="INCOMPLETE"] small, .tab[data-state="DUPLICATE"] small, .tab[data-state="RECONCILE"] small { color: var(--red); }
 .tab[data-state="RUNNING"] small { color: var(--blue); }
 /* A working lane shows a travelling bar, never a made-up percentage. */
 .tab[data-live]::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 34%; background: var(--blue); animation: travel 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
@@ -129,7 +129,7 @@ main > section, main > header { padding-inline: 28px; }
 .state[data-state="SUBMITTED"] { color: var(--teal); background: var(--teal-tint); }
 .state[data-state="PENDING"] { color: var(--on-hi); background: var(--hi); }
 .state[data-state="HOLD"] { color: var(--amber); background: var(--amber-tint); }
-.state[data-state="STOP"], .state[data-state="INCOMPLETE"] { color: var(--red); background: var(--red-tint); }
+.state[data-state="STOP"], .state[data-state="INCOMPLETE"], .state[data-state="DUPLICATE"], .state[data-state="RECONCILE"] { color: var(--red); background: var(--red-tint); }
 .state[data-state="RUNNING"] { color: var(--blue); background: var(--blue-tint); }
 .state[data-state="RUNNING"] .ab-icon { fill: currentColor; animation: pulse 1.2s ease-in-out infinite; }
 

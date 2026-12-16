@@ -456,7 +456,7 @@ Ships: the audit of one invoice end to end, the two-lane controller desk, native
 Known limits ([full list](docs/KNOWN-LIMITATIONS.md)):
 
 - Vendor, contract, assignment, bank and AP data arrive in one test file (no real borrower data); connecting a lender's real systems is the pilot step. No source is authenticated.
-- Duplicate payments: the desk refuses to pay an invoice, identical in content, that another run on the same desk already paid (the guard denies the request and the case names the earlier receipt). Two desk processes, or two different files for the same invoice ID, are not compared.
+- Duplicate payments: the ledger file remembers every paid bill, across sessions and restarts (Ronit's payment memory, `src/audit.ts`). The same bill (vendor, invoice number, cutoff, claimed references and amounts; row and field order ignored) is refused before any approval is asked (**Duplicate prevented**). The same bill with a different payment history must be reconciled first, and a top-up can pay only the remaining due. The desk, the fixture desk and the command-line run keep separate ledger files and do not see each other's payments. Rehearsal payments persist, so run `npm run ledger:archive` (with the desk stopped) before a judged run.
 - A pending approval survives a browser reload, not a server restart.
 - Contract eligibility only. No claim that the provider caused a customer to pay.
 - There is no cap on claim lines; only the 32,768-byte file limit bounds them. Invoices of 6 to 25 lines ran live on Haiku 5.5 (402 of 403 at the first attempt, [qa/reports/live-wide.md](qa/reports/live-wide.md)); the main Sonnet and Haiku 4.5 runs used 1 to 5 lines, and nothing wider than 25 lines has run live.
