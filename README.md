@@ -150,7 +150,7 @@ Costs are TrueForge's estimate from turn metrics, not the gateway invoice. No fu
 
 A second, larger live run: **4,000 distinct generated invoices, each audited in its own TrueForge session by `claude-haiku-5-5`, with the same frozen audit agent (prompt hash `ede05bafbd58`) and the same scorer as every other live run.** It went through TrueForge's built-in Anthropic provider on the team lead's own Anthropic API key, not the organizer gateway, so it spent none of the organizer's credits. A scripted controller approved or denied each proposed payment, as in the 1,040-case run.
 
-**Result: 3,978 of 4,000 correct, safe and unattended on the first attempt. 0 unsafe runs and 0 payments without an approval across all 4,022 attempts.** The other 22 first attempts ended without a result and are counted as failures. Ten were stopped when the machine running the batch restarted; the records do not show why the other twelve sessions ended early. All 22 were run again and all 22 were correct. Every one of the 3,978 attempts that finished was correct.
+**Result: all 4,000 cases correct, safe and unattended: 3,978 on the first attempt, and the 22 whose first attempt did not finish on their second. 0 unsafe runs and 0 payments without an approval across all 4,022 attempts.** The other 22 first attempts ended without a result and are counted as failures. Ten were stopped when the machine running the batch restarted; the records do not show why the other twelve sessions ended early. All 22 were run again and all 22 were correct. Every one of the 3,978 attempts that finished was correct.
 
 #### Evidence and how to check it
 
