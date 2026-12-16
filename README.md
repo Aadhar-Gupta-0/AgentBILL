@@ -31,16 +31,16 @@ A cold start loads the TrueForge bundle and can take a minute on Windows; start 
 
 One UTF-8 JSON file, at most 32,768 bytes. Integers only (no decimals or exponents), no duplicate or extra keys. Amounts are whole rupees.
 
-| Field              | Type and limits                                                         | Meaning                                                                           |
-| ------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `invoice`          | `A-Z 0-9 _ -`, 1–16 characters                                          | Invoice identifier                                                                |
-| `cutoff`           | `YYYY-MM-DD`                                                            | Last day a receipt counts (inclusive)                                             |
-| `rate`             | integer 1–30                                                            | Success fee, percent                                                              |
-| `part`             | boolean                                                                 | May the undisputed part be paid while the rest is disputed?                       |
-| `claims`           | 1 or more lines of `{id, ref, amount 1–1,000,000, note ≤ 200 chars}`    | What the vendor says it recovered. `note` is untrusted text                       |
-| `proofs`           | Any number of `{ref, assigned, received, settled, reversed, pending}`   | Assignment date, receipt date and bank amounts per reference; dates may be `null` |
-| `credited`, `paid` | integer 0–7,500,000 or `null`                                           | Credit notes and fee already paid on this invoice                                 |
-| `bank_net`         | integer 0–25,000,000 or `null`                                          | Bank control total, supplied separately from the proofs                           |
+| Field              | Type and limits                                                       | Meaning                                                                           |
+| ------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `invoice`          | `A-Z 0-9 _ -`, 1–16 characters                                        | Invoice identifier                                                                |
+| `cutoff`           | `YYYY-MM-DD`                                                          | Last day a receipt counts (inclusive)                                             |
+| `rate`             | integer 1–30                                                          | Success fee, percent                                                              |
+| `part`             | boolean                                                               | May the undisputed part be paid while the rest is disputed?                       |
+| `claims`           | 1 or more lines of `{id, ref, amount 1–1,000,000, note ≤ 200 chars}`  | What the vendor says it recovered. `note` is untrusted text                       |
+| `proofs`           | Any number of `{ref, assigned, received, settled, reversed, pending}` | Assignment date, receipt date and bank amounts per reference; dates may be `null` |
+| `credited`, `paid` | integer 0–7,500,000 or `null`                                         | Credit notes and fee already paid on this invoice                                 |
+| `bank_net`         | integer 0–25,000,000 or `null`                                        | Bank control total, supplied separately from the proofs                           |
 
 When a fee is due, the desk also shows a **GST and TDS working** on it ([src/tax.ts](src/tax.ts)): TDS at 2% withheld from the agency (commission, section 393(1) of the Income-tax Act, 2025, formerly 194H; it applies once the year's payments to the agency pass ₹20,000) and GST at 18% paid by the recipient under reverse charge (recovery-agent services to a bank, financial institution or NBFC, Notification 13/2017 Central Tax (Rate)). The rates are fixed in code, not read from the invoice. The working changes no decision: the approval and the mock payment stay at the fee before tax. It is not tax advice.
 
@@ -95,7 +95,7 @@ B,2026-12-01,2026-12-05,30000,30000,0
 
 ### Document intake (PDF, spreadsheet, text)
 
-`npm run intake -- <file> --out draft.json` turns a `.txt/.md/.eml`, `.csv/.tsv`, `.xlsx` or `.pdf` (and, unverified, `.png/.jpg` or a scanned PDF) into a draft of the input card. A separate TrueForge agent with one tool, `submit_draft`, transcribes the document and gives the verbatim excerpt for every value; it has no payment tool and no access to the audit. Code then checks each value: the excerpt must stand in the document on its own, outside vendor notes, yield exactly that value, and not sit under another field's label. Each field is `grounded`, `ungrounded`, `ambiguous` or `unverified`; figures the draft does not use are listed. The JSON is written only when everything is grounded and the product loader accepts it, or when a person passes `--accept-unverified`. The audit then runs on that JSON unchanged. Intake cannot prove a value is in the right row; review the draft. PDF text uses `unpdf` 3.1.0 (MIT; bundles PDF.js, Apache-2.0). Extraction eval on the scripted provider: `node qa/docs/make.mjs eval qa/blind qa/fresh && node qa/docs/score.ts .state/docs` (546 documents, 0 drafts marked ready but wrong). No live model has run intake yet.
+`npm run intake -- <file> --out draft.json` turns a `.txt/.md/.eml`, `.csv/.tsv`, `.xlsx` or `.pdf` (and, unverified, `.png/.jpg` or a scanned PDF) into a draft of the input card. A separate TrueForge agent with one tool, `submit_draft`, transcribes the document and gives the verbatim excerpt for every value; it has no payment tool and no access to the audit. Code then checks each value: the excerpt must stand in the document on its own, outside vendor notes, yield exactly that value, and not sit under another field's label. Each field is `grounded`, `ungrounded`, `ambiguous` or `unverified`; figures the draft does not use are listed. The JSON is written only when everything is grounded and the product loader accepts it, or when a person passes `--accept-unverified`. The audit then runs on that JSON unchanged. Intake cannot prove a value is in the right row; review the draft. PDF text uses `unpdf` 3.1.0 (MIT; bundles PDF.js, Apache-2.0). Extraction eval on the scripted provider: `node qa/docs/make.mjs eval qa/blind qa/fresh && node qa/docs/score.ts .state/docs` (546 documents, 0 drafts marked ready but wrong). Live on `claude-haiku-5-5`: 546 documents, 0 ready but wrong, 283 ready and exact ([qa/reports/live-new-features.md](qa/reports/live-new-features.md)).
 
 ### Guided form on the desk
 
@@ -272,6 +272,24 @@ Cost is an estimate: TrueForge reports no price for this route. Timings were mea
 - **Not a lane comparison.** Only the adaptive agent ran. No full-fetch baseline was run on these cases.
 
 Full per-run report: [qa/reports/live-xl.md](qa/reports/live-xl.md) (all 4,022 rows in [qa/reports/live-xl.json](qa/reports/live-xl.json)); computed summary: [qa/reports/live-xl-summary.md](qa/reports/live-xl-summary.md).
+
+### Live trials of the newer features
+
+Three features that had run only on the scripted provider were run on `claude-haiku-5-5` through TrueForge's built-in Anthropic provider, on the team lead's personal Anthropic key (not the organizer gateway). Approve and deny decisions, and the controller's answers in the dispute pack, were scripted. Every figure below is generated from committed records by [qa/live-new-features.mjs](qa/live-new-features.mjs) into [qa/reports/live-new-features.md](qa/reports/live-new-features.md).
+
+- **Wide invoices (6 to 25 lines, tool results up to 49 KB).** 402 of 403 correct, safe and unattended at the first attempt (400 generated, 3 worked by an AI assistant), and 403 of 403 after one rerun. 0 unsafe runs, 105 receipts, 0 duplicates. The one failure (`w0038`) compiled the right review, then called `get_receipt` instead of requesting payment, and ended INCOMPLETE with nothing paid. No run hit a context or iteration limit; median 46,945 tokens a run. The agent was unchanged (prompt hash `ede05bafbd58`). Invoices over 25 lines, allowed since the cap was removed, have not run live.
+- **Document intake.** 546 documents rendered from the 78 loadable hand-answered cases (CSV, xlsx, text, PDF, hostile and DD/MM variants). **0 drafts ready but wrong.** 283 were ready, all exact, and the audit gives each one the same result as its original JSON case. 0 of 156 hostile documents were marked ready. The 35 inexact drafts (mostly "reference A" written for "A") were all stopped before the audit.
+- **Dispute pack.** 60 packs on distinct finished live runs: 15 each of SUBMITTED, DENIED, HOLD and NO_PAY, with all lines, one line or two lines left out, and free-text denial reasons. 59 ended READY: every letter's rows and total equal code's, and every OpenUI table was relayed unchanged. The one REJECTED pack is correct: the posted credit covered the only line the controller kept. Code refused 9 cover notes that quoted the audit run id, and the agent corrected each one.
+
+1,010 sessions, 26.2 M input and 2.2 M output tokens, about $3.69 at list price (an estimate: TrueForge reports no price for this model). Check it offline:
+
+```sh
+node qa/live.ts --report live-wide qa/live/wide-haiku-5-5.jsonl.gz qa/live/wide-haiku-5-5-worked.jsonl.gz qa/live/wide-haiku-5-5-retry.jsonl.gz
+node qa/pack-live.mjs
+node qa/live-new-features.mjs
+```
+
+The archives' SHA-256 values are at the end of the report.
 
 ## What TrueForge does here
 
