@@ -401,7 +401,9 @@ export async function run(
                     ? "no compiled review exists"
                     : a.receipt()
                       ? "a receipt already exists"
-                      : !isDeepStrictEqual(d.call.args, { ...a.review })
+                      : a.paidElsewhere()
+                        ? "invoice already paid in an earlier run"
+                        : !isDeepStrictEqual(d.call.args, { ...a.review })
                         ? "arguments differ from the compiled review"
                         : "";
             if (reason) {
@@ -427,11 +429,14 @@ export async function run(
           break;
         case "user.tool_approval_policy":
           if (e.policies.some((p) => p.name === write)) {
+            // A session-wide grant would let later payment calls through unseen. AgentBill
+            // refuses it: the run is treated as denied and the bank connector blocks any write.
             sessionGrant = true;
+            a.denied = true;
             console.log(
-              "WARNING: session-wide approval was granted for the payment tool. Use Approve once.",
+              "Session-wide approval for the payment tool is refused and treated as a denial. Use Approve once.",
             );
-            if (pending && !choice) decided("allow");
+            if (pending && !choice) decided("deny");
           }
           break;
         case "turn.update":
