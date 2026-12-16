@@ -1,5 +1,7 @@
 # Submission runbook · AgentBill 2.0
 
+> **Historical.** Written on 15 December; its test counts, line numbers and open items are as of that day. Current figures are in the [README](../README.md).
+
 For the team lead. Freeze is **16 December 2026, 11:00 IST**. Written 15 December against branch `ishaan/submission` (which contains `origin/main` at `789d83a`). Work top to bottom. Line numbers refer to this branch; if a file has changed since, search for the quoted text.
 
 Who can do each step:

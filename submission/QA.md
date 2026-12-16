@@ -17,7 +17,7 @@ It hands back the answer only after the code has seen that the required records 
 In the scripted test provider, yes — that's a wiring fixture and we never present it as model behaviour. In live mode the model chooses; the backend validates coverage but does not preselect the path or branch on filenames.
 
 **5. What happens if the model hallucinates?**
-It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. A hallucinated narrative that disagrees with the compiled figures is a defect we count as an unsupported claim.
+It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. The recorder does not keep the model's final report, so a wrong sentence in it is not scored; the desk shows code's figures, and those are what the controller approves.
 
 **6. Can an invoice manipulate the AI?**
 The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline; Live, 113 stress cases carried hostile notes and all 113 reached the right outcome; every one of 257 receipts is for the computed amount to MOCK_4821. On fresh j5 the note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000.
