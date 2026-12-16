@@ -54,7 +54,7 @@ Yes. Zero means verified none; null means unknown. Unknown credits or payments s
 ## Safety
 
 **16. How do you prevent double payment?**
-Within a run: one proposal, bound by a digest to the run, the input and the result; replaying it returns the same receipt, and the ledger keys on the run. Across runs we do **not** prevent it — a fresh upload is a fresh scope. The `paid` field is how prior payment is supposed to arrive. That's a stated limitation.
+Within a run: one proposal, bound by a digest to the run, the input and the result; replaying it returns the same receipt, and the ledger keys on the run. Across runs on the same desk, the guard refuses to pay an invoice, identical in content, that another run already paid, and the case names the earlier receipt (`src/audit.ts` `paidElsewhere`, `src/runs/store.ts`). Two desk processes, the command-line run, or a re-typed file with any field changed are not compared; the `paid` field is how payment made outside the desk arrives. That's a stated limitation.
 
 **17. What if someone edits the amount in the approval?**
 The connector compares the submitted payload to the frozen review and rejects any difference. A digest also detects a changed input after review — that's STALE, no debit.

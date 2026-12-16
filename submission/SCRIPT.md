@@ -62,7 +62,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 ## 5:15–6:00 · Scope, limits, close (slide 6)
 
-> "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. Duplicate protection is per run, not across runs. We check contract eligibility; we make no claim the vendor caused anyone to pay.
+> "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. Duplicate protection covers one desk: the same invoice can't be paid twice there, but two desks aren't compared. We check contract eligibility; we make no claim the vendor caused anyone to pay.
 >
 > [If under 5:30] It also goes wider. One command closes a whole month: a TrueForge schedule starts a read-only agent, every invoice gets its own sub-agent, and code scores each agency CLEAN, WATCH or ESCALATE. Nothing in that path can pay.
 >
