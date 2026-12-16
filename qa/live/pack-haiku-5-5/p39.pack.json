@@ -1,0 +1,94 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run .state\\pack-src\\xl-haiku-5-5-1009.json (live, anthropic/claude-haiku-5-5)",
+  "input": "qa\\stress-xl\\cases\\s1009.json",
+  "inputSha256": "f75120a52742e7ddc6d613f359b30f20b031278abb13c73e77c57a0ee0da0bf6",
+  "runState": "HOLD",
+  "dispute": 23049,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-cd9ea285"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-cd9ea285"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 6831
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Invoice S1009 (run 01m9xv44a7ydjhjfab5a9rvvcb) has three questioned references. Which should the dispute letter include?\n- ACC-44: LATE (questioned fee 27)\n- M1: REVERSED (questioned fee 20000)\n- R-9: REPEAT + FULL (questioned fee 3022)\n\nChoose \"Include all\", or name the references to leave out.",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out ACC-44",
+          "Leave out M1",
+          "Leave out R-9"
+        ],
+        "answer": "Leave out R-9"
+      }
+    ],
+    "selected": [
+      "ACC-44",
+      "M1"
+    ],
+    "omitted": [
+      "R-9"
+    ],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "ACC-44",
+        "reason": "LATE",
+        "questioned": 27
+      },
+      {
+        "ref": "M1",
+        "reason": "REVERSED",
+        "questioned": 20000
+      }
+    ],
+    "total": 20027,
+    "tone": "neutral",
+    "letter": "# Fee dispute: invoice S1009\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S1009\n\nWe have reviewed the invoice named above against the assignment register and bank evidence. The fees listed below are questioned.\n\nWe are writing about invoice S1009 from COLLECT_DEMO following our audit of the collections success-fee billing. The enclosed table lists the references we dispute, with the reason for each. Please review these items and respond before any payment is released on this invoice.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| ACC-44 | LATE: the bank received the money after the contract cutoff | 27 |\n| M1 | REVERSED: the bank reversed the settlement | 20000 |\n| **Total disputed** | | **20027** |\n\n## How each figure was computed\n\n- ACC-44: Attempt 2026-07-09 is after cutoff 2026-07-07, so nothing is eligible. Cash 333 − 0 = 333. Eligible 0 × 8% rounded = 0. Billed 27 across 1 line(s).\n- M1: Attempt is inside 2026-03-06 to 2026-07-07 but all settled money was reversed. Cash 250000 − 250000 = 0. Eligible 0 × 8% rounded = 0. Billed 20000 across 1 line(s).\n\nPlease send a corrected invoice or the evidence that supports the questioned fees.\n\nPrepared with AgentBill from audit run 01m9xv44a7ydjhjfab5a9rvvcb. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y69vp99e75rqg68qm05nnf",
+    "sessionUrl": "http://127.0.0.1:34354/sessions/01m9y69vp99e75rqg68qm05nnf",
+    "turnId": "01m9y69vq50x7z923h8c90pe4y",
+    "usage": {
+      "modelCalls": 4,
+      "inputTokens": 23970,
+      "outputTokens": 910,
+      "reasoningTokens": 161,
+      "cacheReadTokens": 11458,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

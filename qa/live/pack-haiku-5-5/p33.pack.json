@@ -1,0 +1,98 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run .state\\pack-src\\xl-haiku-5-5-3781.json (live, anthropic/claude-haiku-5-5)",
+  "input": "qa\\stress-xl\\cases\\s3781.json",
+  "inputSha256": "71f1949c23627911a9b42d38c933445f7926973088af34596b6a29f0850b2eee",
+  "runState": "HOLD",
+  "dispute": 953,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-ce20b6f6"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-ce20b6f6"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 7316
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Invoice S3781 (audit run 01m9y0s32njz22ftbj33hdf5rk) has three questioned references. Which should the dispute letter include?\n- B: REPEAT + LATE, 686 questioned\n- B10: PENDING, 200 questioned\n- M1: EARLY, 67 questioned",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out B",
+          "Leave out B10",
+          "Leave out M1"
+        ],
+        "answer": "Include all questioned lines (Recommended)"
+      }
+    ],
+    "selected": [
+      "B",
+      "B10",
+      "M1"
+    ],
+    "omitted": [],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "B",
+        "reason": "REPEAT + LATE",
+        "questioned": 686
+      },
+      {
+        "ref": "B10",
+        "reason": "PENDING",
+        "questioned": 200
+      },
+      {
+        "ref": "M1",
+        "reason": "EARLY",
+        "questioned": 67
+      }
+    ],
+    "total": 953,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice S3781\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S3781\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe have reviewed collections success-fee invoice S3781 and dispute the questioned fees on references B, B10 and M1. Reference B was billed after the eligibility cutoff, reference B10 has nothing settled yet, and reference M1 was billed before its assignment date. Please review the table below and confirm the corrected position.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| B | REPEAT + LATE: the bank received the money after the contract cutoff, and it was billed on more than one line | 686 |\n| B10 | PENDING: the bank has not settled the money | 200 |\n| M1 | EARLY: the bank received the money before the account was assigned | 67 |\n| **Total disputed** | | **953** |\n\n## How each figure was computed\n\n- B: Attempt 2026-07-22 is after cutoff 2026-07-20, so nothing is eligible. Cash 1716 − 0 = 1716. Eligible 0 × 20% rounded = 0. Billed 686 across 2 line(s).\n- B10: Attempt is inside 2026-02-26 to 2026-07-20 but nothing has settled and 1000 is pending. Cash 0 − 0 = 0. Eligible 0 × 20% rounded = 0. Billed 200 across 1 line(s).\n- M1: Attempt 2026-05-15 precedes assignment 2026-05-18, so nothing is eligible. Cash 333 − 0 = 333. Eligible 0 × 20% rounded = 0. Billed 67 across 1 line(s).\n- Billed commission: Fee per line at 20% rounded half up: 6667 + 343 + 343 + 200 + 67 = 7620\n- Earned commission: Eligible base × 20% rounded half up per reference: 0 + 0 + 6667 + 0 = 6667\n- Posted credit: Billed 7620 − posted credit 0 = net bill 7620\n- Discrepancy: max(0, net bill 7620 − earned 6667) = 953. Questioned fees 953 − invoice-level credit 0, floored at zero.\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9y0s32njz22ftbj33hdf5rk. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y685ct43snpafcqh83b603",
+    "sessionUrl": "http://127.0.0.1:36808/sessions/01m9y685ct43snpafcqh83b603",
+    "turnId": "01m9y685dmdde1j07c5p2gdnrd",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 28688,
+      "outputTokens": 883,
+      "reasoningTokens": 127,
+      "cacheReadTokens": 16267,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

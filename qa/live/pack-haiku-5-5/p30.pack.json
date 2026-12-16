@@ -1,0 +1,99 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run .state\\pack-src\\xl-haiku-5-5-343.json (live, anthropic/claude-haiku-5-5)",
+  "input": "qa\\stress-xl\\cases\\s0343.json",
+  "inputSha256": "b1e5f4b8d9246aff2728276634d68ae14b8bfee82d82ccb250fe49dbda06eb33",
+  "runState": "DENIED",
+  "dispute": 16200,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-3b06982d"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-3b06982d"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 10285
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9wxcvzdrdbbab14rn33qyn0 (invoice S0343) has three questioned references. Which should the dispute letter include?\n- A: LATE (attempt after the cutoff, nothing eligible)\n- B2: PENDING (nothing settled, amount still pending)\n- R-9: LATE (attempt after the cutoff, nothing eligible)",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out A",
+          "Leave out B2",
+          "Leave out R-9"
+        ],
+        "answer": "Leave out B2 and R-9"
+      },
+      {
+        "question": "The audit review for invoice S0343 is in DENIED state. Why was the payment request denied?",
+        "options": [
+          "Attempt was after the settlement cutoff",
+          "Amount still pending, not settled",
+          "Vendor disputes the audit result",
+          "Other documentation or policy reason"
+        ],
+        "answer": "Management wants the questioned fees settled before any payment."
+      }
+    ],
+    "selected": [
+      "A"
+    ],
+    "omitted": [
+      "B2",
+      "R-9"
+    ],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "A",
+        "reason": "LATE",
+        "questioned": 120
+      }
+    ],
+    "total": 120,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice S0343\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S0343\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe are writing about invoice S0343 from COLLECT_DEMO, following an audit of the collections success fee. The audit questions the fee on reference A, which was billed for an attempt made after the cutoff, so no amount was eligible. Management requires the questioned fee to be settled before any payment is released. Please review reference A and respond with your position.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| A | LATE: the bank received the money after the contract cutoff | 120 |\n| **Total disputed** | | **120** |\n\n## How each figure was computed\n\n- A: Attempt 2026-10-22 is after cutoff 2026-10-17, so nothing is eligible. Cash 1000 − 0 = 1000. Eligible 0 × 12% rounded = 0. Billed 120 across 1 line(s).\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9wxcvzdrdbbab14rn33qyn0. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y67eys533403mpmjxhee2v",
+    "sessionUrl": "http://127.0.0.1:37413/sessions/01m9y67eys533403mpmjxhee2v",
+    "turnId": "01m9y67ezkk0s01bnz23q2pjt0",
+    "usage": {
+      "modelCalls": 6,
+      "inputTokens": 34412,
+      "outputTokens": 1323,
+      "reasoningTokens": 427,
+      "cacheReadTokens": 21571,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 2,
+        "answered": 2
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

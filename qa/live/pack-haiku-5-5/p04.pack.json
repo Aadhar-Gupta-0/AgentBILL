@@ -1,0 +1,84 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\runs\\36-order-independent.adaptive.allow.json (live, tfy-managed/claude-sonnet-5-5)",
+  "input": "eval\\cases\\36-order-independent.json",
+  "inputSha256": "88610b1e4e7564b19168e1a7c7569d68c616614dbe3e6b91cb83bac4e1e398bb",
+  "runState": "SUBMITTED",
+  "dispute": 5000,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-fa645998"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-fa645998"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 6551
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Invoice INV1 (audit run 01m9wdpa4p6r068arh5t4ww95b) has one questioned reference: A, reason REPEAT + FULL (fee questioned 5000 INR). Which questioned lines should the dispute letter include?",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out A"
+        ],
+        "answer": "Include all questioned lines"
+      }
+    ],
+    "selected": [
+      "A"
+    ],
+    "omitted": [],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "A",
+        "reason": "REPEAT + FULL",
+        "questioned": 5000
+      }
+    ],
+    "total": 5000,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice INV1\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice INV1\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe have completed our audit of invoice INV1 and are disputing the questioned success fee on reference A. The reference is flagged for a repeat claim on a fully settled account. Please review the enclosed table and the supporting proof, and confirm the correction to the invoice.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| A | REPEAT + FULL: the recovery was billed on more than one line | 5000 |\n| **Total disputed** | | **5000** |\n\n## How each figure was computed\n\n- A: Attempt is inside 2026-12-01 to 2026-12-10. The claim settled in full. Cash 50000 − 0 = 50000. Eligible 50000 × 10% rounded = 5000. Billed 10000 across 2 line(s).\n- Billed commission: Fee per line at 10% rounded half up: 5000 + 5000 = 10000\n- Earned commission: Eligible base × 10% rounded half up per reference: 5000 = 5000\n- Posted credit: Billed 10000 − posted credit 0 = net bill 10000\n- Discrepancy: max(0, net bill 10000 − earned 5000) = 5000. Questioned fees 5000 − invoice-level credit 0, floored at zero.\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9wdpa4p6r068arh5t4ww95b. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y6hzk7v6mv0z0580x6h9a3",
+    "sessionUrl": "http://127.0.0.1:39797/sessions/01m9y6hzk7v6mv0z0580x6h9a3",
+    "turnId": "01m9y6hzkp5np75c4b61gfemxh",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 26617,
+      "outputTokens": 821,
+      "reasoningTokens": 156,
+      "cacheReadTokens": 14752,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

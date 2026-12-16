@@ -1,0 +1,107 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\stress-haiku-4-5\\s0276.adaptive.allow.json (live, tfy-managed/claude-haiku-4-5-20251001)",
+  "input": "qa\\stress\\cases\\s0276.json",
+  "inputSha256": "c67d23521bf7644d322fb536f7a433fc36b88bc3ef28ad3c7de59fa260bc699c",
+  "runState": "HOLD",
+  "dispute": 116716,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-4869c8f5"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-4869c8f5"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-4869c8f5"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 10285
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9wchzj5w837vw36zsb2mp2z (invoice S0276, vendor COLLECT_DEMO) has three questioned references. Which should the dispute letter include?\n- B10: REPEAT + PARTIAL (fee questioned 11716)\n- M1: PENDING (fee questioned 100000)\n- R-9: REVERSED (fee questioned 5000)",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out B10",
+          "Leave out M1",
+          "Leave out R-9"
+        ],
+        "answer": "Include all questioned lines (Recommended)"
+      }
+    ],
+    "selected": [
+      "B10",
+      "M1",
+      "R-9"
+    ],
+    "omitted": [],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "B10",
+        "reason": "REPEAT + PARTIAL",
+        "questioned": 11716
+      },
+      {
+        "ref": "M1",
+        "reason": "PENDING",
+        "questioned": 100000
+      },
+      {
+        "ref": "R-9",
+        "reason": "REVERSED",
+        "questioned": 5000
+      }
+    ],
+    "total": 116716,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice S0276\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S0276\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe are writing about invoice S0276 from COLLECT_DEMO. The audit questions the fees on three references, B10, M1 and R-9, for the reasons shown in the table below. Please review each reference against our audit findings and respond before any payment is released.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| B10 | REPEAT + PARTIAL: the bank settled less than the amount claimed, and it was billed on more than one line | 11716 |\n| M1 | PENDING: the bank has not settled the money | 100000 |\n| R-9 | REVERSED: the bank reversed the settlement | 5000 |\n| **Total disputed** | | **116716** |\n\n## How each figure was computed\n\n- B10: Attempt is inside 2026-02-02 to 2026-02-26. Net settlement is below the claim. Cash 84000 − 33163 = 50837. Eligible 50837 × 10% rounded = 5084. Billed 16800 across 2 line(s).\n- M1: Attempt is inside 2026-01-27 to 2026-02-26 but nothing has settled and 1000000 is pending. Cash 0 − 0 = 0. Eligible 0 × 10% rounded = 0. Billed 100000 across 1 line(s).\n- R-9: Attempt is inside 2026-02-03 to 2026-02-26 but all settled money was reversed. Cash 47677 − 47677 = 0. Eligible 0 × 10% rounded = 0. Billed 5000 across 1 line(s).\n- Billed commission: Fee per line at 10% rounded half up: 25000 + 5000 + 8400 + 8400 + 100000 = 146800\n- Earned commission: Eligible base × 10% rounded half up per reference: 5084 + 25000 + 0 + 0 = 30084\n- Posted credit: Billed 146800 − posted credit 0 = net bill 146800\n- Discrepancy: max(0, net bill 146800 − earned 30084) = 116716. Questioned fees 116716 − invoice-level credit 0, floored at zero.\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9wchzj5w837vw36zsb2mp2z. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [
+      {
+        "code": "FIGURE_NOT_IN_REVIEW",
+        "message": "cover_note contains a figure that is not in the compiled review: 837, 36. Remove it."
+      }
+    ],
+    "warnings": [],
+    "sessionId": "01m9y68y935a83erhd2sacjj5y",
+    "sessionUrl": "http://127.0.0.1:31623/sessions/01m9y68y935a83erhd2sacjj5y",
+    "turnId": "01m9y68y9t0et5p721ja14jahm",
+    "usage": {
+      "modelCalls": 6,
+      "inputTokens": 34799,
+      "outputTokens": 1301,
+      "reasoningTokens": 313,
+      "cacheReadTokens": 21834,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run .state\\pack-src\\xl-haiku-5-5-1771.json (live, anthropic/claude-haiku-5-5)",
+  "input": "qa\\stress-xl\\cases\\s1771.json",
+  "inputSha256": "25ebc037c0be9b21c3c635f3e3484f0a3ffa8fcc17ac51b83905f04da0874d76",
+  "runState": "NO_PAY",
+  "dispute": 295,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-6fbc6cf4"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-6fbc6cf4"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 7963
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Invoice S1771 (COLLECT_DEMO) has three questioned references. Which should the dispute letter include? ACC-44 (REVERSED, fee questioned 10), B10 (REVERSED, fee questioned 333), M2 (PENDING, fee questioned 333).",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out ACC-44",
+          "Leave out B10",
+          "Leave out M2"
+        ],
+        "answer": "Leave out ACC-44"
+      }
+    ],
+    "selected": [
+      "B10",
+      "M2"
+    ],
+    "omitted": [
+      "ACC-44"
+    ],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "B10",
+        "reason": "REVERSED",
+        "questioned": 333
+      },
+      {
+        "ref": "M2",
+        "reason": "PENDING",
+        "questioned": 333
+      },
+      {
+        "ref": "(invoice)",
+        "reason": "CREDIT",
+        "questioned": -381
+      }
+    ],
+    "total": 285,
+    "tone": "neutral",
+    "letter": "# Fee dispute: invoice S1771\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S1771\n\nWe have reviewed the invoice named above against the assignment register and bank evidence. The fees listed below are questioned.\n\nWe enclose our dispute of invoice S1771 for the collections success fees. The audit questioned fees on references B10 (reversed, because the settled money was fully reversed) and M2 (pending, because nothing has settled yet). Please review these references against the audit proofs and confirm the position before we proceed further.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| B10 | REVERSED: the bank reversed the settlement | 333 |\n| M2 | PENDING: the bank has not settled the money | 333 |\n| Invoice level | Credit already posted | -381 |\n| **Total disputed** | | **285** |\n\n## How each figure was computed\n\n- B10: Attempt is inside 2026-06-23 to 2026-10-31 but all settled money was reversed. Cash 939 − 939 = 0. Eligible 0 × 1% rounded = 0. Billed 333 across 1 line(s).\n- M2: Attempt is inside 2026-04-11 to 2026-10-31 but nothing has settled and 33333 is pending. Cash 0 − 0 = 0. Eligible 0 × 1% rounded = 0. Billed 333 across 1 line(s).\n\nPlease send a corrected invoice or the evidence that supports the questioned fees.\n\nPrepared with AgentBill from audit run 01m9wyxb836dnv2tj6ggrr5h7v. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y6edyte397km9ahyr92ep5",
+    "sessionUrl": "http://127.0.0.1:31485/sessions/01m9y6edyte397km9ahyr92ep5",
+    "turnId": "01m9y6edzw4901ekwh3b94r634",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 28635,
+      "outputTokens": 922,
+      "reasoningTokens": 182,
+      "cacheReadTokens": 16203,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

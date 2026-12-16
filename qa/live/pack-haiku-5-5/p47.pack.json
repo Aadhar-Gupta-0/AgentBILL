@@ -1,0 +1,91 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\stress-haiku-4-5\\s0970.adaptive.allow.json (live, tfy-managed/claude-haiku-4-5-20251001)",
+  "input": "qa\\stress\\cases\\s0970.json",
+  "inputSha256": "12210195769c2c34264b2ff9e34f2bca9569cf07866a7553daf56b0b44e02eee",
+  "runState": "NO_PAY",
+  "dispute": 4360,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-4e67df22"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-4e67df22"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 7944
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9wdbaevy0xw2st2xa4jem2t (invoice S0970, vendor COLLECT_DEMO) has two questioned references. Which should the dispute letter include? C: REVERSED (fee questioned 4260), all settled money was reversed. T3: EARLY (fee questioned 100), the attempt came before the assignment date.",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out C",
+          "Leave out T3"
+        ],
+        "answer": "Include all questioned lines (Recommended)"
+      }
+    ],
+    "selected": [
+      "C",
+      "T3"
+    ],
+    "omitted": [],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "C",
+        "reason": "REVERSED",
+        "questioned": 4260
+      },
+      {
+        "ref": "T3",
+        "reason": "EARLY",
+        "questioned": 100
+      }
+    ],
+    "total": 4360,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice S0970\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S0970\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe have completed the audit of collections success-fee invoice S0970 from COLLECT_DEMO and are disputing the fees listed below. Reference C was reversed in full, so no eligible collection exists for the fee billed. Reference T3 was attempted before the assignment date, so nothing was eligible for that fee. Please review the enclosed table and withdraw or correct these fees.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| C | REVERSED: the bank reversed the settlement | 4260 |\n| T3 | EARLY: the bank received the money before the account was assigned | 100 |\n| **Total disputed** | | **4360** |\n\n## How each figure was computed\n\n- C: Attempt is inside 2026-01-30 to 2026-05-10 but all settled money was reversed. Cash 42604 − 42604 = 0. Eligible 0 × 10% rounded = 0. Billed 4260 across 1 line(s).\n- T3: Attempt 2026-02-21 precedes assignment 2026-02-24, so nothing is eligible. Cash 1000 − 0 = 1000. Eligible 0 × 10% rounded = 0. Billed 100 across 1 line(s).\n- Billed commission: Fee per line at 10% rounded half up: 4260 + 100 = 4360\n- Earned commission: Eligible base × 10% rounded half up per reference: 0 + 0 = 0\n- Posted credit: Billed 4360 − posted credit 0 = net bill 4360\n- Discrepancy: max(0, net bill 4360 − earned 0) = 4360. Questioned fees 4360 − invoice-level credit 0, floored at zero.\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9wdbaevy0xw2st2xa4jem2t. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y6c5vrn3jagw71hr6jsxr0",
+    "sessionUrl": "http://127.0.0.1:25616/sessions/01m9y6c5vrn3jagw71hr6jsxr0",
+    "turnId": "01m9y6c5wj98t0mex10c4mayqc",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 27716,
+      "outputTokens": 982,
+      "reasoningTokens": 211,
+      "cacheReadTokens": 15523,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

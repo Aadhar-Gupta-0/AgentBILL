@@ -1,0 +1,106 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run .state\\pack-src\\xl-haiku-5-5-2981.json (live, anthropic/claude-haiku-5-5)",
+  "input": "qa\\stress-xl\\cases\\s2981.json",
+  "inputSha256": "cb73d7c46992207350042e5b278b2806826f75df069bbe86bfdad0b5c6cc4e3a",
+  "runState": "DENIED",
+  "dispute": 130006,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-3ac57898"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-3ac57898"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 11457
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9xz078jxp0e6mg56n5sd39y (invoice S2981, vendor COLLECT_DEMO) has four questioned references. Which should the dispute letter include?\n- B: REVERSED (settled money was reversed)\n- C: LATE (attempt after the 2026-02-20 cutoff)\n- R-7: EARLY (attempt before the 2026-01-20 assignment)\n- R-9: REPEAT + FULL (claim settled in full; billed on two lines)",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out B",
+          "Leave out C",
+          "Leave out R-7",
+          "Leave out R-9"
+        ],
+        "answer": "Leave out R-7, R-9"
+      },
+      {
+        "question": "The review state is DENIED. Why was the payment request denied?",
+        "options": [
+          "Fees billed after the eligibility cutoff",
+          "Settled money was reversed",
+          "Duplicate or repeat billing",
+          "Other reason on the audit file"
+        ],
+        "answer": "Two recoveries on this invoice are under fraud review."
+      }
+    ],
+    "selected": [
+      "B",
+      "C"
+    ],
+    "omitted": [
+      "R-7",
+      "R-9"
+    ],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "B",
+        "reason": "REVERSED",
+        "questioned": 4000
+      },
+      {
+        "ref": "C",
+        "reason": "LATE",
+        "questioned": 120000
+      }
+    ],
+    "total": 124000,
+    "tone": "neutral",
+    "letter": "# Fee dispute: invoice S2981\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S2981\n\nWe have reviewed the invoice named above against the assignment register and bank evidence. The fees listed below are questioned.\n\nWe have completed the audit of collections success-fee invoice S2981 and are disputing the fees listed below. Reference B was billed although the settled money was reversed, so nothing was eligible. Reference C was billed for an attempt made after the eligibility cutoff. The payment request on this invoice has been denied. Please review the references below and respond with your position.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| B | REVERSED: the bank reversed the settlement | 4000 |\n| C | LATE: the bank received the money after the contract cutoff | 120000 |\n| **Total disputed** | | **124000** |\n\n## How each figure was computed\n\n- B: Attempt is inside 2026-01-21 to 2026-02-20 but all settled money was reversed. Cash 33333 − 33333 = 0. Eligible 0 × 12% rounded = 0. Billed 4000 across 1 line(s).\n- C: Attempt 2026-02-21 is after cutoff 2026-02-20, so nothing is eligible. Cash 999999 − 0 = 999999. Eligible 0 × 12% rounded = 0. Billed 120000 across 1 line(s).\n\nPlease send a corrected invoice or the evidence that supports the questioned fees.\n\nPrepared with AgentBill from audit run 01m9xz078jxp0e6mg56n5sd39y. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y66p4znpd7t8e9we55q935",
+    "sessionUrl": "http://127.0.0.1:30477/sessions/01m9y66p4znpd7t8e9we55q935",
+    "turnId": "01m9y66p5fgpr73x572zdaay17",
+    "usage": {
+      "modelCalls": 6,
+      "inputTokens": 36150,
+      "outputTokens": 1535,
+      "reasoningTokens": 584,
+      "cacheReadTokens": 22834,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 2,
+        "answered": 2
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}
