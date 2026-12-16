@@ -23,7 +23,37 @@ npm run score -- qa/stress                                   # the product's pol
 python qa/stress/third.py                                    # the Python reference in eval/check.py: 1,040 / 1,040
 ```
 
-The second implementation agrees with every one of the 96 hand-answered cases, and all three agree on every generated case. All three were written with the same AI assistant from the same policy text, so a shared misreading of the policy would not be caught here. That is what the hand-answered suites and the judges' own inputs are for.
+The second implementation agrees with every one of the 96 hand-answered cases (one of them, b34 in qa/blind, was replaced when the size cap rose from 5 to 25 lines and its answer is computed, not hand-worked; see [qa/blind/README.md](../blind/README.md)), and all three agree on every generated case. All three were written with the same AI assistant from the same policy text, so a shared misreading of the policy would not be caught here. That is what the hand-answered suites and the judges' own inputs are for.
+
+## Wide invoices · qa/stress-wide, 400 cases of 6 to 25 lines
+
+The 1,040 cases above were generated while an invoice could carry at most 5 claim lines, and they are unchanged: `node qa/stress/make.mjs 1040 20261215` still rebuilds `qa/stress` byte for byte. The cap is now 25 claim lines and 25 proofs, and the invoice-level money caps rose with it (`bank_net` to ₹2,50,00,000, `credited` and `paid` to ₹75,00,000). The generator has a second mode for wide invoices, written to its own suite:
+
+```sh
+node qa/stress/make.mjs 400 20261217 qa/stress-wide --min-lines 6 --max-lines 25   # seed 20261217, deterministic
+```
+
+Every case has 6 to 25 claim lines. Every width occurs; 58 cases have exactly 25 lines and 12 of those have 25 distinct refs and 25 proofs. The kinds, faults, repeated-ref lines (259 cases), unused proofs and hostile notes are the ones described above, and each kind gets its exact share of the same weights instead of a draw per case, so 400 cases cannot miss a rare stop code by chance. One invoice in four is a large one (big recoveries at a high rate), which takes the totals past the old caps: `bank_net` is above ₹50,00,000 in 67 cases, the billed fee above ₹15,00,000 in 74, `credited` above ₹15,00,000 in 10 and `paid` in 6. Files are named `w0001.json`… so they cannot be mistaken for the original suite. No wide case is out of bounds, and the generator fails rather than dropping one.
+
+| Expected outcome                                                                                                      | Cases |
+| --------------------------------------------------------------------------------------------------------------------- | ----: |
+| REVIEW                                                                                                                |   198 |
+| HOLD                                                                                                                  |   102 |
+| NO_PAY                                                                                                                |    23 |
+| STOP: PAID 14 · CONFLICT 10 · PROOF 10 · KEYS 8 · HISTORY 8 · DUP_CONFLICT 8 · BANK_GAP 8 · BANK_UNKNOWN 6 · CREDIT 5 |    77 |
+
+The answers come from the same second implementation, and the same three are compared:
+
+```sh
+node qa/stress/oracle.mjs qa/stress-wide     # second implementation: 400 / 400
+npm run score -- qa/stress-wide              # the product's policy code: exact on all 400
+python qa/stress/third.py qa/stress-wide     # the Python reference in eval/check.py: 400 / 400
+npm test                                     # includes tests/stress-wide.test.ts and tests/cap.test.ts
+```
+
+Three more 25-line invoices in [qa/stress-wide/worked](../stress-wide/worked) were written and answered step by step from the rubric by an AI assistant, not by a human and not by code; each has its worksheet beside it for a person to check.
+
+**This is offline evidence only.** No live model session has been recorded on a wide invoice: every recorded live run was made while the cap was 5 lines. A complete investigation of a wide invoice returns up to about 49 KB of tool results (about 42 KB of it the compiled review) against at most about 12 KB in the original suite, and a live model has to read all of it. By default TrueForge replaces a tool result longer than 24,000 characters with a short notice, and the compiled review is longer than that in 174 of these 400 cases (101 of 198 REVIEW, 60 of 102 HOLD, 13 of 23 NO_PAY, no STOP; never with 11 distinct refs or fewer, always with 15 or more). Behind the notice a REVIEW could not be submitted, so the agent definition now switches that replacement off; see [known limitations](../../docs/KNOWN-LIMITATIONS.md). Scripted-provider runs on six 25-line cases and two more REVIEW cases then pass 8 of 8. The agent's instructions are unchanged, including the report limit of 180 words with one item per exception ref, which a 25-line invoice with many exceptions cannot fit. That cost and behaviour are unmeasured until a live run is recorded with `qa/record.ts --live … qa/stress-wide`.
 
 ## Live runs
 

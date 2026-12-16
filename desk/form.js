@@ -7,7 +7,7 @@ import { h, icon } from "./kit.js";
 import { HINTS } from "./hints.js";
 
 // Claim lines per invoice. Must equal the policy's row cap in src/policy.ts (tests/form.test.ts checks).
-export const MAX_LINES = 5;
+export const MAX_LINES = 25;
 
 const MAX_BYTES = 32768;
 const TOKEN = /^[A-Z0-9_-]{1,16}$/;

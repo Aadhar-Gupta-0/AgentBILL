@@ -6,23 +6,30 @@ import { safeLoad } from "../src/runs/intake.ts";
 import { provider } from "./provider.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const gold = JSON.parse(readFileSync("eval/expected.json", "utf8"));
+const golds: Record<string, Record<string, { due?: number }>> = {};
+const goldOf = (dir: string) =>
+  (golds[dir] ??= JSON.parse(readFileSync(dir + "/expected.json", "utf8")));
 const rt = await runtime(true);
 const fake = await provider();
 try {
-  for (const [file, decision, source] of [
-    ["02-mixed", "allow", "json"],
-    ["01-clean", "deny", "json"],
-    ["40-no-split-mixed", "none", "json"],
-    ["37-bank-short", "none", "json"],
+  for (const [dir, file, decision, source] of [
+    ["eval", "02-mixed", "allow", "json"],
+    ["eval", "01-clean", "deny", "json"],
+    ["eval", "40-no-split-mixed", "none", "json"],
+    ["eval", "37-bank-short", "none", "json"],
     // The same cases as the CSV template: converted by code, then the same run.
-    ["02-mixed", "allow", "csv"],
-    ["01-clean", "deny", "csv"],
+    ["eval", "02-mixed", "allow", "csv"],
+    ["eval", "01-clean", "deny", "csv"],
+    // 25 lines on 25 refs: the compiled review is about 42,000 characters, past TrueForge's
+    // default 24,000-character tool-result limit. It only reaches approval because the agent
+    // spec switches that replacement off.
+    ["qa/stress-wide", "w0034", "allow", "json"],
   ] as const) {
+    const gold = goldOf(dir);
     const csv = source === "csv" ? safeLoad("eval/csv/" + file + ".csv") : null;
     assert.equal(csv?.error, undefined);
     const audit = new Audit(
-      csv?.invoice ?? load("eval/cases/" + file + ".json"),
+      csv?.invoice ?? load(dir + "/cases/" + file + ".json"),
     );
     const r = await run(
       rt.client,
@@ -41,7 +48,10 @@ try {
     );
     assert.equal(r.status, "done");
     assert.equal(r.choice, decision === "none" ? "" : decision);
-    assert.equal(r.receipt?.amount ?? 0, decision === "allow" ? 7500 : 0);
+    const due = gold[file + ".json"].due;
+    if (file === "02-mixed") assert.equal(due, 7500);
+    if (file === "w0034") assert.equal(due, 1499482);
+    assert.equal(r.receipt?.amount ?? 0, decision === "allow" ? due : 0);
     assert.ok(audit.observed.has("compile_review"));
     assert.deepEqual(
       JSON.parse(JSON.stringify(audit.last)),

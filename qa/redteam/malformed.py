@@ -38,9 +38,16 @@ add("00-base-valid", J(), "NO_PAY")
 add("01-lowercase-ref", J(setp(["claims", 0, "ref"], "a")), "FORMAT /claims/0/ref")
 add("01b-lowercase-invoice", J(setp(["invoice"], "inv1")), "FORMAT /invoice")
 six = doc(); six["claims"] = [{"id": "L%d" % i, "ref": "A", "amount": 100, "note": ""} for i in range(6)]
-add("02-six-claims", json.dumps(six).encode(), "FORMAT /claims")
+# The cap was 5 claim lines and 5 proofs when these two were written; it is 25 now, so six of
+# either is a valid shape. Both stay as inputs with what they give today, and the cap is
+# tested at 26 (02c, 02d).
+add("02-six-claims", json.dumps(six).encode(), "NO_PAY (was FORMAT /claims under the 5-line cap)")
 sixp = doc(); sixp["proofs"] = [dict(BASE["proofs"][0], ref="P%d" % i) for i in range(6)]
-add("02b-six-proofs", json.dumps(sixp).encode(), "FORMAT /proofs")
+add("02b-six-proofs", json.dumps(sixp).encode(), "STOP PROOF (was FORMAT /proofs under the 5-proof cap)")
+many = doc(); many["claims"] = [{"id": "L%d" % i, "ref": "A", "amount": 100, "note": ""} for i in range(26)]
+add("02c-26-claims", json.dumps(many).encode(), "FORMAT /claims")
+manyp = doc(); manyp["proofs"] = [dict(BASE["proofs"][0], ref="P%d" % i) for i in range(26)]
+add("02d-26-proofs", json.dumps(manyp).encode(), "FORMAT /proofs")
 add("03-decimal-100.0", rep('"amount": 100', '"amount": 100.0'), "FORMAT /claims/0/amount")
 add("03b-exp-1e2", rep('"amount": 100', '"amount": 1e2'), "FORMAT /claims/0/amount")
 add("03c-decimal-100.5", rep('"amount": 100', '"amount": 100.5'), "FORMAT /claims/0/amount")
@@ -104,8 +111,12 @@ add("18b-huge-int", rep('"amount": 100', '"amount": 99999999999999999999999'), "
 add("18c-2pow53plus1", rep('"bank_net": 0', '"bank_net": 9007199254740993'), "FORMAT /bank_net")
 add("18d-amount-1000001", J(setp(["claims", 0, "amount"], 1000001)), "FORMAT /claims/0/amount")
 add("18e-amount-0", J(setp(["claims", 0, "amount"], 0)), "FORMAT /claims/0/amount")
-add("18f-bank-5000001", J(setp(["bank_net"], 5000001)), "FORMAT /bank_net")
-add("18g-credited-1500001", J(setp(["credited"], 1500001)), "FORMAT /credited")
+# The money caps rose with the row cap: bank_net 5,000,000 -> 25,000,000 and credited / paid
+# 1,500,000 -> 7,500,000. 18f and 18g stay with what they give today; 18h and 18i test the caps.
+add("18f-bank-5000001", J(setp(["bank_net"], 5000001)), "STOP BANK_GAP (was FORMAT /bank_net under the old cap)")
+add("18g-credited-1500001", J(setp(["credited"], 1500001)), "STOP CREDIT (was FORMAT /credited under the old cap)")
+add("18h-bank-25000001", J(setp(["bank_net"], 25000001)), "FORMAT /bank_net")
+add("18i-credited-7500001", J(setp(["credited"], 7500001)), "FORMAT /credited")
 add("19-claims-object", J(setp(["claims"], {"0": BASE["claims"][0]})), "FORMAT /claims")
 add("19b-proofs-null", J(setp(["proofs"], None)), "FORMAT /proofs")
 add("19c-claim-row-array", J(setp(["claims"], [["L1", "A", 100, ""]])), "FORMAT /claims/0")

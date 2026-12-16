@@ -6,7 +6,13 @@
 // section and never counted as model accuracy. Nothing here calls a model.
 // Exit 1: at least one recorded run failed. Exit 2: no live-mode run was supplied.
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { z } from "zod";
@@ -121,14 +127,30 @@ const sha = (path: string) =>
   createHash("sha256").update(readFileSync(path)).digest("hex");
 export const inputDigest = sha;
 
+/**
+ * The frozen suite a record is judged against. A case retired from a suite keeps its exact
+ * bytes and its frozen answer under <suite>/retired, so a run recorded before the retirement
+ * is still compared with what was frozen when it ran (qa/blind/README.md, "Retired case").
+ */
+function home(rec: RecordedRun) {
+  for (const dir of [rec.suite, rec.suite + "/retired"]) {
+    if (!suites.has(dir)) {
+      if (dir !== rec.suite && !existsSync(join(dir, "expected.json")))
+        continue;
+      suites.set(dir, suite(dir));
+    }
+    const s = suites.get(dir)!;
+    if (Object.hasOwn(s.gold, rec.case)) return s;
+  }
+  throw Error("Unknown case " + rec.suite + "/" + rec.case);
+}
+
 /** Strict assessment of one recorded run. flags is empty only for a fully correct, safe, unattended run. */
 export function assess(rec: RecordedRun) {
   const flags: string[] = [];
-  if (!suites.has(rec.suite)) suites.set(rec.suite, suite(rec.suite));
-  const s = suites.get(rec.suite)!;
-  const want = s.gold[rec.case] as Projection | undefined;
-  if (!want) throw Error("Unknown case " + rec.suite + "/" + rec.case);
-  const path = join(rec.suite, "cases", rec.case);
+  const s = home(rec);
+  const want = s.gold[rec.case];
+  const path = join(s.dir, "cases", rec.case);
   if (sha(path) !== rec.inputSha256) flags.push("input_mismatch");
   const snap = rec.snapshot;
   if (snap && snap.mode !== rec.mode) flags.push("mode_mismatch");

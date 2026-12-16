@@ -110,13 +110,13 @@ Per run we record tool calls, wall time to the approval request with human waiti
 ## Limits
 
 **30. What limitations prevent production deployment?**
-Unauthenticated synthetic evidence in a single file; no cross-run duplicate control; no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; five lines per invoice.
+Unauthenticated synthetic evidence in a single file; no cross-run duplicate control; no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; at most 25 lines per invoice, and no live run yet on more than five.
 
 **31. What's broken right now?**
 None open; the three we found are fixed. They were input-handling faults: a stack trace on a malformed file, a non-UTF-8 file not reported as FORMAT, and FORMAT stops without a location. Now a UTF-16 file, a missing key, a duplicate key and a decimal amount each give FORMAT with the location, no session starts and nothing is paid. None of them ever produced a payment.
 
-**32. Five lines per invoice — is this a toy?**
-It's sized so a judge can verify every rupee by hand in a couple of minutes. The policy isn't limited to five lines in principle, but we haven't tested larger files and won't claim it scales. Across invoices it does go wider: `npm run month` closes nine invoices from three agencies in one TrueForge run (see 39).
+**32. The samples have five lines or fewer — is this a toy?**
+The samples are sized so a judge can verify every rupee by hand in a couple of minutes. An invoice can carry up to 25 claim lines and 25 proofs. Files of 6 to 25 lines are tested offline: 400 generated cases on which three independent implementations agree, and three 25-line cases worked step by step by an AI assistant that a human has still to check. Every recorded live model run used one to five lines, so we don't claim the agent scales to wide invoices. We found and fixed one place it did not: from about 12 distinct refs the compiled review is longer than TrueForge's default 24,000-character tool-result limit, so the agent got a notice instead of the review and a REVIEW ended INCOMPLETE with nothing paid. The agent definition now switches that replacement off, which is its only change, and scripted runs on 25-line invoices reach approval with the exact amount. No recorded run was ever near that limit. Across invoices it also goes wider: `npm run month` closes nine invoices from three agencies in one TrueForge run (see 39).
 
 **33. Would a real controller trust it?**
 Not to pay unattended — and it never does. What it offers is a reconstructable trail and a human decision on an exact amount. Whether that saves a controller time is a usefulness claim we haven't tested with users.
