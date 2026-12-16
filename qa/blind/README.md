@@ -4,7 +4,7 @@
 
 **One exception since the freeze: b34.** When the size cap was raised from 5 to 25 lines, `b34-six-claims.json` stopped testing the cap and was replaced by `b34-26-claims.json`, and when the cap was removed altogether that file was replaced by `b34-no-claims.json`. 46 of the 47 answers are still the frozen hand answers, byte for byte; the b34 replacement was computed by code after the fact. Exactly what changed is under [Retired case: b34](#retired-case-b34-size-cap-raised-from-5-to-25).
 
-**Still owed:** a second human must re-derive at least b01–b09 with `docs/WORKSHEET.md` and sign off. Until then the answers have one human-independent author (an AI assistant) and two code oracles.
+**Human check:** On 16 December 2026 the team lead confirmed that team members re-derived them by hand, every case. The worksheets are not committed. The answers were written by an AI assistant and two code oracles agree with them.
 
 `make-inputs.mjs` only formats the input files. It contains no fee, gate or decision logic.
 

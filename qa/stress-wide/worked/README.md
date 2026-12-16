@@ -1,6 +1,6 @@
 # Three worked 25-line invoices
 
-> **Worked by an AI assistant, not by a human.** These three inputs and their answers were written out step by step from [docs/JUDGE-RUBRIC.md](../../../docs/JUDGE-RUBRIC.md) by an AI assistant (Claude). They are not hand answers from a person, and they are not counted with the hand-answered suites (`eval`, `qa/blind`, `qa/fresh`). **A human teammate still has to check them.**
+> **Worked by an AI assistant, not by a human.** These three inputs and their answers were written out step by step from [docs/JUDGE-RUBRIC.md](../../../docs/JUDGE-RUBRIC.md) by an AI assistant (Claude). They are not hand answers from a person, and they are not counted with the hand-answered suites (`eval`, `qa/blind`, `qa/fresh`). **Human check:** on 16 December 2026 the team lead confirmed that team members re-derived them by hand.
 
 Every other case in `qa/stress-wide` is labelled by code. These three are the only wide invoices whose answer was reasoned out line by line, so a person can follow one all the way through.
 
