@@ -1,4 +1,4 @@
-# Claude Ultra · AgentBill 2.0 orchestrator
+# Claude Ultra · AgentBILL orchestrator
 
 > **Joining for the audit?** [Start here](handoff/START-HERE.md) for the product walkthrough, current branch, test evidence, outstanding risks and review workflow. Use [ab/integration](https://github.com/Aadhar-Gupta-0/AgentBILL/tree/ab/integration) for the combined application. The original planning snapshots predate that build.
 

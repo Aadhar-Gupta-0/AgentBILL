@@ -85,4 +85,4 @@ createServer(async (req, res) => {
   if (!file.startsWith(root) || rel.startsWith("/test") || !existsSync(file)) return res.writeHead(404).end("Not found");
   // Same policy as the real server, so anything inline that would be blocked there fails here too.
   res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-store", "content-security-policy": "default-src 'self'" }).end(readFileSync(file));
-}).listen(port, "127.0.0.1", () => console.log(`AgentBill desk · DEV STUB (fixture only) · http://localhost:${port}`));
+}).listen(port, "127.0.0.1", () => console.log(`AgentBILL desk · DEV STUB (fixture only) · http://localhost:${port}`));

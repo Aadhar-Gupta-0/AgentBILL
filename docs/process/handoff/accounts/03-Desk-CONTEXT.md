@@ -2,7 +2,7 @@
 
 # Worker 3 · Controller dashboard and evidence panel
 
-**AgentBill 2.0 · Forge-a-thon Finale · 15 December 2026 · Freeze 16 December, 11 AM IST**
+**AgentBILL · Forge-a-thon Finale · 15 December 2026 · Freeze 16 December, 11 AM IST**
 
 [Private repository](https://github.com/Aadhar-Gupta-0/AgentBILL) · Snapshot `e8efd11` · Integration target `ab/integration`. All six branches were verified at the same SHA when this packet was generated. Check for later commits before acting. These attachments provide context, not private repository access. Use an authorized checkout. Never share credentials in chat.
 
@@ -107,10 +107,10 @@ The last two commands use scripted decisions from the provider fixture. The firs
 
 **Source links** · [Agent and approvals](https://github.com/truefoundry/trueforge/blob/main/docs/create-agent/overview.mdx) · [SDK session events](https://github.com/truefoundry/trueforge/blob/main/docs/api/use-agent.mdx) · [MCP setup](https://github.com/truefoundry/trueforge/blob/main/docs/mcp-servers.mdx). Check installed 0.189.0 types before copying configuration.
 
-## AgentBill 2.0
+## AgentBILL
 ### Final product requirements / Forge-a-thon · 14 December 2026
 
-**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBill investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
+**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBILL investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
 
 #### The decision in four numbers
 

@@ -1,4 +1,4 @@
-# AgentBill 2.0 · Shared project context
+# AgentBILL · Shared project context
 
 > **Joining for the audit?** [Start here](handoff/START-HERE.md) for the product walkthrough, current branch, test evidence, outstanding risks and review workflow. Use [ab/integration](https://github.com/Aadhar-Gupta-0/AgentBILL/tree/ab/integration) for the combined application. The original planning snapshots predate that build.
 
@@ -73,10 +73,10 @@ The last two commands use scripted decisions from the provider fixture. The firs
 
 **Source links** · [Agent and approvals](https://github.com/truefoundry/trueforge/blob/main/docs/create-agent/overview.mdx) · [SDK session events](https://github.com/truefoundry/trueforge/blob/main/docs/api/use-agent.mdx) · [MCP setup](https://github.com/truefoundry/trueforge/blob/main/docs/mcp-servers.mdx). Check installed 0.189.0 types before copying configuration.
 
-## AgentBill 2.0
+## AgentBILL
 ### Final product requirements / Forge-a-thon · 14 December 2026
 
-**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBill investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
+**Did the collections provider earn its fee, and can we release it today?** A finance controller receives one success-fee invoice. AgentBILL investigates every claimed recovery, tests the evidence against the agreement, explains exceptions and takes an eligible mock payment through human approval.
 
 #### The decision in four numbers
 
@@ -272,7 +272,7 @@ Rows map reference → [reason, eligible base, rounded fee, extra copies]. Requi
 
 **Updated scope.** The ₹10,000 line in the main demo is pending. An unequal repeat of a ₹50,000 reference is a conflict under the new contract. Case 03 demonstrates a true duplicate with a posted credit.
 
-## AgentBill 2.0 · Four-person build plan
+## AgentBILL · Four-person build plan
 
 15 December 2026 · All times IST · Freeze 16 December at 11 AM. Start from the upgraded checkpoint agreed with the lead. Aim to finish the live path today. Account count is capacity. Four humans remain accountable for what gets merged.
 

@@ -1,4 +1,4 @@
-# AgentBill 2.0 · six-minute script
+# AgentBILL · six-minute script
 
 Hard stop at 6:00; rehearse to finish at 5:30 and keep the last 30 seconds as buffer. Two people: **Speaker** talks, **Operator** drives the laptop. The live run is the priority; slides are backdrop. Anything in `[[double brackets]]` is a figure the lead fills from a recorded run — if it is still empty on the day, say "we have not measured that" and move on. Never read a number that is not in `qa/reports/`.
 
@@ -62,7 +62,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 ## 5:15–6:00 · Scope, limits, close (slide 6)
 
-> "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. Duplicate protection is per run, not across runs. We check contract eligibility; we make no claim the vendor caused anyone to pay.
+> "What this is not. The bank evidence is synthetic and shares a file with the claim — we test reconciliation, not authentication. The same bill can't be paid twice on a ledger, even after a restart, but the desk and the command line keep separate ledgers. We check contract eligibility; we make no claim the vendor caused anyone to pay.
 >
 > [If under 5:30] It also goes wider. One command closes a whole month: a TrueForge schedule starts a read-only agent, every invoice gets its own sub-agent, and code scores each agency CLEAN, WATCH or ESCALATE. Nothing in that path can pay.
 >

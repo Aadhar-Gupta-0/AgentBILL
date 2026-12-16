@@ -1,6 +1,6 @@
 # Process and planning history
 
-These documents record how the team organised the build. They are not needed to run, test or judge AgentBill; start from the [repository README](../../README.md).
+These documents record how the team organised the build. They are not needed to run, test or judge AgentBILL; start from the [repository README](../../README.md).
 
 | Document | What it is |
 |---|---|

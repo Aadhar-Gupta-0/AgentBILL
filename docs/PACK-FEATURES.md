@@ -112,7 +112,7 @@ agent. With the pack connector attached the list is those three plus `read_revie
   and the session page rendered a heading and a two-column table (B 3000, C 2000). Checked in a
   browser on the probe session.
 - **Sandbox:** not needed.
-- **Consequence for AgentBill:** the block is model text, so a model could write any number in
+- **Consequence for AgentBILL:** the block is model text, so a model could write any number in
   it. The pack therefore has code build the OpenUI table, return it from `submit_pack`, and
   accept the pack only if the block in the agent's final message equals the code-built one. The
   agent relays; it does not design the table. The rendering is TrueForge's own.
@@ -135,8 +135,8 @@ agent. With the pack connector attached the list is those three plus `read_revie
   no create or upload call, so a client cannot attach a file as an artifact either.
   `AttachArtifactContent { type: "artifact", artifactId }` only attaches an artifact that already
   exists to a user message.
-- **Decision:** AgentBill keeps the sandbox off, so artifacts are not used. The letter is served
-  by the AgentBill server and shown on the desk with copy and download controls. Nothing in the
+- **Decision:** AgentBILL keeps the sandbox off, so artifacts are not used. The letter is served
+  by the AgentBILL server and shown on the desk with copy and download controls. Nothing in the
   product claims to be a TrueForge artifact.
 
 ## Three more things the probe showed
@@ -153,7 +153,7 @@ agent. With the pack connector attached the list is those three plus `read_revie
 - **Connector refusals reach the model as tool errors.** A refused call arrives in
   `tool.response.content` as `{"error":[{"type":"text","text":"…"}]}`. A `submit_pack` call with
   an extra key such as `amount` is refused by the connector's own schema
-  (`MCP error -32602 … Unrecognized key: "amount"`) before any AgentBill code runs.
+  (`MCP error -32602 … Unrecognized key: "amount"`) before any AgentBILL code runs.
 
 ## What the pack does with them
 
@@ -163,7 +163,7 @@ agent. With the pack connector attached the list is those three plus `read_revie
 | Agent asks which lines to include, and for a denied run why | `ask_user_question` → `tool.response_required` → `user.tool_response` | Agent words the question; the controller answers on the desk or in the session |
 | Agent submits lines, tone, cover note | Tool `submit_pack` (no amount field) | Agent selects, orders and words; code verifies and builds the letter |
 | Table in the session | `get_openui_instructions`, then a ` ```openui ` block in the final message | Code builds the block; the agent relays it; code compares the two |
-| Letter for the desk | none (AgentBill server) | Code |
+| Letter for the desk | none (AgentBILL server) | Code |
 
 ## How to repeat the probe
 
