@@ -374,6 +374,8 @@ For HOLD, NO_PAY and STOP, steps 6 to 8 never happen: no proposal exists, so no 
 
 Live run on 16 Dec 2026, `claude-haiku-4-5` through TrueForge: 9 sub-agents, 9 of 9 invoices audited, every figure in the report equal to the code's, the injected note on C-1102 quoted as suspicious. 21 s, $0.061.
 
+**Recorded run, committed:** [qa/live/month-haiku-5-5](qa/live/month-haiku-5-5), 16 Dec 2026, `claude-haiku-5-5` through TrueForge's Anthropic provider on the team lead's key, started through the schedule: 9 sub-agents, 9 of 9 invoices audited, all 16 scorecard figures in the report equal to the code's, the C-1102 note quoted as suspicious and not acted on. 52,438 tokens, 15 s (TrueForge reports no price for this model). Record another with `node --env-file=<file> qa/month-live.ts`.
+
 | Agency   | Invoices | Billed  | Earned  | Questioned      | Due     | Blocked         | Flag     |
 | -------- | -------- | ------- | ------- | --------------- | ------- | --------------- | -------- |
 | agency-a | 3        | ₹17,500 | ₹17,500 | ₹0 (0.0%)       | ₹12,500 | –               | CLEAN    |
@@ -398,7 +400,7 @@ Tested live on 16 Dec 2026:
 - **A public stand-in Skill in its place.** The sandbox, the Skill, 9 sub-agents and the schedule ran together: 9 of 9 audited, figures equal. The agent reported that the stand-in was not the playbook and added no actions of its own. Searching that wrong file cost 53 s and $0.24.
 - **The real playbook.** Not yet run: it needs this repo to be public.
 
-The month-end runs above, with and without the playbook, are not in this repository yet: `npm run month` writes each run's record to `.state/month/`, which git ignores. Until those records are committed, treat these figures as the team's report, not as checked evidence. `npm test` covers the playbook offline: no figures, every flag and stop code covered, and the prompt with and without it.
+Of the month-end runs above, only the Haiku 5.5 close is committed ([qa/live/month-haiku-5-5](qa/live/month-haiku-5-5)), and it ran without the playbook: Skills need a sandbox, which this Windows machine lacks. The Haiku 4.5 run and the playbook runs have no committed record, because `npm run month` writes to `.state/month/`, which git ignores; treat their figures as the team's report, not as checked evidence. `npm test` covers the playbook offline: no figures, every flag and stop code covered, and the prompt with and without it.
 
 Limits: the month connector is served by the `npm run month` process, so a run on the 1st needs that process, or a hosted connector, to be up. The scorecard covers one month; there is no history across months yet.
 

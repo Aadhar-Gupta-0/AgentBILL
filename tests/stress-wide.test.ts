@@ -98,7 +98,8 @@ test("a complete adaptive investigation proposes payment only for a wide REVIEW"
 });
 
 // qa/stress-wide/worked: three 25-line invoices whose answers were written out step by step
-// by an AI assistant (not a human) and committed before any implementation ran on them.
+// by an AI assistant and committed before any implementation ran on them; team members later
+// re-derived them by hand (16 Dec 2026). The worksheet must still say an AI assistant wrote it.
 test("the three worked 25-line cases: product and worksheets equal the frozen worked answers", () => {
   const worked = suite("qa/stress-wide/worked");
   assert.equal(worked.names.length, 3);
@@ -111,7 +112,11 @@ test("the three worked 25-line cases: product and worksheets equal the frozen wo
       join(worked.dir, "cases", n.replace(/\.json$/, ".md")),
       "utf8",
     );
-    assert.match(sheet, /Worked by an AI assistant, not by a human/, n);
+    assert.match(
+      sheet,
+      /Worked by an AI assistant; re-derived by hand by team members/,
+      n,
+    );
     const block = /```json\n([\s\S]*?)```/.exec(sheet);
     assert.ok(block, n + " worksheet ends with its answer");
     assert.deepEqual(JSON.parse(block[1]), worked.gold[n], n + " worksheet");

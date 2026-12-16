@@ -32,11 +32,12 @@ Humans reviewed AI-assisted changes and remain accountable for merges, paid runs
 | `@modelcontextprotocol/sdk`  | 1.32.2  | MCP servers for evidence and bank connectors |
 | `zod`                        | 4.6.7   | Input and payload validation                 |
 | `jsonc-parser`               | 3.3.1   | Duplicate-key and number-literal checks      |
+| `unpdf`                      | 3.1.0   | PDF text for document intake                 |
 | `typescript` (dev)           | 7.0.2   | Type checking                                |
 | `prettier` (dev)             | 3.10.2  | Formatting                                   |
 | `@types/node` (dev)          | 26.6.12 | Types                                        |
 
-Runtime: Node.js 24.15+ (24.x) with built-in `node:sqlite` and `node:test`. Licences, read from each installed package's `package.json`: MIT for all of the above except `typescript` (Apache-2.0). Repository licence: MIT, see `LICENSE`.
+Runtime: Node.js 24.15+ (24.x) with built-in `node:sqlite` and `node:test`. Licences, read from each installed package's `package.json`: MIT for all of the above except `typescript` (Apache-2.0). All 394 packages in `package-lock.json`, direct and indirect: MIT 236, Apache-2.0 113, ISC 18, BSD-3-Clause 13, BlueOak-1.0.0 5, 0BSD 2, BSD-2-Clause 1, Unlicense 1, and two dual-licensed (`AFL-2.1 OR BSD-3-Clause`, `BSD-3-Clause OR GPL-2.0`). Three have no licence field in the lockfile; their LICENSE files say `busboy` and `streamsearch` MIT, `@getzep/zep-cloud` Apache-2.0. Repository licence: MIT, see `LICENSE`.
 
 ## Round 1 reuse
 

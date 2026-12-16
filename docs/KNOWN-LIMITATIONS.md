@@ -72,5 +72,5 @@ Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is
 
 - **The real playbook has not run live.** TrueForge clones Skills only from public repositories, so while this repository is private the close skips the playbook and says why. Only a public stand-in Skill has run with the sandbox, the schedule and the sub-agents.
 - **Skills need a sandbox.** TrueForge's local sandbox serves on macOS, and on Linux with `bwrap`, `socat` and `rg`. On Windows the close runs without the playbook, exactly as before.
-- **The month-end run records are not committed.** `npm run month` writes them to `.state/month/`, which git ignores, so the month-end figures in the README cannot be checked from this repository yet.
+- **One month-end run is committed.** The Haiku 5.5 close in `qa/live/month-haiku-5-5` (9 of 9 invoices, figures equal to code's) ran without the playbook. The Haiku 4.5 run and the playbook runs were written by `npm run month` to the git-ignored `.state/month/` and cannot be checked from this repository.
 - **The playbook is advice, not control.** It adds an `Action` line per agency and an `Ask` line per blocked invoice. The run checks that each action was quoted verbatim, but it does not stop a report that leaves one out.
