@@ -6,6 +6,7 @@ import { h, icon, inr, num, signed, regroup, day, reasonOf, factAt, STOPS, BLANK
 import { renderPanel } from "./panel.js";
 import { looksCsv, peekView } from "./peek.js";
 import { packSection } from "./pack.js"; // dispute pack for a finished run (desk/pack.js)
+import { openForm } from "./form.js";
 
 const POLL_MS = 750;
 const MAX_BYTES = 32768;
@@ -225,6 +226,7 @@ function laneCard(l) {
       h("span.letter", null, l.key.toUpperCase()),
       h("div", null, h("h2", { id: "lane-" + l.key }, l.label), h("p", null, l.hint))),
     input, zone,
+    h("button.form-link", { type: "button", "data-k": "form-" + l.key, onclick: () => openForm(l, (file) => take(l, file)) }, "No file? Enter the invoice by hand"),
     l.file && h("ul.checks", null, l.file.notes.map(([tone, text]) =>
       h("li", { "data-tone": tone }, icon(tone === "ok" ? "check" : "alert"), text))),
     l.error && h("p.lane-error", { role: "alert" }, icon("alert"), l.error),
