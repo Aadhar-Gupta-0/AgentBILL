@@ -2,7 +2,19 @@
 
 **Did the collections provider earn its fee, and can we release it today?** Upload one success-fee invoice. A TrueForge agent investigates the evidence, typed code computes every rupee, and a human approves the exact mock payment inside TrueForge. Test invoices (no real borrower data) and mock payments only.
 
-Forge-a-thon Finale · TrueFoundry × Techfest IIT Bombay · [one-page brief](submission/brief.pdf) · [slides](submission/slides.pdf) · [declarations](submission/DECLARATIONS.md)
+**The agent investigates. Code computes. A human authorizes.**
+
+Forge-a-thon Finale · TrueFoundry × Techfest IIT Bombay
+
+| ▶️ Demo video (3:00) | 📄 One-page brief | 🖥️ Slides | ⚖️ Judge rubric | 🧾 Declarations | ⚙️ Setup |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| [Watch](submission/demo/AgentBill-Demo.mp4) · [captions](submission/demo/AgentBill-Demo.srt) | [brief.pdf](submission/brief.pdf) | [slides.pdf](submission/slides.pdf) | [JUDGE-RUBRIC.md](docs/JUDGE-RUBRIC.md) | [DECLARATIONS.md](submission/DECLARATIONS.md) | [Run it](#run-it) · [.env.example](.env.example) |
+
+**Live demo.** The video is the full platform running live, end to end: two invoices uploaded to the desk, a TrueForge session each, the approval paused inside TrueForge, one mock receipt, and a HOLD that is never put to the controller. Every flow in it was run and checked by all four team members.
+
+<p align="center">
+  <a href="submission/demo/AgentBill-Demo.mp4"><img src="submission/demo/thumbnail.png" alt="AgentBILL demo video: click to play" width="800"></a>
+</p>
 
 ## Run it
 
