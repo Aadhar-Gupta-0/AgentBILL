@@ -65,3 +65,10 @@ Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is
 - **Document intake is proven on the scripted provider only.** No live model has read a document, so reading quality and cost are unmeasured. Intake proves a value is in the document and, where a label is readable, under the right label; it does not prove the value is in the right row, so two rows' figures swapped within one column can pass. Any stray figure (a totals row, a phone number) blocks "ready" and needs a person. Day/month-ambiguous dates are never ready. Images and scanned PDFs are passed to the model as attachments with every field "unverified"; there is no OCR. `--accept-unverified` accepts everything at once.
 - **CSV** accepts only the fixed template in `eval/csv`. Excel can drop a reference's leading zero or reformat a date before saving; the converter cannot detect that. The CLI (`npm start`) and the month-end close read JSON only; the desk and `POST /api/runs` accept CSV.
 - **The guided form's "where to find it" notes** are general guidance and were not checked with a lender. The form fetches nothing from a bank or loan system. It keeps one proof row per billed loan, so a proof for an unbilled reference needs a file upload.
+
+## Month-end playbook Skill
+
+- **The real playbook has not run live.** TrueForge clones Skills only from public repositories, so while this repository is private the close skips the playbook and says why. Only a public stand-in Skill has run with the sandbox, the schedule and the sub-agents.
+- **Skills need a sandbox.** TrueForge's local sandbox serves on macOS, and on Linux with `bwrap`, `socat` and `rg`. On Windows the close runs without the playbook, exactly as before.
+- **The month-end run records are not committed.** `npm run month` writes them to `.state/month/`, which git ignores, so the month-end figures in the README cannot be checked from this repository yet.
+- **The playbook is advice, not control.** It adds an `Action` line per agency and an `Ask` line per blocked invoice. The run checks that each action was quoted verbatim, but it does not stop a report that leaves one out.
