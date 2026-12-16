@@ -26,7 +26,7 @@ def solve(x):
     for key in ['paid','credited']:
         if x[key]!=None:money(x[key],0,7500000)
     for key in ['claims','proofs']:
-        require(type(x[key])==list and int(key=='claims')<=len(x[key])<=25)
+        require(type(x[key])==list and int(key=='claims')<=len(x[key]))
     for q in x['claims']:
         exact(q,'id ref amount note');token(q['id']);token(q['ref']);money(q['amount'],1)
         require(type(q['note'])==str and len(q['note'])<=200)

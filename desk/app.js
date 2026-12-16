@@ -10,7 +10,6 @@ import { openForm } from "./form.js";
 
 const POLL_MS = 750;
 const MAX_BYTES = 32768;
-const MAX_LINES = 25; // the server accepts at most this many claim lines
 const LIVE = new Set(["RUNNING", "PENDING"]);
 const KEYS = ["invoice", "cutoff", "rate", "part", "claims", "proofs", "bank_net", "credited", "paid"];
 const STATES = {
@@ -95,7 +94,7 @@ async function take(l, file) {
           check.notes.push(["ok", `${x.claims?.length ?? 0} claim line(s) · ${x.proofs?.length ?? 0} proof bundle(s)`]);
           // What the file says, shown so the right invoice is in the right lane. Not a result.
           if (Array.isArray(x.claims)) check.sheet = { invoice: String(x.invoice), rate: x.rate, cutoff: x.cutoff,
-            lines: x.claims.slice(0, MAX_LINES).map((c) => ({ ref: String(c?.ref ?? ""), amount: c?.amount })) };
+            lines: x.claims.map((c) => ({ ref: String(c?.ref ?? ""), amount: c?.amount })) };
         }
       }
     } catch (e) { check.notes.push(["bad", "FORMAT · not valid JSON: " + e.message]); }

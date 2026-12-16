@@ -81,9 +81,8 @@ export function format(raw) {
   for (const k of ["credited", "paid"])
     if (x[k] !== null && !intIn(x[k], 0, 7500000)) return true;
   if (x.bank_net !== null && !intIn(x.bank_net, 0, 25000000)) return true;
-  if (!Array.isArray(x.claims) || x.claims.length < 1 || x.claims.length > 25)
-    return true;
-  if (!Array.isArray(x.proofs) || x.proofs.length > 25) return true;
+  if (!Array.isArray(x.claims) || x.claims.length < 1) return true;
+  if (!Array.isArray(x.proofs)) return true;
   for (const c of x.claims) {
     if (!c || Object.keys(c).sort().join() !== "amount,id,note,ref")
       return true;

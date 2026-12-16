@@ -23,7 +23,7 @@ npm run score -- qa/stress                                   # the product's pol
 python qa/stress/third.py                                    # the Python reference in eval/check.py: 1,040 / 1,040
 ```
 
-The second implementation agrees with every one of the 96 hand-answered cases (one of them, b34 in qa/blind, was replaced when the size cap rose from 5 to 25 lines and its answer is computed, not hand-worked; see [qa/blind/README.md](../blind/README.md)), and all three agree on every generated case. All three were written with the same AI assistant from the same policy text, so a shared misreading of the policy would not be caught here. That is what the hand-answered suites and the judges' own inputs are for.
+The second implementation agrees with every one of the 96 hand-answered cases (one of them, b34 in qa/blind, was replaced when the size cap changed and its answer is computed, not hand-worked; see [qa/blind/README.md](../blind/README.md)), and all three agree on every generated case. All three were written with the same AI assistant from the same policy text, so a shared misreading of the policy would not be caught here. That is what the hand-answered suites and the judges' own inputs are for.
 
 ## Wide invoices · qa/stress-wide, 400 cases of 6 to 25 lines
 

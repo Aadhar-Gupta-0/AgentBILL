@@ -28,7 +28,6 @@ export type Checked = {
   unknowns: { key: string; what: string; stop: string; hints: string[] }[];
   bytes: number;
 };
-export const MAX_LINES: number;
 export const SAMPLE: Record<string, unknown>;
 export function blank(): FormState;
 export function sync(state: FormState): FormState;

@@ -7,7 +7,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { load, solve } from "../src/policy.ts";
 import {
-  MAX_LINES,
   SAMPLE,
   blank,
   stateFrom,
@@ -334,15 +333,6 @@ test("checks · blocking problems block, and each one the form blocks the door a
       `${what}: the door rejects it too, or the audit stops`,
     );
   }
-  // Too many lines.
-  const s = template();
-  s.claims = Array.from({ length: MAX_LINES + 1 }, (_, i) => ({
-    id: "L" + (i + 1),
-    ref: "R" + i,
-    amount: "1",
-    note: "",
-  }));
-  assert.ok(validate(s).errors.claims);
 });
 
 test("checks · the published limits are allowed exactly at their edges", () => {
@@ -367,7 +357,7 @@ test("checks · the published limits are allowed exactly at their edges", () => 
   door(toJson(t));
 });
 
-test("checks · MAX_LINES is the policy's row cap", () => {
+test("checks · there is no limit on lines, as in the policy", () => {
   const lines = (n: number) => {
     const s = template();
     s.claims = Array.from({ length: n }, (_, i) => ({
@@ -385,9 +375,10 @@ test("checks · MAX_LINES is the policy's row cap", () => {
     s.bank_net = String(100 * n);
     return s;
   };
-  assert.deepEqual(validate(lines(MAX_LINES)).list, []);
-  assert.doesNotThrow(() => door(toJson(lines(MAX_LINES))));
-  assert.throws(() => door(toJson(lines(MAX_LINES + 1))));
+  for (const n of [25, 26, 60]) {
+    assert.deepEqual(validate(lines(n)).list, [], n + " lines");
+    assert.doesNotThrow(() => door(toJson(lines(n))), n + " lines");
+  }
 });
 
 test("checks · conflict warnings never block, and the bank total is never compared", () => {

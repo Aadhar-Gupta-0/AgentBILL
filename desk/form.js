@@ -6,9 +6,6 @@
 import { h, icon } from "./kit.js";
 import { HINTS } from "./hints.js";
 
-// Claim lines per invoice. Must equal the policy's row cap in src/policy.ts (tests/form.test.ts checks).
-export const MAX_LINES = 25;
-
 const MAX_BYTES = 32768;
 const TOKEN = /^[A-Z0-9_-]{1,16}$/;
 const NOTE_MAX = 200;
@@ -164,7 +161,6 @@ export function validate(state) {
   if (typeof s.part !== "boolean") bad("part", "Choose Yes or No.");
 
   if (!s.claims.length) bad("claims", "Add at least one line.");
-  if (s.claims.length > MAX_LINES) bad("claims", `An invoice can have at most ${MAX_LINES} lines.`);
   const ids = new Map();
   s.claims.forEach((c, i) => {
     token(`claims.${i}.id`, c.id, "line ID");
@@ -495,7 +491,7 @@ function stepClaims(ctx) {
     f.touched = new Set([...f.touched].filter((k) => !k.startsWith("claims.")));
     draw(ctx);
   };
-  return step(2, "What the agency is billing", `One row per claim line, up to ${MAX_LINES}.`,
+  return step(2, "What the agency is billing", "One row per claim line.",
     h("div.fm-lines", null, rows.map((c, i) => {
       const k = `claims.${i}`;
       return h("div.fm-line", { role: "group", "aria-label": `Line ${i + 1}` },
@@ -507,8 +503,7 @@ function stepClaims(ctx) {
         h("button.ghost.fm-remove", { type: "button", "data-k": `fm:${k}:remove`, disabled: rows.length < 2, "aria-label": `Remove line ${i + 1}`, onclick: () => remove(i) }, icon("x"), "Remove"));
     })),
     h("div.fm-row", null,
-      h("button.ghost", { type: "button", "data-k": "fm-add", disabled: rows.length >= MAX_LINES, onclick: add }, icon("plus"), "Add a line"),
-      rows.length >= MAX_LINES && h("span.fm-sub", null, `An invoice can have up to ${MAX_LINES} lines.`)),
+      h("button.ghost", { type: "button", "data-k": "fm-add", onclick: add }, icon("plus"), "Add a line")),
     err("claims"));
 }
 

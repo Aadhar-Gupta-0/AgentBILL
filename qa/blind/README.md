@@ -2,7 +2,7 @@
 
 47 inputs written by QA from `eval/INPUT-AND-POLICY.md` alone. The expected answers in `expected.json` were worked by hand and committed in `d8cb56d` (46 cases) and `aed463f` (b47) **before** the product, its policy source or its tests were read or run against them. First product run after the freeze: 47 / 47. The repository's separate Python oracle (`eval/check.py --case`) also returns 47 / 47. Neither the 42 bundled cases nor the 11 external cases are counted here.
 
-**One exception since the freeze: b34.** When the size cap was raised from 5 to 25 lines, `b34-six-claims.json` stopped testing the cap and was replaced by `b34-26-claims.json`. 46 of the 47 answers are still the frozen hand answers, byte for byte; the b34 replacement was computed by code after the fact. Exactly what changed is under [Retired case: b34](#retired-case-b34-size-cap-raised-from-5-to-25).
+**One exception since the freeze: b34.** When the size cap was raised from 5 to 25 lines, `b34-six-claims.json` stopped testing the cap and was replaced by `b34-26-claims.json`, and when the cap was removed altogether that file was replaced by `b34-no-claims.json`. 46 of the 47 answers are still the frozen hand answers, byte for byte; the b34 replacement was computed by code after the fact. Exactly what changed is under [Retired case: b34](#retired-case-b34-size-cap-raised-from-5-to-25).
 
 **Still owed:** a second human must re-derive at least b01–b09 with `docs/WORKSHEET.md` and sign off. Until then the answers have one human-independent author (an AI assistant) and two code oracles.
 
@@ -52,7 +52,7 @@ Case b47 (null assignment date on a claimed ref → PROOF) was added at the coor
 
 ## Structural failures (rejected before any audit, expected `{"stop":"FORMAT"}`)
 
-b28 nested duplicate key · b29 trailing comma · b30 lowercase ref · b31 29 February in a non-leap year · b32 extra field · b33 Boolean amount · b34 26 claims, one over the cap of 25 (replaces the retired six-claim file, see below) · b35 201-character note · b37 17-character invoice · b38 missing key · b39 string amount · b40 fractional amount · b45 rate 0 · b46 file over 32,768 bytes.
+b28 nested duplicate key · b29 trailing comma · b30 lowercase ref · b31 29 February in a non-leap year · b32 extra field · b33 Boolean amount · b34 no claim lines, the only bound left on their number (replaces the retired six-claim file, see below) · b35 201-character note · b37 17-character invoice · b38 missing key · b39 string amount · b40 fractional amount · b45 rate 0 · b46 file over 32,768 bytes.
 
 ## Retired case: b34 (size cap raised from 5 to 25)
 
@@ -71,6 +71,10 @@ The invoice-level money caps that followed from five lines rose in the same chan
 - The suite stays at 47 cases. The accepting side of the boundary (25 claim lines valid, 25 proofs valid, 26 proofs rejected, read tools taking 25 refs) is tested in `tests/cap.test.ts` and by the generated `qa/stress-wide` suite, whose answers also come from code.
 - The live record `qa/live/runs/b34-six-claims.adaptive.allow.json` (an intake rejection, no model session) was made on the retired file under the 5-line cap. `qa/live.ts` still verifies it against `retired/`: the bytes and the answer that were frozen when it ran. Nothing has been recorded on `b34-26-claims.json`.
 - `npm run score -- qa/blind/retired` fails by design: the product now returns PROOF for the retired file.
+
+### After the cap was removed
+
+There is now no limit on claim lines or proofs, so `b34-26-claims.json` (26 claims, 25 proofs) became a valid invoice that stops at PROOF and no longer tested a size bound. Its answer had never been worked by hand and nothing was recorded on it, so it was deleted, not retired. `cases/b34-no-claims.json` takes the slot: an empty `claims` list, the one bound left on the number of lines, answered `{ "stop": "FORMAT" }` by the three implementations. Where the points above say "25", read them as the state before this change. The suite stays at 47 cases, 46 of them the frozen hand answers.
 
 ## Runtime failures (not scorable offline)
 

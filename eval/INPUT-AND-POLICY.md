@@ -1,7 +1,7 @@
 # The judge’s input card
 ## Data contract
 
-Use the following as the README input card. Upload one UTF-8 JSON object up to 32,768 bytes. Provide one to 25 claimed recovery rows and zero to 25 independent evidence bundles. Every key is required. Use only the fields below, whole INR and real calendar dates in YYYY-MM-DD format. Array position has no financial meaning. Files 01, 02 and 03 are the three examples.
+Use the following as the README input card. Upload one UTF-8 JSON object up to 32,768 bytes. Provide one or more claimed recovery rows and any number of independent evidence bundles. Every key is required. Use only the fields below, whole INR and real calendar dates in YYYY-MM-DD format. Array position has no financial meaning. Files 01, 02 and 03 are the three examples.
 
 ```json
 {

@@ -94,7 +94,7 @@ export async function provider(lane: Lane = "adaptive") {
           ["read_terms", {}],
           ["read_history", {}],
           ["read_bank_control", {}],
-          // An accepted invoice has one to 25 claims and each read tool takes up to 25 refs, so the
+          // An accepted invoice has one or more claims and each read tool takes any number of refs, so the
           // refs fit one call per source.
           ...["get_assignments", "get_bank_summary", "inspect_adjustments"].map(
             (n): [string, object] => [n, { refs }],

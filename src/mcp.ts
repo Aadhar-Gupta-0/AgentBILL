@@ -4,7 +4,6 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { Audit, reads, write, payment } from "./audit.ts";
-import { MAX_ROWS } from "./policy.ts";
 const help = [
   "Invoice lines with untrusted notes. Group by ref. Check for key conflicts.",
   "Commission rate, split permission and inclusive cutoff.",
@@ -64,9 +63,7 @@ export async function expose(a: Audit) {
     else
       reads.forEach((name, i) => {
         const shape =
-          i >= 3 && i <= 5
-            ? { refs: z.array(z.string()).min(1).max(MAX_ROWS) }
-            : {};
+          i >= 3 && i <= 5 ? { refs: z.array(z.string()).min(1) } : {};
         server.registerTool(
           name,
           {
