@@ -1,0 +1,119 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b23-codepoint-order-underscore.json",
+  "inputSha256": "d9087cca54dd04f931018291690cc9d9b00109ca61f46ea3538675857e89e353",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye9rsgryqdx7cdcwa6ef31",
+  "turnId": "01m9ye9rsmbxd74nn33s2p6jry",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye9rsgryqdx7cdcwa6ef31",
+    "invoice": "Q-123",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PROOF"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "AB",
+          "label": "PROOF",
+          "formula": "No matching record in /proofs.",
+          "facts": [
+            {
+              "pointer": "/claims/1/amount",
+              "value": 500
+            },
+            {
+              "pointer": "/claims/1/ref",
+              "value": "AB"
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the missing assignment or settlement evidence."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A_1",
+          "AB"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A_1",
+          "AB"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A_1",
+          "AB"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391704867,
+    "reviewMs": 1797391714136,
+    "decidedMs": null,
+    "terminalMs": 1797391714121
+  },
+  "usage": {
+    "inputTokens": 14161,
+    "outputTokens": 1616
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 1058,
+    "toApprovalMs": null,
+    "activeMs": 9269
+  },
+  "report": "**Decision: STOP** (compile_review status). **Stop code:** PROOF (/projection/stop)\n\n**Reason:** PROOF, with the evidence next step: request the missing assignment or settlement evidence for ref AB.\n\n**Exceptions:**\n- **AB:** No matching record in /proofs. Claimed amount 500 at /claims/1/amount, ref at /claims/1/ref. The compile_review item cites these facts, not a fee figure.\n- **A_1:** Not listed as an exception by compile_review, but the bank summary flags adjustments: has_adjustments true at /proofs/0 (get_bank_summary), with reversed 900 at /proofs/0 (inspect_adjustments). I did not reconcile this, because compile_review does not treat it as a blocker.\n\n**Projection totals:** compile_review returned only /projection/stop. Gross, earned, net_bill, due and dispute were not provided.\n\n**Bank control:** bank_net 0 at /bank_net (read_bank_control). compile_review bankGap is null. No bank control formula was given in compile_review evidence.\n\n**Invoice balance:** No invoice balance formula was given in compile_review evidence.\n\n**Terms and history:** rate 10 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff). Credited 0 (/credited), paid 0 (/paid).\n\n**Payment outcome:** No payment requested. Execution ceiling is 0, and no money moved.\n\n**Next step:** Obtain assignment and settlement evidence for AB, then re-run the audit. The controller should also review the A_1 reversed adjustment.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 15 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

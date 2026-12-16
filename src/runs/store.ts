@@ -54,6 +54,9 @@ const MESSAGES = {
     "Approval was recorded but no receipt exists. No debit is asserted.",
   noRequest: "A review was compiled but no payment request was completed.",
   stale: "The review expired or its evidence changed. A fresh run is required.",
+  // Cross-run duplicate control (src/audit.ts paidElsewhere). Not a fault: do not upload again.
+  duplicate: (id: string) =>
+    `This invoice, identical in content, was already paid in an earlier run (receipt ${id}). No second payment was made.`,
 };
 const httpUrl = (s: unknown) => {
   try {
@@ -171,6 +174,9 @@ export class Runs {
       status: "",
       converted,
     };
+    // Cross-run duplicate control: the same invoice, identical in content, already paid here.
+    const digest = digestOf(x);
+    entry.audit.priorPayment = () => this.paidBefore(digest, entry.audit.run);
     this.entries.set(entry.id, entry);
     // Every callback closes over this entry alone, so a late event from an
     // older run can only ever reach its own record.
@@ -215,6 +221,20 @@ export class Runs {
       entry.metered = { costUsd, inputTokens, outputTokens, modelCalls, activeMs };
     }
     entry.ended = true;
+  }
+  /** A receipt held by another run on an invoice with this digest: open runs, then finished ones. */
+  private paidBefore(digest: string, run: string): { run: string; id: string } | null {
+    for (const e of this.entries.values()) {
+      if (e.audit.run === run || digestOf(e.audit.x) !== digest) continue;
+      const r = e.audit.receipt() as { id?: unknown } | null;
+      if (r) return { run: e.audit.run, id: String(r.id) };
+    }
+    const runs = new Set<string>();
+    for (const k of this.kept.values()) if (k.digest === digest && k.ledger !== run) runs.add(k.ledger);
+    if (!runs.size) return null;
+    const rows = this.ledger === ":memory:" ? this.keptReceipts : readLedger(this.ledger);
+    const hit = rows.find((r) => runs.has(r.run));
+    return hit ? { run: hit.run, id: hit.id } : null;
   }
   private evict() {
     if (this.entries.size < this.maxKept) return;
@@ -275,6 +295,9 @@ export class Runs {
       error =
         "The independent check disagreed with the computed result, so no amount was proposed. " +
         a.verifyFailed;
+    // An unpaid run on an invoice another run already paid says so, whatever the runtime ended with.
+    const prior = !row && state !== "PENDING" && state !== "RUNNING" ? a.paidElsewhere() : null;
+    if (prior && (state === "INCOMPLETE" || state === "STALE")) error = MESSAGES.duplicate(prior.id);
     const open = state === "RUNNING" || state === "PENDING";
     const history = a.observed.has("read_history");
     let evidence: Explanation | null = null;

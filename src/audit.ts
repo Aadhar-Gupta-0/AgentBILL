@@ -130,6 +130,13 @@ export class Audit {
   blocked?: Settlement;
   // The memory's answer at the last compile or post, for the desk.
   settlement?: Settlement;
+  // Set by the run owner (the desk, src/runs/store.ts): the receipt of another run that paid this
+  // same invoice, identical in content. Absent for a single run with nothing to compare against.
+  priorPayment?: () => { run: string; id: string } | null;
+  /** Another run's receipt for this exact invoice, or null. */
+  paidElsewhere(): { run: string; id: string } | null {
+    return this.priorPayment?.() ?? null;
+  }
   constructor(x: Invoice, path = ":memory:") {
     this.x = structuredClone(x);
     this.db = new DatabaseSync(path);
@@ -414,6 +421,8 @@ export class Audit {
       const existing = this.receipt();
       if (!existing) {
         if (this.denied) throw Error("BLOCKED");
+        // Cross-run duplicate control: an invoice another run already paid is never paid again.
+        if (this.paidElsewhere()) throw Error("BLOCKED");
         const result = this.solver(this.x);
         if (
           Date.now() > this.expires ||

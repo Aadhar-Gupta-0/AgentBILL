@@ -1,0 +1,128 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "20-excess-reversal.json",
+  "inputSha256": "43b084e9b204b44e3b197f11b840a35aa0834a485e3423eeee699bd4d9d56078",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye21x4cahbpah96k5tsyfy",
+  "turnId": "01m9ye21xa6rdqsc0xd4aejjpa",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye21x4cahbpah96k5tsyfy",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "A",
+          "label": "CONFLICT",
+          "formula": "Reconcile the claimed amount, settlement and reversal.",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 50000
+            },
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 50000
+            },
+            {
+              "pointer": "/proofs/0/pending",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 51000
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile the claimed amount, settlement and reversal."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391452047,
+    "reviewMs": 1797391462218,
+    "decidedMs": null,
+    "terminalMs": 1797391462195
+  },
+  "usage": {
+    "inputTokens": 18113,
+    "outputTokens": 1581
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 5,
+    "toolCalls": 8,
+    "toolBytes": 1039,
+    "toApprovalMs": null,
+    "activeMs": 10171
+  },
+  "report": "**Decision: STOP** (compile_review status: STOP)\n**Stop code:** CONFLICT (/projection/stop)\n**Reason:** Ref A has a CONFLICT between the claimed amount, settlement and reversal. compile_review gives no payable amount, so nothing can be paid.\n\n**Projection totals:** compile_review gives no gross, earned, net_bill, due or dispute totals. execution_ceiling is 0.\n\n**Exception ref A:**\n- Claimed amount: 50000 (/claims/0/amount)\n- Settled: 50000 (/proofs/0/settled)\n- Pending: 0 (/proofs/0/pending)\n- Reversed: 51000 (/proofs/0/reversed)\n- Fee questioned: not quantified by any tool\n- compile_review's formula: \"Reconcile the claimed amount, settlement and reversal.\"\n\n**Bank control:** compile_review gives bankGap as null. read_bank_control reports bank_net 0 (/bank_net).\n\n**Invoice balance:** compile_review gives no balance formula. read_history reports credited 0 and paid 0.\n\n**Payment outcome:** No payment was requested. submit_mock_commission was not called.\n\n**Next step:** Reconcile ref A's claimed amount, settlement and reversal, then rerun the audit.",
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 23 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

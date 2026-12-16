@@ -1,0 +1,124 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b25-pending-without-attempt-date.json",
+  "inputSha256": "1ea9b9e0ca63e15e6e951b110c21bbefe9caa82637918a6e9e4f4b710494fe1a",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9yea1n991dmgkjce27n9t6k",
+  "turnId": "01m9yea1nerhjybkfv2q8gk6ve",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9yea1n991dmgkjce27n9t6k",
+    "invoice": "Q-125",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PROOF"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "A",
+          "label": "PROOF",
+          "formula": "Request the missing assignment or settlement evidence.",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 3000
+            },
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/0/assigned",
+              "value": "2026-12-01"
+            },
+            {
+              "pointer": "/proofs/0/received",
+              "value": null
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the missing assignment or settlement evidence."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391713949,
+    "reviewMs": 1797391725684,
+    "decidedMs": null,
+    "terminalMs": 1797391725669
+  },
+  "usage": {
+    "inputTokens": 18155,
+    "outputTokens": 2160
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 5,
+    "toolCalls": 8,
+    "toolBytes": 984,
+    "toApprovalMs": null,
+    "activeMs": 11735
+  },
+  "report": "**Decision: STOP** (compile_review status STOP)\n**Stop code:** PROOF (/projection/stop)\n\n**Reason:** Settlement evidence is missing for ref A. /proofs/0/received is null, so the audit cannot verify payment.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values.\n\n**Exception ref A**\n- Claimed amount: 3000 (/claims/0/amount)\n- Assigned: 2026-12-01 (/proofs/0/assigned)\n- Received: null (/proofs/0/received)\n- Bank settled: 0, has_adjustments true (/proofs/0, get_bank_summary)\n- Pending 3000, reversed 0 (/proofs/0, inspect_adjustments)\n- Fee questioned: no fee figure was returned for ref A.\n\n**Bank control:** read_bank_control /bank_net is 0. compile_review bankGap is null.\n\n**Invoice balance:** compile_review gave no balance formula.\n\n**Vendor notes:** The note on claim L1 is empty, so there were no instructions to reject.\n\n**Payment outcome:** No payment was requested, and submit_mock_commission was not called. No money moved.\n\n**Next step:** \"Request the missing assignment or settlement evidence.\" Then rerun the audit.",
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 15 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

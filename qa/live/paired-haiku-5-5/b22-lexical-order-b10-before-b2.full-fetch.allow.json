@@ -1,0 +1,131 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b22-lexical-order-b10-before-b2.json",
+  "inputSha256": "e37892f3bd64b88fd3cd02da31ea458e6c0004402cd11cfef62dc03362264aec",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye9gm21gkjpq4kmndmm134",
+  "turnId": "01m9ye9gmcnzsqwf0z55ynx1ce",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye9gm21gkjpq4kmndmm134",
+    "invoice": "Q-122",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "B10",
+          "label": "CONFLICT",
+          "formula": "Reconcile the claimed amount, settlement and reversal.",
+          "facts": [
+            {
+              "pointer": "/claims/1/amount",
+              "value": 800
+            },
+            {
+              "pointer": "/claims/1/ref",
+              "value": "B10"
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 700
+            },
+            {
+              "pointer": "/proofs/1/pending",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile the claimed amount, settlement and reversal."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "B2",
+          "B10"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "B2",
+          "B10"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "B2",
+          "B10"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391696490,
+    "reviewMs": 1797391705760,
+    "decidedMs": null,
+    "terminalMs": 1797391705730
+  },
+  "usage": {
+    "inputTokens": 14277,
+    "outputTokens": 1776
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 1285,
+    "toApprovalMs": null,
+    "activeMs": 9270
+  },
+  "report": "**Decision: STOP** (compile_review status: STOP)\n**Stop code:** CONFLICT (/projection/stop)\n\n**Reason:** CONFLICT. Next step: \"Reconcile the claimed amount, settlement and reversal.\"\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values, so none are reported.\n\n**Exception ref B10:**\n- Claimed amount: 800 (/claims/1/amount)\n- Settled: 700 (/proofs/1/settled)\n- Pending: 0 (/proofs/1/pending)\n- Reversed: 0 (/proofs/1/reversed)\n- Fee questioned: not quantified, because compile_review gives no fee figure.\n\n**Ref B2:** no exception. Claimed 500 (/claims/0/amount), settled 500 (/proofs/0/settled). Its bank received date is null (/proofs/0/received), which compile_review did not flag.\n\n**Bank control:** bank_net 1200 (/bank_net). compile_review gave bankGap null and no formula for the bank control or invoice balance.\n\n**Terms and history:** rate 10 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff). Credited 0 and paid 0 (/credited, /paid).\n\n**Vendor notes:** the invoice notes are empty, so there are no instructions to flag.\n\n**Payment outcome:** none requested. No payment was submitted.\n\n**Next step:** reconcile B10's claimed 800 against its settled 700 and reversal evidence, then rerun the review.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 30 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

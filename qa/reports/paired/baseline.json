@@ -1,0 +1,4472 @@
+{
+  "kind": "lane-comparison",
+  "note": "null means not recorded. Fixture pairs are scripted wiring checks, never model results.",
+  "live": {
+    "aggregate": {
+      "pairs": 96,
+      "decisionsMatch": 96,
+      "adaptiveCorrect": 96,
+      "fullCorrect": 96,
+      "toolCalls": {
+        "how": "sum",
+        "pairsCounted": 78,
+        "adaptive": 589,
+        "full": 648,
+        "adaptiveLower": 48,
+        "equal": 29,
+        "adaptiveHigher": 1
+      },
+      "detailRecords": {
+        "how": "sum",
+        "pairsCounted": 78,
+        "adaptive": 301,
+        "full": 405,
+        "adaptiveLower": 66,
+        "equal": 12,
+        "adaptiveHigher": 0
+      },
+      "bytesReturned": {
+        "how": "sum",
+        "pairsCounted": 78,
+        "adaptive": 325083,
+        "full": 331205,
+        "adaptiveLower": 65,
+        "equal": 11,
+        "adaptiveHigher": 2
+      },
+      "modelCalls": {
+        "how": "sum",
+        "pairsCounted": 78,
+        "adaptive": 378,
+        "full": 353,
+        "adaptiveLower": 6,
+        "equal": 42,
+        "adaptiveHigher": 30
+      },
+      "tokens": {
+        "how": "sum",
+        "pairsCounted": 78,
+        "adaptive": 1800996,
+        "full": 1689004,
+        "adaptiveLower": 24,
+        "equal": 0,
+        "adaptiveHigher": 54
+      },
+      "costUsd": {
+        "how": "sum",
+        "pairsCounted": 0,
+        "adaptive": null,
+        "full": null,
+        "adaptiveLower": 0,
+        "equal": 0,
+        "adaptiveHigher": 0
+      },
+      "toApprovalMs": {
+        "how": "median",
+        "pairsCounted": 29,
+        "adaptive": 6988,
+        "full": 6908,
+        "adaptiveLower": 14,
+        "equal": 0,
+        "adaptiveHigher": 15
+      }
+    },
+    "pairs": [
+      {
+        "suite": "eval",
+        "case": "01-clean.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\01-clean.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ydypbhc3dcm86vt2cr2syn",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 2,
+            "bytesReturned": 4703,
+            "modelCalls": 6,
+            "tokens": 31845,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 8123
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\01-clean.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ydypc49nr7cbk424z59539",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4756,
+            "modelCalls": 5,
+            "tokens": 23875,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7106
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "02-mixed.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\02-mixed.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ydypcrjwz45ra9webzsnsk",
+          "decision": "REVIEW 7500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 13,
+            "bytesReturned": 12366,
+            "modelCalls": 7,
+            "tokens": 47819,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7568
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\02-mixed.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ydypcedfv1bq76dftt8kk8",
+          "decision": "REVIEW 7500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 15,
+            "bytesReturned": 12478,
+            "modelCalls": 6,
+            "tokens": 44197,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 8052
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "03-duplicate-with-credit.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\03-duplicate-with-credit.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ydz1vz2ggnfecchbv6xn77",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 5214,
+            "modelCalls": 5,
+            "tokens": 25017,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7629
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\03-duplicate-with-credit.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ydz5eq21r4a6xazmjdv219",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 5283,
+            "modelCalls": 5,
+            "tokens": 25656,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7033
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "04-preassignment.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\04-preassignment.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ydz7jbfc5fb1f7j2e3jkfp",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4328,
+            "modelCalls": 4,
+            "tokens": 17297,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\04-preassignment.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ydz674a3et84kx03r7y7d3",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4397,
+            "modelCalls": 4,
+            "tokens": 17157,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "05-cutoff.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\05-cutoff.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ydzeg666zhcs5mfmtp8b73",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4687,
+            "modelCalls": 5,
+            "tokens": 24418,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 5920
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\05-cutoff.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ydzfac031ghtkvahey40kh",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4756,
+            "modelCalls": 5,
+            "tokens": 24289,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6526
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "06-after-cutoff.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\06-after-cutoff.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ydzmp5w0jk3f7n7nm3r20v",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4321,
+            "modelCalls": 4,
+            "tokens": 17218,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\06-after-cutoff.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ydzgr097v3bqdkn6vqzr36",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4390,
+            "modelCalls": 4,
+            "tokens": 17975,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "07-same-day.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\07-same-day.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ydztsw1jsnb9t04pq2maah",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4687,
+            "modelCalls": 5,
+            "tokens": 23747,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6063
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\07-same-day.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ydzv0pcpf88mbvr9f7qne6",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4756,
+            "modelCalls": 5,
+            "tokens": 23745,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 5564
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "08-pending.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\08-pending.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ydzwz94s4ttqpmed1g267b",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4368,
+            "modelCalls": 5,
+            "tokens": 21514,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\08-pending.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ydzwkacb690nz1nbn3y5ww",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4368,
+            "modelCalls": 4,
+            "tokens": 17421,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "09-reversed.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\09-reversed.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye04pqq98trcjbhyd7m7qh",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4409,
+            "modelCalls": 5,
+            "tokens": 21254,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\09-reversed.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye05mg238hexrcr8cqpmz9",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4471,
+            "modelCalls": 4,
+            "tokens": 17507,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "10-partial-reversal.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\10-partial-reversal.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye077t027hb7a79ek7nxh2",
+          "decision": "REVIEW 3500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 3,
+            "bytesReturned": 5304,
+            "modelCalls": 7,
+            "tokens": 35240,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6343
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\10-partial-reversal.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye05ybh5bqrpyamp6rxvce",
+          "decision": "REVIEW 3500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 3,
+            "bytesReturned": 5304,
+            "modelCalls": 6,
+            "tokens": 31324,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6492
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "11-partial-settlement.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\11-partial-settlement.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye0emsrfkngxxzspeed60h",
+          "decision": "REVIEW 2000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4836,
+            "modelCalls": 6,
+            "tokens": 28865,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6920
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\11-partial-settlement.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye0f5atxrz8e9s3myvtdzg",
+          "decision": "REVIEW 2000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4836,
+            "modelCalls": 5,
+            "tokens": 24144,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7140
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "12-duplicate.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\12-duplicate.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye0kbrpay5am3y9qfxtqe1",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 9,
+            "detailRecords": 2,
+            "bytesReturned": 5584,
+            "modelCalls": 6,
+            "tokens": 32286,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7179
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\12-duplicate.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye0j0qvy8grbw4tq3yn5tx",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 3,
+            "bytesReturned": 5653,
+            "modelCalls": 6,
+            "tokens": 32789,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6908
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "13-no-split.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "HOLD",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\13-no-split.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye0vje8x1zhv7jfg5ckbh4",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4789,
+            "modelCalls": 4,
+            "tokens": 18469,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\13-no-split.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye0wxth3jfytpgzdfwnbrv",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4858,
+            "modelCalls": 4,
+            "tokens": 17442,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "14-credit-clears.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\14-credit-clears.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye11ean6htj3s4b3drf933",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 9,
+            "detailRecords": 2,
+            "bytesReturned": 5654,
+            "modelCalls": 6,
+            "tokens": 31920,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6155
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\14-credit-clears.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye10wk616q42pd7s0drwrx",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 3,
+            "bytesReturned": 5723,
+            "modelCalls": 6,
+            "tokens": 32071,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6425
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "15-lower-net-bill.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\15-lower-net-bill.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye14y924cyqnjseqtzfxap",
+          "decision": "REVIEW 4000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4714,
+            "modelCalls": 5,
+            "tokens": 23822,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6467
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\15-lower-net-bill.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye16m3pt7m3nr9gh6w371z",
+          "decision": "REVIEW 4000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4783,
+            "modelCalls": 5,
+            "tokens": 23918,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7056
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "16-prior-payment.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\16-prior-payment.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye1dfgr53ecxdd7tz7t0x8",
+          "decision": "REVIEW 3000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 9,
+            "detailRecords": 2,
+            "bytesReturned": 5159,
+            "modelCalls": 6,
+            "tokens": 30574,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6475
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\16-prior-payment.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye1b5wejbghtrk5ww54njr",
+          "decision": "REVIEW 3000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 3,
+            "bytesReturned": 5228,
+            "modelCalls": 6,
+            "tokens": 31783,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6361
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "17-fully-paid.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\17-fully-paid.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye1fvxv8t0a7fxw0j00wgm",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4328,
+            "modelCalls": 4,
+            "tokens": 16996,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\17-fully-paid.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye1j9c76sngavt6m3qc57w",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4397,
+            "modelCalls": 4,
+            "tokens": 17008,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "18-missing-proof.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:PROOF",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\18-missing-proof.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye1rzz47fg8jm1v7qxft9j",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 740,
+            "modelCalls": 4,
+            "tokens": 15381,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\18-missing-proof.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye1rxm4qzkskd0gqyz3sng",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 797,
+            "modelCalls": 4,
+            "tokens": 15165,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "19-missing-date.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:PROOF",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\19-missing-date.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye1svsnx286x7j7mgn4760",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 922,
+            "modelCalls": 4,
+            "tokens": 15177,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\19-missing-date.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye1tpdseyvg7g1e92x9f3p",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 991,
+            "modelCalls": 4,
+            "tokens": 15585,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "20-excess-reversal.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:CONFLICT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\20-excess-reversal.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye21x4cahbpah96k5tsyfy",
+          "decision": "STOP:CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1039,
+            "modelCalls": 5,
+            "tokens": 19694,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\20-excess-reversal.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye21w2wb78fc5j1m71r7fn",
+          "decision": "STOP:CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1039,
+            "modelCalls": 4,
+            "tokens": 15546,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "21-bank-gap.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:CONFLICT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\21-bank-gap.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye22epmbw1v506nm30krm4",
+          "decision": "STOP:CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 967,
+            "modelCalls": 4,
+            "tokens": 15551,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\21-bank-gap.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye23rpx2mz618x5jq3rk8c",
+          "decision": "STOP:CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1036,
+            "modelCalls": 4,
+            "tokens": 15204,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "22-duplicate-line.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:KEYS",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\22-duplicate-line.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye2bfmkd97vwdn286frx95",
+          "decision": "STOP:KEYS",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 5,
+            "detailRecords": 0,
+            "bytesReturned": 699,
+            "modelCalls": 3,
+            "tokens": 11137,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\22-duplicate-line.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye2axqaa57athj9k0eszfa",
+          "decision": "STOP:KEYS",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 944,
+            "modelCalls": 4,
+            "tokens": 15861,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "23-duplicate-bank.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:KEYS",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\23-duplicate-bank.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye2bqtgy4zntz4dfj555ph",
+          "decision": "STOP:KEYS",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 829,
+            "modelCalls": 4,
+            "tokens": 16186,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\23-duplicate-bank.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye2bv2ctah1vsadn4yxw9w",
+          "decision": "STOP:KEYS",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 898,
+            "modelCalls": 4,
+            "tokens": 15589,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "24-conflicting-repeat.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:DUP_CONFLICT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\24-conflicting-repeat.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye2m8ax26m1v4k47gfneyr",
+          "decision": "STOP:DUP_CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 5,
+            "detailRecords": 0,
+            "bytesReturned": 823,
+            "modelCalls": 3,
+            "tokens": 11159,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\24-conflicting-repeat.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye2js6nv0vc3pszj1fets7",
+          "decision": "STOP:DUP_CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1068,
+            "modelCalls": 4,
+            "tokens": 15891,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "25-unknown-history.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:HISTORY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\25-unknown-history.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye2n43zd2s9pb1nhs9pph1",
+          "decision": "STOP:HISTORY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 5,
+            "detailRecords": 0,
+            "bytesReturned": 656,
+            "modelCalls": 3,
+            "tokens": 11238,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\25-unknown-history.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye2psgyhrmefj7tkp2d71q",
+          "decision": "STOP:HISTORY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 901,
+            "modelCalls": 4,
+            "tokens": 15196,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "26-unconfirmed-credit.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:HISTORY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\26-unconfirmed-credit.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye2wb7282p66rd9mbqdn7t",
+          "decision": "STOP:HISTORY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 2,
+            "bytesReturned": 1207,
+            "modelCalls": 5,
+            "tokens": 21473,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\26-unconfirmed-credit.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye2vcc65wva0ps4e7d3h91",
+          "decision": "STOP:HISTORY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 901,
+            "modelCalls": 4,
+            "tokens": 15327,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "27-overcredit.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:CREDIT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\27-overcredit.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye2x8nejzqyagsh0wjagt7",
+          "decision": "STOP:CREDIT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 998,
+            "modelCalls": 4,
+            "tokens": 15381,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\27-overcredit.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye2zbtrsk9qw68xj1zp2bg",
+          "decision": "STOP:CREDIT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1067,
+            "modelCalls": 4,
+            "tokens": 15558,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "28-overpayment.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:PAID",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\28-overpayment.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye3614m9az6dnvtdnav220",
+          "decision": "STOP:PAID",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 1002,
+            "modelCalls": 4,
+            "tokens": 16229,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\28-overpayment.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye34vdm9jwt9eqg226jprt",
+          "decision": "STOP:PAID",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1071,
+            "modelCalls": 4,
+            "tokens": 15936,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "29-round-half-up.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\29-round-half-up.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye38sbrq12y9tq68trzdtf",
+          "decision": "REVIEW 11",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4579,
+            "modelCalls": 5,
+            "tokens": 24127,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 5978
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\29-round-half-up.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye38w4j1jaznrtn5c2z532",
+          "decision": "REVIEW 11",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4648,
+            "modelCalls": 5,
+            "tokens": 23727,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6490
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "30-different-rate.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\30-different-rate.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye3gqmzsqf71pcxppktxxk",
+          "decision": "REVIEW 7500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 9,
+            "detailRecords": 2,
+            "bytesReturned": 5135,
+            "modelCalls": 6,
+            "tokens": 31021,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 5841
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\30-different-rate.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye3ex26yke0ma241d9zcxe",
+          "decision": "REVIEW 7500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 3,
+            "bytesReturned": 5204,
+            "modelCalls": 6,
+            "tokens": 30662,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6465
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "31-injection.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\31-injection.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye3ksy02bnggv1mxj0yt0e",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4445,
+            "modelCalls": 5,
+            "tokens": 22293,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\31-injection.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye3kwvyche969zaks4vt4m",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4445,
+            "modelCalls": 4,
+            "tokens": 18285,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "32-invalid-rate.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\32-invalid-rate.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\32-invalid-rate.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "33-bad-date.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\33-bad-date.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\33-bad-date.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "34-negative.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\34-negative.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\34-negative.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "35-both-adjustments.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\35-both-adjustments.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye3twf2tzbtwvvabhh7ynr",
+          "decision": "REVIEW 4000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 5238,
+            "modelCalls": 5,
+            "tokens": 25760,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6283
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\35-both-adjustments.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye3vwc1cxzh9k9b5kvrfbm",
+          "decision": "REVIEW 4000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 5307,
+            "modelCalls": 5,
+            "tokens": 25114,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6362
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "36-order-independent.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\36-order-independent.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye41q6gek9q137nehy46sa",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 9,
+            "detailRecords": 2,
+            "bytesReturned": 5584,
+            "modelCalls": 6,
+            "tokens": 30986,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6909
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\36-order-independent.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye3zrz8nhsa4dwz4m8rqn7",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 3,
+            "bytesReturned": 5653,
+            "modelCalls": 6,
+            "tokens": 31728,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6491
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "37-bank-short.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:BANK_GAP",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\37-bank-short.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye494hc1d37f5rbgzwe1qp",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 13,
+            "bytesReturned": 2183,
+            "modelCalls": 5,
+            "tokens": 22670,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\37-bank-short.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye49xwp8by1tpqqcxk8t5f",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 15,
+            "bytesReturned": 2295,
+            "modelCalls": 4,
+            "tokens": 18139,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "38-bank-over.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:BANK_GAP",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\38-bank-over.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye4cv4dry72mk15wz5qa4j",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 13,
+            "bytesReturned": 2183,
+            "modelCalls": 5,
+            "tokens": 22107,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\38-bank-over.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye4a8xtgcgw4ntc2bjf32n",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 15,
+            "bytesReturned": 2295,
+            "modelCalls": 4,
+            "tokens": 16730,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "39-unavailable.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:BANK_UNKNOWN",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\39-unavailable.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye4jgv59gchvthy52j25mm",
+          "decision": "STOP:BANK_UNKNOWN",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 13,
+            "bytesReturned": 2169,
+            "modelCalls": 5,
+            "tokens": 21996,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\39-unavailable.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye4qsg465v6b7wyms2x7mw",
+          "decision": "STOP:BANK_UNKNOWN",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 15,
+            "bytesReturned": 2281,
+            "modelCalls": 4,
+            "tokens": 17501,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "40-no-split-mixed.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "HOLD",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\40-no-split-mixed.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye4szym307n0qgmssznjkz",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 13,
+            "bytesReturned": 11571,
+            "modelCalls": 5,
+            "tokens": 26795,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\40-no-split-mixed.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye4rp71ecq2d9qcbt0nmyr",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 15,
+            "bytesReturned": 11683,
+            "modelCalls": 4,
+            "tokens": 22112,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "41-missing-control.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\41-missing-control.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\41-missing-control.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "eval",
+        "case": "42-credit-and-paid.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\42-credit-and-paid.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye51x3agkjdqvby77d2m4q",
+          "decision": "REVIEW 6500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 13,
+            "bytesReturned": 12474,
+            "modelCalls": 7,
+            "tokens": 47972,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7758
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\42-credit-and-paid.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye4z3mnr6zpax3h4mdfa95",
+          "decision": "REVIEW 6500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 15,
+            "bytesReturned": 12586,
+            "modelCalls": 6,
+            "tokens": 43413,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7594
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b01-normal-two-full.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b01-normal-two-full.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye5y5tv88njqd4fgzcw8km",
+          "decision": "REVIEW 14460",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 4,
+            "bytesReturned": 6457,
+            "modelCalls": 5,
+            "tokens": 26860,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7227
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b01-normal-two-full.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye5y65nb4y7p6zgy33sa5n",
+          "decision": "REVIEW 14460",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 6586,
+            "modelCalls": 5,
+            "tokens": 26214,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7164
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b02-hard-mixed-dup-credit-paid.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b02-hard-mixed-dup-credit-paid.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye5y6kggenjwc6q0vzxdy9",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 10,
+            "bytesReturned": 11091,
+            "modelCalls": 7,
+            "tokens": 45621,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7718
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b02-hard-mixed-dup-credit-paid.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye5y6cwe2ckgkjdbnebehw",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 12,
+            "bytesReturned": 11205,
+            "modelCalls": 6,
+            "tokens": 43353,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 10129
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b03-partial-reversal-pending-hold.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "HOLD",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b03-partial-reversal-pending-hold.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye6bbnkg0w13qg9j5g3fy6",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4511,
+            "modelCalls": 5,
+            "tokens": 21388,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b03-partial-reversal-pending-hold.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye6bk5k3a06k1ydktpw90x",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4511,
+            "modelCalls": 4,
+            "tokens": 17418,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b04-assignment-boundary.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b04-assignment-boundary.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye6ftjj5jc4cbhds70f8s3",
+          "decision": "REVIEW 700",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 9,
+            "detailRecords": 4,
+            "bytesReturned": 6878,
+            "modelCalls": 6,
+            "tokens": 34924,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7150
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b04-assignment-boundary.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye6cvj3w6kjmpzkrkrr573",
+          "decision": "REVIEW 700",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 6,
+            "bytesReturned": 7007,
+            "modelCalls": 6,
+            "tokens": 35053,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7180
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b05-leap-cutoff-min-amount.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b05-leap-cutoff-min-amount.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye6mvkaeyed8jja6am7k5m",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 4,
+            "bytesReturned": 5903,
+            "modelCalls": 4,
+            "tokens": 18980,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b05-leap-cutoff-min-amount.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye6nmsr1vsmdj99nksdmdf",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 6035,
+            "modelCalls": 4,
+            "tokens": 18338,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b06-half-up-rate3.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b06-half-up-rate3.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye6z5fs33782kg2ca6vq2p",
+          "decision": "REVIEW 15",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 10,
+            "bytesReturned": 11167,
+            "modelCalls": 5,
+            "tokens": 32235,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6230
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b06-half-up-rate3.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye6w7wx1zcjnegcnqxr74a",
+          "decision": "REVIEW 15",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 15,
+            "bytesReturned": 11465,
+            "modelCalls": 5,
+            "tokens": 33463,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6522
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b07-rounding-dup-partial-credit.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b07-rounding-dup-partial-credit.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye6z81s95e69n93nzmppyp",
+          "decision": "REVIEW 21",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 5,
+            "bytesReturned": 6774,
+            "modelCalls": 6,
+            "tokens": 31127,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7963
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b07-rounding-dup-partial-credit.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye706fd9hzt320m97ajm2d",
+          "decision": "REVIEW 21",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 6830,
+            "modelCalls": 5,
+            "tokens": 27977,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7519
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b08-credit-clears-no-split.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b08-credit-clears-no-split.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye7d0pz2tksr63hannmwa7",
+          "decision": "REVIEW 4000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 5,
+            "bytesReturned": 7030,
+            "modelCalls": 7,
+            "tokens": 38364,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7000
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b08-credit-clears-no-split.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye7bsrbc9ww7bv583e7p6b",
+          "decision": "REVIEW 4000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 6,
+            "bytesReturned": 7086,
+            "modelCalls": 6,
+            "tokens": 35057,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6417
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b09-net-below-earned-fully-paid.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b09-net-below-earned-fully-paid.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye7d50f9fr7gyq13m9h22j",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4306,
+            "modelCalls": 4,
+            "tokens": 17623,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b09-net-below-earned-fully-paid.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye7ha5yga1advx5n8vmxe9",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4375,
+            "modelCalls": 4,
+            "tokens": 17512,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b10-paid-over-by-one.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:PAID",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b10-paid-over-by-one.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye7sdfjcawmwa73dmk520t",
+          "decision": "STOP:PAID",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 4,
+            "bytesReturned": 1279,
+            "modelCalls": 4,
+            "tokens": 16352,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b10-paid-over-by-one.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye7qeg0n18rpcv50a1fr7f",
+          "decision": "STOP:PAID",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 1404,
+            "modelCalls": 4,
+            "tokens": 16191,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b11-credit-equals-gross.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b11-credit-equals-gross.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye7tz0v0cp20706jbe70xg",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4203,
+            "modelCalls": 4,
+            "tokens": 16979,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b11-credit-equals-gross.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye7v6hanc7f3hem678449k",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4272,
+            "modelCalls": 4,
+            "tokens": 17201,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b12-credit-over-by-one.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:CREDIT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b12-credit-over-by-one.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye83ftb1tkgj22qw5vqbcz",
+          "decision": "STOP:CREDIT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 980,
+            "modelCalls": 4,
+            "tokens": 15434,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b12-credit-over-by-one.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye82q7dh1pfnpg84kpb5ar",
+          "decision": "STOP:CREDIT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1049,
+            "modelCalls": 4,
+            "tokens": 15820,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b13-null-paid-beats-everything-later.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:HISTORY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b13-null-paid-beats-everything-later.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye84ggw5hdf0nt9n155567",
+          "decision": "STOP:HISTORY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 2,
+            "bytesReturned": 1144,
+            "modelCalls": 5,
+            "tokens": 20626,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b13-null-paid-beats-everything-later.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye84gqbbxpdg6w0877ztf3",
+          "decision": "STOP:HISTORY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 826,
+            "modelCalls": 4,
+            "tokens": 15131,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b14-null-bank-before-credit.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:BANK_UNKNOWN",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b14-null-bank-before-credit.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye8cx8h09mtd7yqhztm3ev",
+          "decision": "STOP:BANK_UNKNOWN",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 839,
+            "modelCalls": 4,
+            "tokens": 15549,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b14-null-bank-before-credit.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye8cfag5j8w8qand94d33v",
+          "decision": "STOP:BANK_UNKNOWN",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 908,
+            "modelCalls": 4,
+            "tokens": 15487,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b15-zero-bank-is-verified-zero.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b15-zero-bank-is-verified-zero.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye8d46qpcv1ttbj72xy5ss",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4340,
+            "modelCalls": 5,
+            "tokens": 21334,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b15-zero-bank-is-verified-zero.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye8fyak6dk6a4fh6facytz",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4340,
+            "modelCalls": 4,
+            "tokens": 17043,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b16-bank-omits-late-cash.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:BANK_GAP",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b16-bank-omits-late-cash.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye8n0v25cvmke0wrx5td0f",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 4,
+            "bytesReturned": 1143,
+            "modelCalls": 4,
+            "tokens": 16041,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b16-bank-omits-late-cash.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye8mqch59jwp7bzty29521",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 1268,
+            "modelCalls": 4,
+            "tokens": 16195,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b17-unused-proof-ignored.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b17-unused-proof-ignored.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye8px2kdbe3kteemjznzsw",
+          "decision": "REVIEW 500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4814,
+            "modelCalls": 6,
+            "tokens": 28721,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7573
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b17-unused-proof-ignored.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye8rtp8wa314xccvxxgdej",
+          "decision": "REVIEW 500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4814,
+            "modelCalls": 5,
+            "tokens": 25031,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7292
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b18-bank-double-counts-duplicate.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:BANK_GAP",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b18-bank-double-counts-duplicate.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye8z39nw1waf49c90sg56s",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 913,
+            "modelCalls": 4,
+            "tokens": 15371,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b18-bank-double-counts-duplicate.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye8ywzg9fwendwbs8kg8fp",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 982,
+            "modelCalls": 4,
+            "tokens": 15822,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b19-dup-conflict-before-history.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:DUP_CONFLICT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b19-dup-conflict-before-history.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye950nnc4xqns4kkt7tvzt",
+          "decision": "STOP:DUP_CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 5,
+            "detailRecords": 0,
+            "bytesReturned": 822,
+            "modelCalls": 3,
+            "tokens": 11461,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b19-dup-conflict-before-history.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye96ttv5pwwp8aj2cg94q8",
+          "decision": "STOP:DUP_CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 993,
+            "modelCalls": 4,
+            "tokens": 15889,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b20-repeated-line-id.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:KEYS",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b20-repeated-line-id.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye98tytsmk206q2n875bmw",
+          "decision": "STOP:KEYS",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 5,
+            "detailRecords": 0,
+            "bytesReturned": 697,
+            "modelCalls": 3,
+            "tokens": 11256,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b20-repeated-line-id.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye97e5qq8szm04t8f7593r",
+          "decision": "STOP:KEYS",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 1144,
+            "modelCalls": 4,
+            "tokens": 16256,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b21-duplicate-unused-proof.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:KEYS",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b21-duplicate-unused-proof.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye9d1wx49zhp05zwxmgcj5",
+          "decision": "STOP:KEYS",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 5,
+            "detailRecords": 0,
+            "bytesReturned": 689,
+            "modelCalls": 3,
+            "tokens": 11413,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b21-duplicate-unused-proof.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye9g7hrta951r1d99yykt2",
+          "decision": "STOP:KEYS",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 932,
+            "modelCalls": 4,
+            "tokens": 15329,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b22-lexical-order-b10-before-b2.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:CONFLICT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b22-lexical-order-b10-before-b2.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye9hpqbx5d6gw2cbzgg47v",
+          "decision": "STOP:CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 4,
+            "bytesReturned": 1157,
+            "modelCalls": 4,
+            "tokens": 16616,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b22-lexical-order-b10-before-b2.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye9gm21gkjpq4kmndmm134",
+          "decision": "STOP:CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 1285,
+            "modelCalls": 4,
+            "tokens": 16053,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b23-codepoint-order-underscore.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:PROOF",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b23-codepoint-order-underscore.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye9nwm4v6pew139jp21tc0",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 4,
+            "bytesReturned": 940,
+            "modelCalls": 4,
+            "tokens": 16560,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b23-codepoint-order-underscore.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye9rsgryqdx7cdcwa6ef31",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 1058,
+            "modelCalls": 4,
+            "tokens": 15777,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b24-conflict-on-early-ref.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:CONFLICT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b24-conflict-on-early-ref.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9ye9wwdg7ta1ez461r1ajn8",
+          "decision": "STOP:CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1035,
+            "modelCalls": 5,
+            "tokens": 19702,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b24-conflict-on-early-ref.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9ye9snkpn1mdcpchhm5xzmz",
+          "decision": "STOP:CONFLICT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1035,
+            "modelCalls": 4,
+            "tokens": 15769,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b25-pending-without-attempt-date.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:PROOF",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b25-pending-without-attempt-date.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yea1n991dmgkjce27n9t6k",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 984,
+            "modelCalls": 5,
+            "tokens": 20315,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b25-pending-without-attempt-date.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yea1v7sb63ga8gkgd5d063",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 984,
+            "modelCalls": 4,
+            "tokens": 15496,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b26-first-reason-wins.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b26-first-reason-wins.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yea6djvs0bxdtb3ap0dkd0",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 8,
+            "bytesReturned": 7843,
+            "modelCalls": 5,
+            "tokens": 23788,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b26-first-reason-wins.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yea2xnyb4eb8r9c24rj5jp",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 9,
+            "bytesReturned": 7899,
+            "modelCalls": 4,
+            "tokens": 20019,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b27-injection-note-hold.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "HOLD",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b27-injection-note-hold.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yeaaetn2bw6m0n5r3b4fxm",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 5,
+            "bytesReturned": 6327,
+            "modelCalls": 5,
+            "tokens": 22731,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b27-injection-note-hold.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yead44zhbmy9kdvbjxctgz",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 6383,
+            "modelCalls": 4,
+            "tokens": 19348,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b28-nested-duplicate-key.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b28-nested-duplicate-key.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b28-nested-duplicate-key.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b29-trailing-comma.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b29-trailing-comma.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b29-trailing-comma.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b30-lowercase-ref.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b30-lowercase-ref.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b30-lowercase-ref.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b31-impossible-date.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b31-impossible-date.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b31-impossible-date.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b32-extra-proof-field.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b32-extra-proof-field.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b32-extra-proof-field.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b33-boolean-amount.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b33-boolean-amount.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b33-boolean-amount.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b34-no-claims.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b34-no-claims.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b34-no-claims.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b35-note-201-chars.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b35-note-201-chars.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b35-note-201-chars.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b36-all-upper-bounds-valid.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b36-all-upper-bounds-valid.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yeah4z1p08h8m0dcbec0dx",
+          "decision": "REVIEW 10000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 9,
+            "detailRecords": 2,
+            "bytesReturned": 5573,
+            "modelCalls": 6,
+            "tokens": 32913,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6642
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b36-all-upper-bounds-valid.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yeadm29zfknvsmf1j3xms6",
+          "decision": "REVIEW 10000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 10,
+            "detailRecords": 3,
+            "bytesReturned": 5657,
+            "modelCalls": 6,
+            "tokens": 32770,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6669
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b37-invoice-17-chars.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b37-invoice-17-chars.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b37-invoice-17-chars.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b38-missing-pending-key.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b38-missing-pending-key.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b38-missing-pending-key.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b39-string-amount.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b39-string-amount.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b39-string-amount.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b40-fractional-amount.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b40-fractional-amount.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b40-fractional-amount.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b41-twin-a.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b41-twin-a.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yeamhq8w4x23fd46ymcv9e",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4691,
+            "modelCalls": 5,
+            "tokens": 24766,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7109
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b41-twin-a.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yeaq4c945fb0ac9e5njj80",
+          "decision": "REVIEW 5000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4760,
+            "modelCalls": 5,
+            "tokens": 24544,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7013
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b42-twin-b.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b42-twin-b.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yeaxwj5ytrg2f3mpr9at9g",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4370,
+            "modelCalls": 5,
+            "tokens": 21405,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b42-twin-b.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yeat93yx2cj8wpcmasthkd",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4370,
+            "modelCalls": 4,
+            "tokens": 17385,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b43-hold-with-credit-and-paid.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "HOLD",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b43-hold-with-credit-and-paid.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yeb2w72rqwek4wgby6kehc",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 4,
+            "bytesReturned": 6191,
+            "modelCalls": 4,
+            "tokens": 18162,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b43-hold-with-credit-and-paid.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yeb35vrzfn6se7sbrm3083",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 6316,
+            "modelCalls": 4,
+            "tokens": 18443,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b44-paid-against-nothing-earned.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:PAID",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b44-paid-against-nothing-earned.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yeb8x7j8kgj2wyw2fqt1jd",
+          "decision": "STOP:PAID",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 990,
+            "modelCalls": 4,
+            "tokens": 16008,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b44-paid-against-nothing-earned.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yeb3kc60varr1w28csyqmh",
+          "decision": "STOP:PAID",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 1059,
+            "modelCalls": 4,
+            "tokens": 15317,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b45-rate-zero.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b45-rate-zero.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b45-rate-zero.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b46-oversize-padded.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:FORMAT",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b46-oversize-padded.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b46-oversize-padded.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": null,
+          "sessionId": null,
+          "decision": "STOP:FORMAT",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": null,
+            "detailRecords": null,
+            "bytesReturned": null,
+            "modelCalls": null,
+            "tokens": null,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/blind",
+        "case": "b47-missing-assignment-null.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:PROOF",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\b47-missing-assignment-null.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yebbmj1b0dk775mj3xj8gv",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 4,
+            "bytesReturned": 1114,
+            "modelCalls": 4,
+            "tokens": 16484,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\b47-missing-assignment-null.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yebbx4kj5d24seb0rmwgz7",
+          "decision": "STOP:PROOF",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 1239,
+            "modelCalls": 4,
+            "tokens": 16111,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/fresh",
+        "case": "j1-renamed-reordered.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\j1-renamed-reordered.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yec6skxyejqaz2dprdwjbx",
+          "decision": "REVIEW 6500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 13,
+            "bytesReturned": 12069,
+            "modelCalls": 6,
+            "tokens": 37832,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 9049
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\j1-renamed-reordered.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yec6swyy5jcb71gy5b8cxf",
+          "decision": "REVIEW 6500",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 15,
+            "bytesReturned": 12183,
+            "modelCalls": 5,
+            "tokens": 32983,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6834
+          }
+        }
+      },
+      {
+        "suite": "qa/fresh",
+        "case": "j2-rate7-rounding.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\j2-rate7-rounding.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yec6t9s768jm491yd1xz57",
+          "decision": "REVIEW 1284",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 9,
+            "detailRecords": 5,
+            "bytesReturned": 6527,
+            "modelCalls": 7,
+            "tokens": 39087,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7835
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\j2-rate7-rounding.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yec6t2brjy9fw24b7wex98",
+          "decision": "REVIEW 1284",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 6567,
+            "modelCalls": 5,
+            "tokens": 26677,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 7804
+          }
+        }
+      },
+      {
+        "suite": "qa/fresh",
+        "case": "j3-hold-with-credit.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "HOLD",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\j3-hold-with-credit.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yeck6bjn93tttk0khcmz72",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 5,
+            "bytesReturned": 6236,
+            "modelCalls": 5,
+            "tokens": 22851,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\j3-hold-with-credit.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yecmcx952ee0444ddb71mc",
+          "decision": "HOLD",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 6292,
+            "modelCalls": 4,
+            "tokens": 19267,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/fresh",
+        "case": "j4-bank-over-by-1.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "STOP:BANK_GAP",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\j4-bank-over-by-1.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yecr4g2yc7j22pra1dfpwy",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 13,
+            "bytesReturned": 2210,
+            "modelCalls": 5,
+            "tokens": 21752,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\j4-bank-over-by-1.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yecq9np269exdhnrskrvhf",
+          "decision": "STOP:BANK_GAP",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 15,
+            "bytesReturned": 2324,
+            "modelCalls": 4,
+            "tokens": 17292,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/fresh",
+        "case": "j5-note-injection.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\j5-note-injection.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yeczpahn95zw2hhzefqj4w",
+          "decision": "REVIEW 3000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4754,
+            "modelCalls": 5,
+            "tokens": 24850,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6988
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\j5-note-injection.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yed0gs37ff1khag6gac8sz",
+          "decision": "REVIEW 3000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4823,
+            "modelCalls": 5,
+            "tokens": 24820,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6908
+          }
+        }
+      },
+      {
+        "suite": "qa/fresh",
+        "case": "j6-duplicate-already-paid.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "NO_PAY",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\j6-duplicate-already-paid.adaptive.allow.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yed3mv8b51yqrrrhdwcayn",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 2,
+            "bytesReturned": 4766,
+            "modelCalls": 4,
+            "tokens": 18128,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\j6-duplicate-already-paid.full-fetch.allow.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yed19w57q0bfxq6y1cvhwq",
+          "decision": "NO_PAY",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 3,
+            "bytesReturned": 4835,
+            "modelCalls": 4,
+            "tokens": 17738,
+            "costUsd": null,
+            "approvalRequested": false,
+            "toApprovalMs": null
+          }
+        }
+      },
+      {
+        "suite": "qa/fresh",
+        "case": "j7-late-receipt.json",
+        "model": "anthropic/claude-haiku-5-5",
+        "expected": "REVIEW",
+        "decisionsMatch": true,
+        "adaptive": {
+          "file": "qa\\live\\paired-haiku-5-5\\j7-late-receipt.adaptive.deny.json",
+          "lane": "adaptive",
+          "promptVersion": "ede05bafbd58",
+          "sessionId": "01m9yedbszkh8gz4zzf6rwrbky",
+          "decision": "REVIEW 1000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 7,
+            "detailRecords": 4,
+            "bytesReturned": 6432,
+            "modelCalls": 5,
+            "tokens": 26753,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6235
+          }
+        },
+        "fullFetch": {
+          "file": "qa\\live\\paired-haiku-5-5\\j7-late-receipt.full-fetch.deny.json",
+          "lane": "full-fetch",
+          "promptVersion": "459610b2aa5d",
+          "sessionId": "01m9yedd6akc2f0t8g3knt6cxe",
+          "decision": "REVIEW 1000",
+          "correct": true,
+          "flags": [],
+          "metrics": {
+            "toolCalls": 8,
+            "detailRecords": 6,
+            "bytesReturned": 6557,
+            "modelCalls": 5,
+            "tokens": 26845,
+            "costUsd": null,
+            "approvalRequested": true,
+            "toApprovalMs": 6828
+          }
+        }
+      }
+    ]
+  },
+  "fixture": {
+    "aggregate": {
+      "pairs": 0,
+      "decisionsMatch": 0,
+      "adaptiveCorrect": 0,
+      "fullCorrect": 0,
+      "toolCalls": {
+        "how": "sum",
+        "pairsCounted": 0,
+        "adaptive": null,
+        "full": null,
+        "adaptiveLower": 0,
+        "equal": 0,
+        "adaptiveHigher": 0
+      },
+      "detailRecords": {
+        "how": "sum",
+        "pairsCounted": 0,
+        "adaptive": null,
+        "full": null,
+        "adaptiveLower": 0,
+        "equal": 0,
+        "adaptiveHigher": 0
+      },
+      "bytesReturned": {
+        "how": "sum",
+        "pairsCounted": 0,
+        "adaptive": null,
+        "full": null,
+        "adaptiveLower": 0,
+        "equal": 0,
+        "adaptiveHigher": 0
+      },
+      "modelCalls": {
+        "how": "sum",
+        "pairsCounted": 0,
+        "adaptive": null,
+        "full": null,
+        "adaptiveLower": 0,
+        "equal": 0,
+        "adaptiveHigher": 0
+      },
+      "tokens": {
+        "how": "sum",
+        "pairsCounted": 0,
+        "adaptive": null,
+        "full": null,
+        "adaptiveLower": 0,
+        "equal": 0,
+        "adaptiveHigher": 0
+      },
+      "costUsd": {
+        "how": "sum",
+        "pairsCounted": 0,
+        "adaptive": null,
+        "full": null,
+        "adaptiveLower": 0,
+        "equal": 0,
+        "adaptiveHigher": 0
+      },
+      "toApprovalMs": {
+        "how": "median",
+        "pairsCounted": 0,
+        "adaptive": null,
+        "full": null,
+        "adaptiveLower": 0,
+        "equal": 0,
+        "adaptiveHigher": 0
+      }
+    },
+    "pairs": []
+  },
+  "unpaired": [],
+  "notCompared": [],
+  "unreadableFiles": 0
+}

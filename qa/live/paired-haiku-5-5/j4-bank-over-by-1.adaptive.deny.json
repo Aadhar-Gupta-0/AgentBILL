@@ -1,0 +1,162 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/fresh",
+  "case": "j4-bank-over-by-1.json",
+  "inputSha256": "99ca2a073d6d7f8fe0f97ffa5e5164ea4beadb1ee9346215d63026c72f9ec83d",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9yecr4g2yc7j22pra1dfpwy",
+  "turnId": "01m9yecr4rh7v3jt1kd2spjyk3",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9yecr4g2yc7j22pra1dfpwy",
+    "invoice": "ACME-Q4",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "BANK_GAP"
+    },
+    "credited": 2000,
+    "paid": 1000,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": -1,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "95000 − 95001 = -1",
+          "facts": [
+            {
+              "pointer": "/proofs/4/settled",
+              "value": 50000
+            },
+            {
+              "pointer": "/proofs/4/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/3/settled",
+              "value": 30000
+            },
+            {
+              "pointer": "/proofs/3/reversed",
+              "value": 30000
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 20000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 25000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 95001
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Resolve the bank difference before certifying fees."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "R2",
+          "R4",
+          "R5"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391802494,
+    "reviewMs": 1797391814194,
+    "decidedMs": null,
+    "terminalMs": 1797391814174
+  },
+  "usage": {
+    "inputTokens": 19867,
+    "outputTokens": 1885
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 5,
+    "toolCalls": 8,
+    "toolBytes": 2210,
+    "toApprovalMs": null,
+    "activeMs": 11700
+  },
+  "report": "**Decision: STOP.** compile_review status: **STOP**. Stop code (/projection/stop): **BANK_GAP**.\n\n**Reason:** The bank control does not match. compile_review's bank control formula is \"95000 − 95001 = -1\" (/bank_net is 95001). The execution ceiling is 0 (/execution_ceiling). No payment is permitted, so I did not call submit_mock_commission.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values. Its projection contains only the stop code.\n\n**Exception refs (source paths from the tools):**\n- **R2:** 30000 reversed (/proofs/3); has_adjustments is true (/proofs/3 summary). Claim amount 30000 (/claims).\n- **R4:** 15000 pending (/proofs/1); settled 25000 (/proofs/1/settled); has_adjustments is true.\n- **R5:** 10000 pending (/proofs/0); settled 0 (/proofs/0/settled); has_adjustments is true. Claim amount 10000 (/claims).\n\n**Invoice balance:** compile_review gave no invoice balance formula, so I cannot quote one.\n\n**Other evidence:** Terms: rate 10 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff). History: credited 2000 (/credited), paid 1000 (/paid). No invoice note contained instructions.\n\n**Payment outcome:** None requested; no money moved.\n\n**Next step:** Resolve the bank difference before certifying fees (compile_review nextStep). Then re-run the audit with the pending and reversed amounts for R2, R4 and R5 resolved.",
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 20 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

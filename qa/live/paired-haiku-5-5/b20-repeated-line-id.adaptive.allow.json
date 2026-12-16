@@ -1,0 +1,98 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b20-repeated-line-id.json",
+  "inputSha256": "228cbd19866736cd7b2372b4abda3322bc29589313ab36e84daa30ce7fe81300",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye98tytsmk206q2n875bmw",
+  "turnId": "01m9ye98vax6z5mjh8qfm6ydng",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye98tytsmk206q2n875bmw",
+    "invoice": "Q-120",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "KEYS"
+    },
+    "credited": null,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "KEYS",
+          "formula": "Resolve the duplicate line ID or proof reference.",
+          "facts": [
+            {
+              "pointer": "/claims/0/id",
+              "value": "L1"
+            },
+            {
+              "pointer": "/claims/1/id",
+              "value": "L1"
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Resolve the duplicate line ID or proof reference."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391688516,
+    "reviewMs": 1797391696478,
+    "decidedMs": null,
+    "terminalMs": 1797391696445
+  },
+  "usage": {
+    "inputTokens": 9906,
+    "outputTokens": 1350
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 3,
+    "toolCalls": 5,
+    "toolBytes": 697,
+    "toApprovalMs": null,
+    "activeMs": 7962
+  },
+  "report": "**Decision: STOP**, stop code **KEYS** (/projection/stop).\n\n**Reason:** KEYS. Two claim lines share the same line ID \"L1\": /claims/0/id and /claims/1/id. The invoice gate is KEYS (read_invoice, /invoice and /claims). Duplicate-key resolution is required before any review.\n\n**Projection totals:** compile_review returned only /projection/stop. It gave no gross, earned, net_bill, due or dispute values, so none are reported.\n\n**Exception refs:** compile_review lists no per-ref reason or fee. Invoice claims are ref A (/claims/0, amount 100) and ref B (/claims/1, amount 200). Both share line ID L1.\n\n**Bank control:** compile_review gives bankGap as null and no formula. read_bank_control reports bank_net 300 (/bank_net). I have not checked it against the invoice.\n\n**Invoice balance:** No formula was returned. read_history reports credited as null (/credited) and paid as 0 (/paid).\n\n**Payment outcome:** Not requested. submit_mock_commission was never called, and no money moved.\n\n**Part payment:** /part is true (read_terms, /part), but no payment is permitted while the STOP is open.\n\n**Next step:** Resolve the duplicate line ID L1 (/claims/0/id and /claims/1/id) or supply proof reference, then rerun the audit. The controller should review the invoice manually.",
+  "notes": "From run(): 3 model calls, 5 observed tool calls, setup 33 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

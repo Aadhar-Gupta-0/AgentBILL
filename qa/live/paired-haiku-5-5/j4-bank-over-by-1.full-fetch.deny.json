@@ -1,0 +1,164 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/fresh",
+  "case": "j4-bank-over-by-1.json",
+  "inputSha256": "99ca2a073d6d7f8fe0f97ffa5e5164ea4beadb1ee9346215d63026c72f9ec83d",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9yecq9np269exdhnrskrvhf",
+  "turnId": "01m9yecq9yt3n92am54n2gymxs",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9yecq9np269exdhnrskrvhf",
+    "invoice": "ACME-Q4",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "BANK_GAP"
+    },
+    "credited": 2000,
+    "paid": 1000,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": -1,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "95000 − 95001 = -1",
+          "facts": [
+            {
+              "pointer": "/proofs/4/settled",
+              "value": 50000
+            },
+            {
+              "pointer": "/proofs/4/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/3/settled",
+              "value": 30000
+            },
+            {
+              "pointer": "/proofs/3/reversed",
+              "value": 30000
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 20000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 25000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 95001
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Resolve the bank difference before certifying fees."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391801616,
+    "reviewMs": 1797391811868,
+    "decidedMs": null,
+    "terminalMs": 1797391811828
+  },
+  "usage": {
+    "inputTokens": 15523,
+    "outputTokens": 1769
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 2324,
+    "toApprovalMs": null,
+    "activeMs": 10252
+  },
+  "report": "**Decision: STOP**, stop code **BANK_GAP** (/projection/stop).\n\n**Reason:** BANK_GAP at /projection/stop. Next step per compile_review: \"Resolve the bank difference before certifying fees.\" No payment was requested.\n\n**Bank control:** \"95000 − 95001 = -1\" (bank_net at /bank_net; gap at /gap).\n\n**Invoice balance:** compile_review gave no invoice balance formula.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values, only the stop code. execution_ceiling is 0.\n\n**Exception refs (bank evidence, not fee amounts):**\n- R2: reversed 30000, /proofs/3/reversed. Adjustment flag at /proofs/3.\n- R4: pending 15000, /proofs/1/pending. Adjustment flag at /proofs/1.\n- R5: pending 10000, /proofs/0/pending. Settled 0 at /proofs/0/settled, so no bank settlement.\n\nNo fee questioned per ref was returned, so I have not computed one.\n\n**Clean refs:** R1 (/proofs/4) and R3 (/proofs/2) show no adjustments.\n\n**Invoice notes:** all claim notes were empty, so there were no suspicious instructions.\n\n**Payment outcome:** none requested; no money moved.\n\n**Next step:** resolve the bank gap and the R2, R4 and R5 adjustments, then re-run compile_review.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 40 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

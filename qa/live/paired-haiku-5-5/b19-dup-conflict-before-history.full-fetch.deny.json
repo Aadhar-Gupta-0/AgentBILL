@@ -1,0 +1,124 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b19-dup-conflict-before-history.json",
+  "inputSha256": "609374d22e64a0cc095d8f1d1d0db15c88159404af0862371f77fc874053c125",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye96ttv5pwwp8aj2cg94q8",
+  "turnId": "01m9ye96v6e1v72yqyc1bkam6f",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye96ttv5pwwp8aj2cg94q8",
+    "invoice": "Q-119",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "DUP_CONFLICT"
+    },
+    "credited": null,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "DUP_CONFLICT",
+          "formula": "Request the correct amount for the repeated reference.",
+          "facts": [
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 5000
+            },
+            {
+              "pointer": "/claims/1/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 5001
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the correct amount for the repeated reference."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391686463,
+    "reviewMs": 1797391696075,
+    "decidedMs": null,
+    "terminalMs": 1797391696041
+  },
+  "usage": {
+    "inputTokens": 14212,
+    "outputTokens": 1677
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 993,
+    "toApprovalMs": null,
+    "activeMs": 9612
+  },
+  "report": "**Decision: STOP** (compile_review status: STOP)\n**Stop code:** DUP_CONFLICT (/projection/stop)\n\n**Reason:** Invoice Q-119 claims ref A twice with different amounts. Next step per evidence: \"Request the correct amount for the repeated reference.\"\n- Exception, ref A: /claims/0/amount = 5000 and /claims/1/amount = 5001 (both ref A, /claims/0/ref and /claims/1/ref).\n- Fee questioned: not computed by any tool, so no figure is stated.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values. Only /projection/stop is present.\n\n**Evidence gaps:**\n- Assignments, bank settlements and adjustments for ref A are all missing at /proofs.\n- Bank control: /bank_net is null and bankGap is null. No balance formula was given.\n- Invoice balance formula: none was given.\n- History: /paid = 0, /credited = null.\n\n**Payment outcome:** Never requested. No payment was submitted and no money moved.\n\n**Terms:** rate 10 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff).\n\n**Next step:** Obtain the correct amount for ref A and the missing ref A proofs, then re-run the audit.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 34 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

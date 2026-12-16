@@ -1,0 +1,162 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "39-unavailable.json",
+  "inputSha256": "ae3187f1db32644e0eb34313242122f124138a0fff29f3bbf7344f37bd428500",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye4jgv59gchvthy52j25mm",
+  "turnId": "01m9ye4jjvtpjad3wkez9hx08s",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye4jgv59gchvthy52j25mm",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "BANK_UNKNOWN"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "Batch total unavailable",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 50000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 30000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 30000
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 20000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/3/settled",
+              "value": 25000
+            },
+            {
+              "pointer": "/proofs/3/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/4/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/4/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": null
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request a confirmed bank control total."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "B",
+          "D",
+          "E"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391534591,
+    "reviewMs": 1797391547442,
+    "decidedMs": null,
+    "terminalMs": 1797391547391
+  },
+  "usage": {
+    "inputTokens": 19763,
+    "outputTokens": 2233
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 5,
+    "toolCalls": 8,
+    "toolBytes": 2169,
+    "toApprovalMs": null,
+    "activeMs": 12851
+  },
+  "report": "**Decision: STOP** (compile_review status, verbatim)\n**Stop code:** BANK_UNKNOWN (/projection/stop)\n\n**Reason:** The bank control total is unavailable. read_bank_control returned null at /bank_net, and compile_review reports \"Batch total unavailable\" with bankGap null. No payment object was issued, and execution_ceiling is 0.\n\n**Projection totals:** compile_review returned only /projection/stop. Gross, earned, net_bill, due and dispute are not shown, so I cannot report them.\n\n**Exception refs (source paths):**\n- B: claim 30000 (/claims); settled 30000 (/proofs/1/settled); reversed 30000 (/proofs/1); has_adjustments true (/proofs/1).\n- D: claim 40000 (/claims); settled 25000 (/proofs/3/settled); pending 15000 (/proofs/3).\n- E: claim 10000 (/claims); settled 0 (/proofs/4/settled); pending 10000 (/proofs/4).\n\n**Other evidence:** Assignments are dated 2026-12-01 for A, B, D and E (/proofs/0 to /proofs/4), and 2026-12-07 for C (/proofs/2). All refs were received 2026-12-05. Cutoff is 2026-12-10 (/cutoff). Rate is 10 (/rate). Part payment is permitted (/part true). History shows credited 0 (/credited) and paid 0 (/paid). Vendor notes are empty.\n\n**Formulas:** Bank control: \"Batch total unavailable\". Invoice balance: no formula was returned.\n\n**Payment outcome:** No payment was requested, and no money moved.\n\n**Next step:** Obtain a confirmed bank control total, then rerun compile_review.",
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 51 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

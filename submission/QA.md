@@ -17,7 +17,7 @@ It hands back the answer only after the code has seen that the required records 
 In the scripted test provider, yes — that's a wiring fixture and we never present it as model behaviour. In live mode the model chooses; the backend validates coverage but does not preselect the path or branch on filenames.
 
 **5. What happens if the model hallucinates?**
-It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. The recorder does not keep the model's final report, so a wrong sentence in it is not scored; the desk shows code's figures, and those are what the controller approves.
+It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. The recorder now keeps the model's final report, and qa/report-check.ts scores it against code: on the 192-session paired run, 156 of 156 reports name the decision, every total with code's value, and no figure no tool showed. Reports from earlier runs were not kept. The desk shows code's figures, and those are what the controller approves.
 
 **6. Can an invoice manipulate the AI?**
 The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline; Live, 113 stress cases carried hostile notes and all 113 reached the right outcome; every one of 257 receipts is for the computed amount to MOCK_4821. On fresh j5 the note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000.
@@ -110,7 +110,7 @@ Per run we record tool calls, wall time to the approval request with human waiti
 ## Limits
 
 **30. What limitations prevent production deployment?**
-Unauthenticated synthetic evidence in a single file; no cross-run duplicate control; no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; no line cap beyond the 32 KB file limit, and no live run wider than 25 lines.
+Unauthenticated synthetic evidence in a single file; duplicate control within one desk only; no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; no line cap beyond the 32 KB file limit, and no live run wider than 25 lines.
 
 **31. What's broken right now?**
 None open; the three we found are fixed. They were input-handling faults: a stack trace on a malformed file, a non-UTF-8 file not reported as FORMAT, and FORMAT stops without a location. Now a UTF-16 file, a missing key, a duplicate key and a decimal amount each give FORMAT with the location, no session starts and nothing is paid. None of them ever produced a payment.
@@ -125,7 +125,7 @@ Not to pay unattended — and it never does. What it offers is a reconstructable
 Claude Code (Anthropic) was the only AI tool: coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. Round 1 was a different product, a VS Code coding agent; no code, cases or documents were carried over. Details are in DECLARATIONS.md.
 
 **35. What would you improve with another week?**
-Real separate sources with authentication for bank and assignment data; cross-run duplicate control on the ledger; restart-safe approvals; and a larger set of live runs on fresh inputs.
+Real separate sources with authentication for bank and assignment data; duplicate control across desk processes on the ledger file; restart-safe approvals; and a larger set of live runs on fresh inputs.
 
 **36. If the model route goes down mid-demo?**
 We tell the organizer and show nothing fake. The scripted provider is a test fixture and we won't present it as the judged run.

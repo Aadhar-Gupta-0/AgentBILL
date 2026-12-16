@@ -54,7 +54,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 
 ## 4:10–5:15 · Controls and what we measured (slide 5)
 
-> "Two things on trust. A denial writes nothing and the agent does not ask again. A proposal is tied to its run and expires in fifteen minutes; replaying it returns the same receipt, not a second debit.
+> "Two things on trust. A denial writes nothing. If the agent asks again, our guard refuses it before you see it: in 1,353 denied live runs that happened twice, and both were refused. The same invoice is never paid twice on one desk, and a session-wide approval counts as a denial. A proposal is tied to its run and expires in fifteen minutes; replaying it returns the same receipt, not a second debit.
 >
 > On accuracy we want to be exact about what we know. Offline, the policy code matches all 42 reference cases and all 47 blind cases, whose answers were worked out from the written rubric alone and committed before the product ever ran on them. That tests our arithmetic and gates — it is not model accuracy.
 >

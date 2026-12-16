@@ -1,0 +1,119 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b20-repeated-line-id.json",
+  "inputSha256": "228cbd19866736cd7b2372b4abda3322bc29589313ab36e84daa30ce7fe81300",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye97e5qq8szm04t8f7593r",
+  "turnId": "01m9ye97ekacbyt1jk46rmq5yb",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye97e5qq8szm04t8f7593r",
+    "invoice": "Q-120",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "KEYS"
+    },
+    "credited": null,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "KEYS",
+          "formula": "Resolve the duplicate line ID or proof reference.",
+          "facts": [
+            {
+              "pointer": "/claims/0/id",
+              "value": "L1"
+            },
+            {
+              "pointer": "/claims/1/id",
+              "value": "L1"
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Resolve the duplicate line ID or proof reference."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391687081,
+    "reviewMs": 1797391697596,
+    "decidedMs": null,
+    "terminalMs": 1797391697559
+  },
+  "usage": {
+    "inputTokens": 14481,
+    "outputTokens": 1775
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 1144,
+    "toApprovalMs": null,
+    "activeMs": 10515
+  },
+  "report": "**Decision: STOP**\n**Stop code (/projection/stop): KEYS**\n\n**Reason:** The invoice has two claim lines with the same line ID, \"L1\". Line ID conflict is at /claims/0/id and /claims/1/id. Refs A and B are both attached to L1. No payment was requested.\n\n**Next step:** Resolve the duplicate line ID or proof reference, then rerun the audit.\n\n**Projection totals:** compile_review returned only the stop code. It did not report gross, earned, net_bill, due or dispute totals, so none are stated here.\n\n**Exception ref:** The compile_review item has no ref (null). Its label is KEYS, its formula is \"Resolve the duplicate line ID or proof reference,\" and it cites /claims/0/id and /claims/1/id.\n\n**Evidence checked for refs A and B:**\n- Assignments: both assigned 2026-12-01 (/proofs/0 and /proofs/1).\n- Bank settlements: A settled 100 and B settled 200, both with has_adjustments false (/proofs/0 and /proofs/1).\n- Adjustments: pending 0 and reversed 0 for both (/proofs/0 and /proofs/1).\n- Bank total: read_bank_control shows bank_net 300 (/bank_net). compile_review bankGap is null, and it gave no bank control formula.\n- Invoice balance formula: compile_review gave none.\n- History: paid 0 (/paid); credited is null, meaning unknown (/credited).\n- Terms: rate 10, part true, cutoff 2026-12-10 (/rate, /part, /cutoff).\n- Vendor notes: both empty, with no instructions.\n\n**Payment outcome:** Never requested. No money moved, and no receipt was checked because no payment was submitted.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 37 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}
