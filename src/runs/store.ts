@@ -12,6 +12,9 @@ import type {
   Snapshot,
   State,
 } from "./types.ts";
+// Re-check against later evidence (additive): plain records of finished runs.
+import { digestOf, type LedgerReceipt, type RunRecord } from "../recheck.ts";
+import { readLedger, receiptsOf } from "./recheck.ts";
 
 type Entry = {
   id: string;
@@ -191,7 +194,8 @@ export class Runs {
   private evict() {
     if (this.entries.size < this.maxKept) return;
     for (const [id, e] of this.entries) {
-      if (!e.ended || e.pack?.active) continue;
+      if (!e.ended || e.pack?.active) continue; // a pack in flight keeps its run
+      this.keep(e); // re-check: the plain record outlives the entry
       e.audit.db.close();
       this.entries.delete(id);
       if (this.entries.size < this.maxKept) return;
@@ -306,6 +310,74 @@ export class Runs {
   answerPack(id: string, question: string, answer: string): boolean {
     return this.entries.get(id)?.pack?.answer(question, answer) ?? false;
   }
+  // ---- Re-check against later evidence (additive) -------------------------------------
+  // Detached, plain copies of what each finished run decided: validated input,
+  // input digest, compiled result, the human decision and the receipt rows.
+  // src/recheck.ts gets these and nothing else, so it cannot reach a ledger.
+  private kept = new Map<string, RunRecord>();
+  private keptReceipts: LedgerReceipt[] = [];
+  private since = new Date().toISOString();
+  private record(entry: Entry): RunRecord {
+    const a = entry.audit;
+    return {
+      id: entry.id,
+      ledger: a.run,
+      input: structuredClone(a.x),
+      digest: digestOf(a.x),
+      // a.last is only ever written by an observed compile_review.
+      result: a.last ? JSON.parse(JSON.stringify(a.last)) : null,
+      decision:
+        entry.choice === "allow"
+          ? "approved"
+          : entry.choice === "deny"
+            ? "denied"
+            : "none",
+    };
+  }
+  private keep(entry: Entry) {
+    this.kept.set(entry.id, this.record(entry));
+    // A private in-memory ledger dies with its connection, so copy its rows.
+    if (this.ledger === ":memory:")
+      this.keptReceipts.push(...receiptsOf(entry.audit.db));
+    // Bounded: the oldest plain records go first.
+    for (const [id, old] of this.kept) {
+      if (this.kept.size <= 2000) break;
+      this.kept.delete(id);
+      this.keptReceipts = this.keptReceipts.filter((r) => r.run !== old.ledger);
+    }
+  }
+  // Every run that has finished or holds a receipt, as plain data, plus the
+  // receipt rows read back from the ledger. `open` counts runs left out
+  // because they are still in flight. `earlier` counts receipts a shared
+  // ledger file holds from before this store existed: their runs are gone,
+  // so they are outside the scope and are reported as a count, not hidden.
+  recheckScope(): {
+    runs: RunRecord[];
+    receipts: LedgerReceipt[];
+    open: number;
+    earlier: number;
+  } {
+    const runs = [...this.kept.values()];
+    const receipts = [...this.keptReceipts];
+    let open = 0;
+    for (const e of this.entries.values()) {
+      const own = this.ledger === ":memory:" ? receiptsOf(e.audit.db) : [];
+      if (!e.ended && !e.audit.receipt()) {
+        open++;
+        continue;
+      }
+      runs.push(this.record(e));
+      receipts.push(...own);
+    }
+    // A shared ledger file is read once, through a read-only connection.
+    let earlier = 0;
+    if (this.ledger !== ":memory:")
+      for (const r of readLedger(this.ledger))
+        if (r.posted < this.since) earlier++;
+        else receipts.push(r);
+    return { runs, receipts, open, earlier };
+  }
+  // -------------------------------------------------------------------------
   close() {
     for (const e of this.entries.values()) e.pack?.end("FAILED", "The server stopped.");
     for (const e of this.entries.values()) e.audit.db.close();

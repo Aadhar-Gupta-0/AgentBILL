@@ -43,3 +43,15 @@ Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is
 - Number literals must be plain integers. `100.0` and `1e3` are rejected as `FORMAT` even though their value is whole.
 - `-0` is accepted and treated as 0.
 - When both `KEYS` and `DUP_CONFLICT` apply, `KEYS` is reported. The policy lists them in that order within one step and does not say so outright.
+
+## Re-check against later evidence
+
+- Report only. It proposes clawback and top-up candidates; it cannot post, reverse or recover anything, and the module has no ledger write path.
+- A month book (`eval/month/...`) carries no decisions and no receipts. Without `--assume-paid` or `--ledger`, nothing counts as paid, so no clawback can appear. `--assume-paid` is an assumption and the report says so.
+- Agencies are not part of the report. With `--month` the agency appears only in the scope note and in evidence file names; there is no per-agency clawback or top-up total, and the close's scorecard is not updated by a re-check.
+- The same ref on two invoices is listed whatever the agency. The sample book reuses refs A to E as labels on every invoice, so all five are listed there. Whether a ref is unique across agencies is a policy question that is not settled.
+- Later evidence is matched to an invoice by the invoice id inside the file. One later file per invoice; two files for one invoice are reported as ambiguous and neither is used.
+- The desk and `/api/recheck` cover only the runs this server process has seen (at most 2,000 kept records, 16 kept reports, lost on restart). Receipts posted to a file ledger before the server started are counted but not re-checked.
+- A later file may change only settled, pending, reversed, received, a missing assigned date, bank_net, credited and paid. A corrected claim amount or rate is treated as a different invoice, not a re-check.
+- If the later `paid` rose by exactly this run's receipt, the report flags it but does not net it off.
+- A month book is capped at 20 invoices by the close's `scan()`; the re-check inherits that cap for `--month`.
