@@ -2,6 +2,7 @@
 import type { Audit } from "../audit.ts";
 import type { Explanation } from "../evidence.ts";
 import type { PackView } from "../pack-job.ts";
+import type { Tax } from "../tax.ts";
 
 export type Projection =
   | { stop: string }
@@ -42,6 +43,11 @@ export type Snapshot = {
   // the JSON text that code converted it to, which served pointers address.
   source?: "csv" | "json";
   converted?: string;
+  /**
+   * GST and TDS working on the fee due (src/tax.ts). Present only when a fee is due. The mock
+   * payment, the ceiling and the receipt stay at the fee before tax.
+   */
+  tax?: Tax;
   /** Dispute pack for this finished run. The key is absent until a pack has been started. */
   pack?: PackView;
 };

@@ -433,6 +433,26 @@ function ledger(l, s) {
     ev && cell("c-bank", "Bank check", ev.bankGap === null ? "Unknown" : ev.bankGap === 0 ? "Matches" : signed(ev.bankGap), ev.bankGap === 0 ? "ok" : "block"));
 }
 
+// GST and TDS on the fee due. Every figure is served in s.tax (src/tax.ts); nothing is worked here.
+function taxes(s) {
+  const t = s.tax;
+  if (!t) return null;
+  const cell = (k, label, value, tone) => h("div.cell", { "data-k": k, "data-tone": tone }, h("span", null, label), h("b", null, value));
+  return h("section.tax", { "aria-labelledby": "tax-title" },
+    h("div.sec-head", null, h("h2", { id: "tax-title" }, "GST and TDS on this fee")),
+    h("div.ledger", null,
+      cell("t-fee", "Fee due", inr(t.fee)),
+      cell("t-tds", `TDS withheld · ${t.tds_rate}%`, (t.tds ? "− " : "") + inr(t.tds)),
+      cell("t-agency", "Agency receives", inr(t.to_agency), "ok"),
+      cell("t-gst", `GST you pay · ${t.gst_rate}%`, (t.gst ? "+ " : "") + inr(t.gst)),
+      cell("t-total", "Total cost to you", inr(t.total_cost))),
+    h("p.tax-note", null,
+      `TDS is ${t.tds_rate}% on commission and goes to the government in the agency's name. `,
+      t.tds_below_threshold && "It applies only once this year's payments to the agency pass ₹20,000, which this invoice alone does not. ",
+      `GST is ${t.gst_rate}% under reverse charge: a bank, financial institution or NBFC pays it to the government itself, not to the agency. `,
+      "The mock payment and its approval stay at the fee before tax. A working on fixed rates, not tax advice."));
+}
+
 function table(l, s) {
   const p = s.projection, items = s.evidence?.items ?? [];
   let refs = p?.rows ? Object.keys(p.rows) : [...new Set(items.filter((i) => i.ref !== null).map((i) => i.ref))];
@@ -526,7 +546,7 @@ function caseView(l) {
       statePill(s), modeBadge(s), sessionLink(s), detachBtn),
     l.lost && h("p.banner", { role: "status" }, icon("alert"), `Connection lost at ${l.lost}. This is the last verified state and may be out of date. Retrying.`),
     l.phase === "lost" && h("p.banner", { role: "alert", "data-tone": "block" }, icon("alert"), l.error),
-    hero(s), flow(l, s), ledger(l, s), table(l, s), trail(s),
+    hero(s), flow(l, s), ledger(l, s), taxes(s), table(l, s), trail(s),
     packSection(l, paint), // only on a finished run that questions a fee
   ];
 }

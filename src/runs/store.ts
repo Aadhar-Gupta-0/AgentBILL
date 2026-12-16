@@ -15,6 +15,7 @@ import type {
 // Re-check against later evidence (additive): plain records of finished runs.
 import { digestOf, type LedgerReceipt, type RunRecord } from "../recheck.ts";
 import { readLedger, receiptsOf } from "./recheck.ts";
+import { taxOn } from "../tax.ts";
 
 type Entry = {
   id: string;
@@ -280,6 +281,9 @@ export class Runs {
         ? { id: row.id, amount: row.amount, destination: row.destination }
         : null,
       error,
+      ...(last && "due" in last && last.due > 0
+        ? { tax: taxOn(last.due, (history && a.x.paid) || 0) }
+        : {}),
       ...(entry.converted === undefined
         ? {}
         : { source: "csv" as const, converted: entry.converted }),

@@ -42,6 +42,8 @@ One UTF-8 JSON file, at most 32,768 bytes. Integers only (no decimals or exponen
 | `credited`, `paid` | integer 0–7,500,000 or `null`                                           | Credit notes and fee already paid on this invoice                                 |
 | `bank_net`         | integer 0–25,000,000 or `null`                                          | Bank control total, supplied separately from the proofs                           |
 
+When a fee is due, the desk also shows a **GST and TDS working** on it ([src/tax.ts](src/tax.ts)): TDS at 2% withheld from the agency (commission, section 393(1) of the Income-tax Act, 2025, formerly 194H; it applies once the year's payments to the agency pass ₹20,000) and GST at 18% paid by the recipient under reverse charge (recovery-agent services to a bank, financial institution or NBFC, Notification 13/2017 Central Tax (Rate)). The rates are fixed in code, not read from the invoice. The working changes no decision: the approval and the mock payment stay at the fee before tax. It is not tax advice.
+
 The output is one of five outcomes:
 
 | Outcome         | Meaning                                                                                                                                                      |
@@ -387,7 +389,7 @@ Known limits ([full list](docs/KNOWN-LIMITATIONS.md)):
 - Invoices of 6 or more claim lines are accepted and tested offline only (generated suites to 25 lines, unit tests to 100). Every recorded live run used 1 to 5 lines. How a live model handles a compiled review of up to 42,000 characters is unmeasured.
 - Standalone TrueForge is a trusted single-user local service. Connector secrets and the SQLite ledger sit inside that boundary; do not expose its ports. No production authorization is claimed.
 
-Chose not to build: tax, FX, OCR, real payments, customer contact, cross-invoice credit allocation, multi-user roles.
+Chose not to build: tax filing or tax decisions (the desk shows a GST and TDS working on fixed rates, see below), FX, OCR, real payments, customer contact, cross-invoice credit allocation, multi-user roles.
 
 ## More commands
 

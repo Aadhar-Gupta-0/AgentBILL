@@ -21,7 +21,8 @@ Written by QA (Worker 4) against snapshot `e8efd11`. Update when a limitation is
 - **Small structured inputs.** One invoice in a file of at most 32,768 bytes (5 claim lines and 5 proofs when the live runs were recorded). On files this size a fixed join computes the same answer more cheaply than an agent. The agent's contribution is choosing which evidence to fetch and explaining exceptions, and that benefit is unproven until the live comparison is run.
 - **Synthetic bank evidence.** Claims, contract terms, assignment register, bank records and AP history all come from one uploaded file split into logical sources. The demo tests reconciliation and provenance. It does not authenticate bank data, and `bank_net` is only as independent as the person who typed it.
 - **No causal claim.** Eligibility is contractual (assignment date, attempt date, cutoff). The product cannot tell whether the vendor's work caused a payment.
-- Out of scope: tax, FX, OCR, real payments, customer contact, cross-invoice credit allocation, dispute submission to a third party.
+- **The GST and TDS figures are a working on fixed assumptions, not a tax decision.** They assume the payer is a bank, financial institution or NBFC (so GST is under reverse charge), that the agency has given a PAN (2%, not 20%), no lower-deduction certificate, and one rate of each for every invoice. The ₹20,000 yearly TDS threshold cannot be checked from one invoice, so TDS is always shown and the desk says when the invoice alone is under the threshold. Nothing is withheld from the mock payment: approval, ceiling and receipt are the fee before tax. The rates were looked up in December 2026 and were not reviewed by a tax professional.
+- Out of scope: tax filing, FX, OCR, real payments, customer contact, cross-invoice credit allocation, dispute submission to a third party.
 
 ## Safety boundaries
 
