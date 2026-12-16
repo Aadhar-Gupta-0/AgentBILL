@@ -1,0 +1,104 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run .state\\pack-src\\xl-haiku-5-5-110.json (live, anthropic/claude-haiku-5-5)",
+  "input": "qa\\stress-xl\\cases\\s0110.json",
+  "inputSha256": "7de3a3d13a6ff671ab746a71a40900f04a19ec2b216a88bb495db9f55b4dcb26",
+  "runState": "HOLD",
+  "dispute": 873,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-dd94a9a3"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-dd94a9a3"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-dd94a9a3"
+    }
+  ],
+  "timing": {
+    "packMs": 17458
+  },
+  "pack": {
+    "state": "REJECTED",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9wwkmffxr980rp29760r9c3 (invoice S0110, state HOLD) has three questioned references. Which should the dispute letter include?\n- C: REPEAT + EARLY (questioned 100000). The attempt precedes assignment, so nothing is eligible.\n- M1: PENDING (questioned 17). Nothing has settled yet.\n- T3: EARLY (questioned 12500). The attempt precedes assignment, so nothing is eligible.",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out C",
+          "Leave out M1",
+          "Leave out T3"
+        ],
+        "answer": "Leave out C and M1"
+      },
+      {
+        "question": "The letter with only T3 was refused: the posted credit of 111644 already covers T3, so nothing is left to dispute on it. Any subset of the questioned lines that leaves out C would also be covered by the credit. Only the full set of three references leaves an amount in dispute. How should I proceed?",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Stop and do not submit a dispute letter"
+        ],
+        "answer": "Include all questioned lines (Recommended)"
+      },
+      {
+        "question": "The submission system has recorded two different answers from you. Your first answer was \"Leave out C and M1\", which leaves only T3. T3 alone was refused because the posted credit of 111644 already covers it. Your second answer was \"Include all questioned lines\", which the system rejects because it differs from your first answer. Which answer should stand?",
+        "options": [
+          "Leave out C and M1 (only T3 in the letter)",
+          "Include all questioned lines (C, M1 and T3)",
+          "Stop and do not submit a dispute letter"
+        ],
+        "answer": "Leave out C and M1 (only T3 in the letter)"
+      }
+    ],
+    "selected": null,
+    "omitted": null,
+    "selectionChecked": null,
+    "rows": null,
+    "total": null,
+    "tone": null,
+    "letter": null,
+    "rejections": [
+      {
+        "code": "COVERED_BY_CREDIT",
+        "message": "The posted credit already covers the selected lines. Nothing is left to dispute for them."
+      },
+      {
+        "code": "SELECTION_DIFFERS",
+        "message": "lines differ from the controller's answer. Include exactly: T3."
+      }
+    ],
+    "warnings": [],
+    "sessionId": "01m9y6bgpkkr8k8smdy1e9h0e4",
+    "sessionUrl": "http://127.0.0.1:33824/sessions/01m9y6bgpkkr8k8smdy1e9h0e4",
+    "turnId": "01m9y6bgqczfmr4epd31z5wfeq",
+    "usage": {
+      "modelCalls": 7,
+      "inputTokens": 34343,
+      "outputTokens": 2689,
+      "reasoningTokens": 1063,
+      "cacheReadTokens": 27949,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 3,
+        "answered": 3
+      },
+      "generativeUi": {
+        "instructionsLoaded": false,
+        "block": "absent"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": "Code refused the agent's submission: SELECTION_DIFFERS."
+  }
+}

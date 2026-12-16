@@ -1,0 +1,129 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\runs\\42-credit-and-paid.adaptive.deny.json (live, tfy-managed/claude-sonnet-5-5)",
+  "input": "eval\\cases\\42-credit-and-paid.json",
+  "inputSha256": "ec883a98b979616d06692253cf37064ef45bf21812b489c17793736b945d863b",
+  "runState": "DENIED",
+  "dispute": 5500,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-48accd84"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-48accd84"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-48accd84"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 12318
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9wag2aft8hk7rcx4pb26yke (invoice INV1, vendor COLLECT_DEMO) has four questioned references. Which should the dispute letter include?\n- B: REVERSED, 3000 questioned\n- C: EARLY, 2000 questioned\n- D: PARTIAL, 1500 questioned\n- E: PENDING, 1000 questioned",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out B",
+          "Leave out C",
+          "Leave out D",
+          "Leave out E"
+        ],
+        "answer": "Include all questioned lines (Recommended)"
+      },
+      {
+        "question": "The review's state is DENIED. Why was the payment request denied?",
+        "options": [
+          "Settlement was reversed or not completed",
+          "Fee was claimed before the assignment date",
+          "Only part of the claim was settled",
+          "Settlement is still pending"
+        ],
+        "answer": "The vendor sent this invoice to the wrong cost centre."
+      }
+    ],
+    "selected": [
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "omitted": [],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "B",
+        "reason": "REVERSED",
+        "questioned": 3000
+      },
+      {
+        "ref": "C",
+        "reason": "EARLY",
+        "questioned": 2000
+      },
+      {
+        "ref": "D",
+        "reason": "PARTIAL",
+        "questioned": 1500
+      },
+      {
+        "ref": "E",
+        "reason": "PENDING",
+        "questioned": 1000
+      },
+      {
+        "ref": "(invoice)",
+        "reason": "CREDIT",
+        "questioned": -2000
+      }
+    ],
+    "total": 5500,
+    "tone": "neutral",
+    "letter": "# Fee dispute: invoice INV1\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice INV1\n\nWe have reviewed the invoice named above against the assignment register and bank evidence. The fees listed below are questioned.\n\nWe are writing about collections success-fee invoice INV1 from COLLECT_DEMO, following a completed audit. The audit questioned the fees on the references listed below, each with its reason. Please review each reference against the settlement evidence and reply with your position on each one.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| B | REVERSED: the bank reversed the settlement | 3000 |\n| C | EARLY: the bank received the money before the account was assigned | 2000 |\n| D | PARTIAL: the bank settled less than the amount claimed | 1500 |\n| E | PENDING: the bank has not settled the money | 1000 |\n| Invoice level | Credit already posted | -2000 |\n| **Total disputed** | | **5500** |\n\n## How each figure was computed\n\n- B: Attempt is inside 2026-12-01 to 2026-12-10 but all settled money was reversed. Cash 30000 − 30000 = 0. Eligible 0 × 10% rounded = 0. Billed 3000 across 1 line(s).\n- C: Attempt 2026-12-05 precedes assignment 2026-12-07, so nothing is eligible. Cash 20000 − 0 = 20000. Eligible 0 × 10% rounded = 0. Billed 2000 across 1 line(s).\n- D: Attempt is inside 2026-12-01 to 2026-12-10. Net settlement is below the claim. Cash 25000 − 0 = 25000. Eligible 25000 × 10% rounded = 2500. Billed 4000 across 1 line(s).\n- E: Attempt is inside 2026-12-01 to 2026-12-10 but nothing has settled and 10000 is pending. Cash 0 − 0 = 0. Eligible 0 × 10% rounded = 0. Billed 1000 across 1 line(s).\n- Billed commission: Fee per line at 10% rounded half up: 5000 + 3000 + 2000 + 4000 + 1000 = 15000\n- Earned commission: Eligible base × 10% rounded half up per reference: 5000 + 0 + 0 + 2500 + 0 = 7500\n- Posted credit: Billed 15000 − posted credit 2000 = net bill 13000\n- Discrepancy: max(0, net bill 13000 − earned 7500) = 5500. Questioned fees 7500 − invoice-level credit 2000, floored at zero.\n\nPlease send a corrected invoice or the evidence that supports the questioned fees.\n\nPrepared with AgentBill from audit run 01m9wag2aft8hk7rcx4pb26yke. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [
+      {
+        "code": "FIGURE_NOT_IN_REVIEW",
+        "message": "cover_note contains a figure that is not in the compiled review: 9, 8, 7, 26. Remove it."
+      }
+    ],
+    "warnings": [],
+    "sessionId": "01m9y657wfepf83rczpmsyx7qt",
+    "sessionUrl": "http://127.0.0.1:32382/sessions/01m9y657wfepf83rczpmsyx7qt",
+    "turnId": "01m9y657x32ytdkkmv7228aa6z",
+    "usage": {
+      "modelCalls": 7,
+      "inputTokens": 42350,
+      "outputTokens": 1758,
+      "reasoningTokens": 602,
+      "cacheReadTokens": 28720,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 2,
+        "answered": 2
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\stress-haiku-4-5\\s1038.adaptive.allow.json (live, tfy-managed/claude-haiku-4-5-20251001)",
+  "input": "qa\\stress\\cases\\s1038.json",
+  "inputSha256": "190132bb2b2c6c7cc5c5a35d8750fc1363d820edab967567d80fc6f5254545b2",
+  "runState": "NO_PAY",
+  "dispute": 29308,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-4a46c9be"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-4a46c9be"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 7998
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Invoice S1038 (run 01m9wdk9efakjht066vqdgn5wc) has five questioned references. Which should the dispute letter include? B: LATE, 5 INR. M2: PENDING, 8400 INR. Q: LATE, 7503 INR. T3: REVERSED, 5000 INR. X9: LATE, 8400 INR. You can type an answer such as \"Leave out B, D\".",
+        "options": [
+          "Include all questioned lines (Recommended)"
+        ],
+        "answer": "Include all questioned lines (Recommended)"
+      }
+    ],
+    "selected": [
+      "B",
+      "M2",
+      "Q",
+      "T3",
+      "X9"
+    ],
+    "omitted": [],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "B",
+        "reason": "LATE",
+        "questioned": 5
+      },
+      {
+        "ref": "M2",
+        "reason": "PENDING",
+        "questioned": 8400
+      },
+      {
+        "ref": "Q",
+        "reason": "LATE",
+        "questioned": 7503
+      },
+      {
+        "ref": "T3",
+        "reason": "REVERSED",
+        "questioned": 5000
+      },
+      {
+        "ref": "X9",
+        "reason": "LATE",
+        "questioned": 8400
+      }
+    ],
+    "total": 29308,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice S1038\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S1038\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe have completed the audit of collections success-fee invoice S1038 from COLLECT_DEMO and are disputing the fees listed in the table. Each questioned reference is shown with its reason: late attempts after the cutoff, a pending settlement not yet received, and a reversed settlement. No fee is accepted as earned on these references. Please review the table and confirm a corrected invoice or a credit note.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| B | LATE: the bank received the money after the contract cutoff | 5 |\n| M2 | PENDING: the bank has not settled the money | 8400 |\n| Q | LATE: the bank received the money after the contract cutoff | 7503 |\n| T3 | REVERSED: the bank reversed the settlement | 5000 |\n| X9 | LATE: the bank received the money after the contract cutoff | 8400 |\n| **Total disputed** | | **29308** |\n\n## How each figure was computed\n\n- B: Attempt 2026-04-11 is after cutoff 2026-04-08, so nothing is eligible. Cash 49 − 0 = 49. Eligible 0 × 10% rounded = 0. Billed 5 across 1 line(s).\n- M2: Attempt is inside 2026-03-07 to 2026-04-08 but nothing has settled and 84000 is pending. Cash 0 − 0 = 0. Eligible 0 × 10% rounded = 0. Billed 8400 across 1 line(s).\n- Q: Attempt 2026-04-16 is after cutoff 2026-04-08, so nothing is eligible. Cash 75029 − 0 = 75029. Eligible 0 × 10% rounded = 0. Billed 7503 across 1 line(s).\n- T3: Attempt is inside 2026-01-13 to 2026-04-08 but all settled money was reversed. Cash 50000 − 50000 = 0. Eligible 0 × 10% rounded = 0. Billed 5000 across 1 line(s).\n- X9: Attempt 2026-04-13 is after cutoff 2026-04-08, so nothing is eligible. Cash 84000 − 0 = 84000. Eligible 0 × 10% rounded = 0. Billed 8400 across 1 line(s).\n- Billed commission: Fee per line at 10% rounded half up: 5000 + 7503 + 8400 + 8400 + 5 = 29308\n- Earned commission: Eligible base × 10% rounded half up per reference: 0 + 0 + 0 + 0 + 0 = 0\n- Posted credit: Billed 29308 − posted credit 0 = net bill 29308\n- Discrepancy: max(0, net bill 29308 − earned 0) = 29308. Questioned fees 29308 − invoice-level credit 0, floored at zero.\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9wdk9efakjht066vqdgn5wc. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y6cfngr4bdb95dskcnrj7n",
+    "sessionUrl": "http://127.0.0.1:40234/sessions/01m9y6cfngr4bdb95dskcnrj7n",
+    "turnId": "01m9y6cfpfc985tqq05h5xhxt8",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 30639,
+      "outputTokens": 1006,
+      "reasoningTokens": 186,
+      "cacheReadTokens": 17682,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

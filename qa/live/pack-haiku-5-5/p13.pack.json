@@ -1,0 +1,89 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run .state\\pack-src\\xl-haiku-5-5-3312.json (live, anthropic/claude-haiku-5-5)",
+  "input": "qa\\stress-xl\\cases\\s3312.json",
+  "inputSha256": "d2e3b1d801a9b55b547a99f55f902c553e8a85218c46b3d9413ad8c27caaf460",
+  "runState": "SUBMITTED",
+  "dispute": 314544,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-dbe934cf"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-dbe934cf"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 8496
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9xzqg1z9jjmhxw8x6ag4xbm (invoice S3312) has three questioned references. Which should the dispute letter include?\n- C: REVERSED, fee questioned 5000. All settled money was reversed, so the eligible base is 0.\n- D: REPEAT + FULL, fee questioned 9544. The claim settled in full and was billed twice.\n- R-7: REPEAT + REVERSED, fee questioned 300000. All settled money was reversed and the fee was billed twice.",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out C",
+          "Leave out D",
+          "Leave out R-7"
+        ],
+        "answer": "Leave out C, D"
+      }
+    ],
+    "selected": [
+      "R-7"
+    ],
+    "omitted": [
+      "C",
+      "D"
+    ],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "R-7",
+        "reason": "REPEAT + REVERSED",
+        "questioned": 300000
+      }
+    ],
+    "total": 300000,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice S3312\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S3312\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe have completed the audit of invoice S3312 from COLLECT_DEMO and are disputing the questioned success fee on reference R-7. Settled money on this reference was fully reversed, and the fee was billed on two lines for the same recovery. Please review the attached detail and confirm the corrected position for R-7.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| R-7 | REPEAT + REVERSED: the bank reversed the settlement, and it was billed on more than one line | 300000 |\n| **Total disputed** | | **300000** |\n\n## How each figure was computed\n\n- R-7: Attempt is inside 2026-07-21 to 2026-10-09 but all settled money was reversed. Cash 423098 − 423098 = 0. Eligible 0 × 15% rounded = 0. Billed 300000 across 2 line(s).\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9xzqg1z9jjmhxw8x6ag4xbm. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y60gqh1qxkdyt4fsg3qhbj",
+    "sessionUrl": "http://127.0.0.1:28142/sessions/01m9y60gqh1qxkdyt4fsg3qhbj",
+    "turnId": "01m9y60grtp23k2568pq3dvew2",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 29410,
+      "outputTokens": 1014,
+      "reasoningTokens": 230,
+      "cacheReadTokens": 16765,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

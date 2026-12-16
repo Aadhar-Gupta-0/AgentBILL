@@ -1,0 +1,84 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\runs\\b03-partial-reversal-pending-hold.adaptive.deny.json (live, tfy-managed/claude-sonnet-5-5)",
+  "input": "qa\\blind\\cases\\b03-partial-reversal-pending-hold.json",
+  "inputSha256": "6ce36618e4b6bf0d1cd08be6ac68dca5bd6b93ce4bfaec65c73d1979b3b3f34d",
+  "runState": "HOLD",
+  "dispute": 2000,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-05807e71"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-05807e71"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 7715
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Invoice Q-103 (audit run 01m9wdq16fq1kz1nr85zan3npj) has one questioned reference: X, reason PARTIAL (the net settlement was below the claim). Which questioned lines should the dispute letter include?",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out X"
+        ],
+        "answer": "Include all questioned lines"
+      }
+    ],
+    "selected": [
+      "X"
+    ],
+    "omitted": [],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "X",
+        "reason": "PARTIAL",
+        "questioned": 2000
+      }
+    ],
+    "total": 2000,
+    "tone": "neutral",
+    "letter": "# Fee dispute: invoice Q-103\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice Q-103\n\nWe have reviewed the invoice named above against the assignment register and bank evidence. The fees listed below are questioned.\n\nWe are writing about invoice Q-103 from COLLECT_DEMO. Our audit questioned the success fee on reference X, because the net settlement for this attempt was below the claimed amount, so the fee was calculated on a lower base than was billed. We ask you to review reference X and issue a corrected credit or statement. The detailed figures are set out in the table below.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| X | PARTIAL: the bank settled less than the amount claimed | 2000 |\n| **Total disputed** | | **2000** |\n\n## How each figure was computed\n\n- X: Attempt is inside 2026-12-01 to 2026-12-10. Net settlement is below the claim. Cash 45000 − 5000 = 40000. Eligible 40000 × 10% rounded = 4000. Billed 6000 across 1 line(s).\n- Billed commission: Fee per line at 10% rounded half up: 6000 = 6000\n- Earned commission: Eligible base × 10% rounded half up per reference: 4000 = 4000\n- Posted credit: Billed 6000 − posted credit 0 = net bill 6000\n- Discrepancy: max(0, net bill 6000 − earned 4000) = 2000. Questioned fees 2000 − invoice-level credit 0, floored at zero.\n\nPlease send a corrected invoice or the evidence that supports the questioned fees.\n\nPrepared with AgentBill from audit run 01m9wdq16fq1kz1nr85zan3npj. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y6871qvpew2brya0mh0x1v",
+    "sessionUrl": "http://127.0.0.1:38619/sessions/01m9y6871qvpew2brya0mh0x1v",
+    "turnId": "01m9y6872h1s2j427e2fchnvgp",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 26669,
+      "outputTokens": 867,
+      "reasoningTokens": 178,
+      "cacheReadTokens": 14765,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

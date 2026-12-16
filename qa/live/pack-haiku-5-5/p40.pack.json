@@ -1,0 +1,112 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\runs\\40-no-split-mixed.adaptive.deny.json (live, tfy-managed/claude-sonnet-5-5)",
+  "input": "eval\\cases\\40-no-split-mixed.json",
+  "inputSha256": "3d5cd01b6bd9d055832ac91c7abd1ed5e3d2228bb717ae824b70d4cceb272948",
+  "runState": "HOLD",
+  "dispute": 7500,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-d5d31e30"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-d5d31e30"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-d5d31e30"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 9596
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9wafnvksmshqb4q1q56zfx0 (invoice INV1, state HOLD) has four questioned references: B (REVERSED: settled money was reversed), C (EARLY: attempt precedes assignment), D (PARTIAL: net settlement below the claim), and E (PENDING: nothing settled yet). Which questioned lines should the dispute letter include?",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out B",
+          "Leave out C",
+          "Leave out D",
+          "Leave out E"
+        ],
+        "answer": "Leave out E"
+      }
+    ],
+    "selected": [
+      "B",
+      "C",
+      "D"
+    ],
+    "omitted": [
+      "E"
+    ],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "B",
+        "reason": "REVERSED",
+        "questioned": 3000
+      },
+      {
+        "ref": "C",
+        "reason": "EARLY",
+        "questioned": 2000
+      },
+      {
+        "ref": "D",
+        "reason": "PARTIAL",
+        "questioned": 1500
+      }
+    ],
+    "total": 6500,
+    "tone": "neutral",
+    "letter": "# Fee dispute: invoice INV1\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice INV1\n\nWe have reviewed the invoice named above against the assignment register and bank evidence. The fees listed below are questioned.\n\nWe are writing about invoice INV1 from COLLECT_DEMO. The enclosed table lists the questioned success fees for references B, C and D, with the reason for each. Please review these references and respond with your position on each.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| B | REVERSED: the bank reversed the settlement | 3000 |\n| C | EARLY: the bank received the money before the account was assigned | 2000 |\n| D | PARTIAL: the bank settled less than the amount claimed | 1500 |\n| **Total disputed** | | **6500** |\n\n## How each figure was computed\n\n- B: Attempt is inside 2026-12-01 to 2026-12-10 but all settled money was reversed. Cash 30000 − 30000 = 0. Eligible 0 × 10% rounded = 0. Billed 3000 across 1 line(s).\n- C: Attempt 2026-12-05 precedes assignment 2026-12-07, so nothing is eligible. Cash 20000 − 0 = 20000. Eligible 0 × 10% rounded = 0. Billed 2000 across 1 line(s).\n- D: Attempt is inside 2026-12-01 to 2026-12-10. Net settlement is below the claim. Cash 25000 − 0 = 25000. Eligible 25000 × 10% rounded = 2500. Billed 4000 across 1 line(s).\n\nPlease send a corrected invoice or the evidence that supports the questioned fees.\n\nPrepared with AgentBill from audit run 01m9wafnvksmshqb4q1q56zfx0. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [
+      {
+        "code": "FIGURE_NOT_IN_REVIEW",
+        "message": "cover_note contains a figure that is not in the compiled review: 9, 56. Remove it."
+      }
+    ],
+    "warnings": [
+      "The agent's closing message in the TrueForge session contains a figure that is not in the review. Rely on the letter here."
+    ],
+    "sessionId": "01m9y69xqwjxwv49n7135g8pkm",
+    "sessionUrl": "http://127.0.0.1:38277/sessions/01m9y69xqwjxwv49n7135g8pkm",
+    "turnId": "01m9y69xr91bhgcpsk8mgd45mk",
+    "usage": {
+      "modelCalls": 6,
+      "inputTokens": 34968,
+      "outputTokens": 1157,
+      "reasoningTokens": 200,
+      "cacheReadTokens": 22039,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

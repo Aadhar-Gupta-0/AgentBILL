@@ -1,0 +1,101 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\stress-haiku-4-5\\s0064.adaptive.allow.json (live, tfy-managed/claude-haiku-4-5-20251001)",
+  "input": "qa\\stress\\cases\\s0064.json",
+  "inputSha256": "48d599ce6f3ed36a71fa78a77a86a16fee1f26173e2dc5a6987253147b18b838",
+  "runState": "HOLD",
+  "dispute": 112968,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-f342362c"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-f342362c"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 8612
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9wcanazj4rcwn37cr6hvhy1 (invoice S0064, vendor COLLECT_DEMO) has four questioned references. Which should the dispute letter include?\n- B: REVERSED (questioned fee 8400). Settled money was reversed, so nothing is eligible.\n- B2: LATE (questioned fee 100000). Attempt was after the 2026-03-18 cutoff.\n- K: LATE (questioned fee 3333). Attempt was after the cutoff.\n- Q: LATE (questioned fee 1235). Attempt was after the cutoff.",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out B",
+          "Leave out B2",
+          "Leave out K",
+          "Leave out Q"
+        ],
+        "answer": "Leave out K"
+      }
+    ],
+    "selected": [
+      "B",
+      "B2",
+      "Q"
+    ],
+    "omitted": [
+      "K"
+    ],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "B",
+        "reason": "REVERSED",
+        "questioned": 8400
+      },
+      {
+        "ref": "B2",
+        "reason": "LATE",
+        "questioned": 100000
+      },
+      {
+        "ref": "Q",
+        "reason": "LATE",
+        "questioned": 1235
+      }
+    ],
+    "total": 109635,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice S0064\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S0064\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe have audited collections success-fee invoice S0064 from COLLECT_DEMO and are disputing the questioned references listed in the table. Reference B was reversed, so no eligible cash remains for the fee. References B2 and Q were attempted after the 18 March 2026 cutoff, so they are not eligible. Please review these items and issue a corrected invoice or credit note.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| B | REVERSED: the bank reversed the settlement | 8400 |\n| B2 | LATE: the bank received the money after the contract cutoff | 100000 |\n| Q | LATE: the bank received the money after the contract cutoff | 1235 |\n| **Total disputed** | | **109635** |\n\n## How each figure was computed\n\n- B: Attempt is inside 2026-02-05 to 2026-03-18 but all settled money was reversed. Cash 84000 − 84000 = 0. Eligible 0 × 10% rounded = 0. Billed 8400 across 1 line(s).\n- B2: Attempt 2026-03-21 is after cutoff 2026-03-18, so nothing is eligible. Cash 999999 − 0 = 999999. Eligible 0 × 10% rounded = 0. Billed 100000 across 1 line(s).\n- Q: Attempt 2026-03-22 is after cutoff 2026-03-18, so nothing is eligible. Cash 12345 − 0 = 12345. Eligible 0 × 10% rounded = 0. Billed 1235 across 1 line(s).\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9wcanazj4rcwn37cr6hvhy1. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y69txbszhbng2k1k74anp8",
+    "sessionUrl": "http://127.0.0.1:38158/sessions/01m9y69txbszhbng2k1k74anp8",
+    "turnId": "01m9y69ty4dq5hg6hks28qypma",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 29807,
+      "outputTokens": 1060,
+      "reasoningTokens": 194,
+      "cacheReadTokens": 17038,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

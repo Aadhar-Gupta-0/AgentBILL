@@ -1,0 +1,101 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\stress-haiku-4-5\\s1037.adaptive.deny.json (live, tfy-managed/claude-haiku-4-5-20251001)",
+  "input": "qa\\stress\\cases\\s1037.json",
+  "inputSha256": "7aa2a42a934dbadaae8b83159902a122701af6da8656283ba51405cc278551af",
+  "runState": "DENIED",
+  "dispute": 6734,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-97332a49"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-97332a49"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 9957
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Invoice S1037 (audit run 01m9wdk9dymwm599vehh2sv1xg) has two questioned references. Which should the dispute letter include?\n\n- A: REVERSED, questioned fee 6667. All settled money was reversed, so the eligible base is zero.\n- R-7: LATE, questioned fee 67. The attempt on 2026-03-24 is after the 2026-03-20 cutoff.",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out A",
+          "Leave out R-7"
+        ],
+        "answer": "Include all questioned lines (Recommended)"
+      },
+      {
+        "question": "The review state is DENIED. Why was the payment request denied?",
+        "options": [
+          "Fees were reversed after settlement",
+          "Attempt was made after the cutoff date",
+          "Vendor has not supplied supporting remittance",
+          "Other billing discrepancy under review"
+        ],
+        "answer": "Legal is reviewing the vendor's contract renewal before anything is paid."
+      }
+    ],
+    "selected": [
+      "A",
+      "R-7"
+    ],
+    "omitted": [],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "A",
+        "reason": "REVERSED",
+        "questioned": 6667
+      },
+      {
+        "ref": "R-7",
+        "reason": "LATE",
+        "questioned": 67
+      }
+    ],
+    "total": 6734,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice S1037\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S1037\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe are writing about invoice S1037 from COLLECT_DEMO. Our audit questions two references: A, where all settled money was reversed so no fee is eligible, and R-7, where the attempt fell after the cutoff date. Payment on this invoice is on hold while Legal reviews the vendor's contract renewal. Please reply with your position on each questioned reference.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| A | REVERSED: the bank reversed the settlement | 6667 |\n| R-7 | LATE: the bank received the money after the contract cutoff | 67 |\n| **Total disputed** | | **6734** |\n\n## How each figure was computed\n\n- A: Attempt is inside 2026-02-17 to 2026-03-20 but all settled money was reversed. Cash 33333 − 33333 = 0. Eligible 0 × 20% rounded = 0. Billed 6667 across 1 line(s).\n- R-7: Attempt 2026-03-24 is after cutoff 2026-03-20, so nothing is eligible. Cash 333 − 0 = 333. Eligible 0 × 20% rounded = 0. Billed 67 across 1 line(s).\n- Billed commission: Fee per line at 20% rounded half up: 200000 + 0 + 67 + 6667 = 206734\n- Earned commission: Eligible base × 20% rounded half up per reference: 0 + 200000 + 0 + 0 = 200000\n- Posted credit: Billed 206734 − posted credit 0 = net bill 206734\n- Discrepancy: max(0, net bill 206734 − earned 200000) = 6734. Questioned fees 6734 − invoice-level credit 0, floored at zero.\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9wdk9dymwm599vehh2sv1xg. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y64jc92dy1dzpe6tcm85ty",
+    "sessionUrl": "http://127.0.0.1:32637/sessions/01m9y64jc92dy1dzpe6tcm85ty",
+    "turnId": "01m9y64jd1482ex7c937ydy2s4",
+    "usage": {
+      "modelCalls": 6,
+      "inputTokens": 33133,
+      "outputTokens": 1270,
+      "reasoningTokens": 340,
+      "cacheReadTokens": 20526,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 2,
+        "answered": 2
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

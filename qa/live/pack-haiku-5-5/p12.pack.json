@@ -1,0 +1,96 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run .state\\pack-src\\xl-haiku-5-5-1856.json (live, anthropic/claude-haiku-5-5)",
+  "input": "qa\\stress-xl\\cases\\s1856.json",
+  "inputSha256": "0225ff136b8120708898c40b099cda5233faf2f92eab486af74b4455957c499e",
+  "runState": "SUBMITTED",
+  "dispute": 18371,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-19518f92"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-19518f92"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 8982
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9xvtdpygd9bwy77evf50se8 (invoice S1856) has four questioned references. Which should the dispute letter include?\n- A_1: REVERSED, fee questioned 3978\n- B: PENDING, fee questioned 17\n- E: PENDING, fee questioned 12500\n- T3: REVERSED, fee questioned 1876",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out A_1",
+          "Leave out B",
+          "Leave out E",
+          "Leave out T3"
+        ],
+        "answer": "Leave out A_1, E"
+      }
+    ],
+    "selected": [
+      "B",
+      "T3"
+    ],
+    "omitted": [
+      "A_1",
+      "E"
+    ],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "B",
+        "reason": "PENDING",
+        "questioned": 17
+      },
+      {
+        "ref": "T3",
+        "reason": "REVERSED",
+        "questioned": 1876
+      }
+    ],
+    "total": 1893,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice S1856\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice S1856\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe are writing about collections success-fee invoice S1856 from COLLECT_DEMO. Following our audit, we dispute the fees questioned on references B (nothing settled, amount still pending) and T3 (settled money was reversed). Under the review, no eligible collections support these fees. Please review these references and confirm the adjustment on the invoice.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| B | PENDING: the bank has not settled the money | 17 |\n| T3 | REVERSED: the bank reversed the settlement | 1876 |\n| **Total disputed** | | **1893** |\n\n## How each figure was computed\n\n- B: Attempt is inside 2026-03-29 to 2026-07-11 but nothing has settled and 333 is pending. Cash 0 − 0 = 0. Eligible 0 × 5% rounded = 0. Billed 17 across 1 line(s).\n- T3: Attempt is inside 2026-01-11 to 2026-07-11 but all settled money was reversed. Cash 37516 − 37516 = 0. Eligible 0 × 5% rounded = 0. Billed 1876 across 1 line(s).\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9xvtdpygd9bwy77evf50se8. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y63nvyqpen7rs03bxz1jf2",
+    "sessionUrl": "http://127.0.0.1:38513/sessions/01m9y63nvyqpen7rs03bxz1jf2",
+    "turnId": "01m9y63nwr0ghbderjhes24g73",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 30039,
+      "outputTokens": 1134,
+      "reasoningTokens": 365,
+      "cacheReadTokens": 17205,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}

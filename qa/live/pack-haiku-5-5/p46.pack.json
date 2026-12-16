@@ -1,0 +1,84 @@
+{
+  "schema": "agentbill.pack-run.v1",
+  "mode": "live",
+  "model": "anthropic/claude-haiku-5-5",
+  "source": "recorded run qa\\live\\runs\\04-preassignment.adaptive.allow.json (live, tfy-managed/claude-sonnet-5-5)",
+  "input": "eval\\cases\\04-preassignment.json",
+  "inputSha256": "907a0d91ec4a14105bdf67ac2d6c7f04e7abe22a3d06309cba3f0e0f136627ee",
+  "runState": "NO_PAY",
+  "dispute": 5000,
+  "status": "done",
+  "observedCalls": [
+    {
+      "tool": "read_review",
+      "server": "ab-pack-faf878d0"
+    },
+    {
+      "tool": "submit_pack",
+      "server": "ab-pack-faf878d0"
+    },
+    {
+      "tool": "get_openui_instructions",
+      "server": null
+    }
+  ],
+  "timing": {
+    "packMs": 7289
+  },
+  "pack": {
+    "state": "READY",
+    "question": null,
+    "answers": [
+      {
+        "question": "Audit run 01m9wdn7zbec7sn43gey98wknd (invoice INV1) has one questioned reference. Which lines should the dispute letter include? A: EARLY, the attempt on 2026-12-05 precedes the assignment on 2026-12-06, so nothing is eligible (fee questioned 5000 INR).",
+        "options": [
+          "Include all questioned lines (Recommended)",
+          "Leave out A"
+        ],
+        "answer": "Include all questioned lines"
+      }
+    ],
+    "selected": [
+      "A"
+    ],
+    "omitted": [],
+    "selectionChecked": true,
+    "rows": [
+      {
+        "ref": "A",
+        "reason": "EARLY",
+        "questioned": 5000
+      }
+    ],
+    "total": 5000,
+    "tone": "firm",
+    "letter": "# Fee dispute: invoice INV1\n\nTo: COLLECT_DEMO (collections vendor)\nSubject: questioned success fees on invoice INV1\n\nOur review of the invoice named above against the assignment register and bank evidence does not support the fees listed below. We dispute them.\n\nWe have completed our audit of invoice INV1 from COLLECT_DEMO and are disputing the questioned success fee on reference A. The collection attempt on 2026-12-05 came before the assignment date of 2026-12-06, so no amount was eligible for commission. Please review the attached detail and confirm the correction before any payment is considered.\n\n## Questioned fees\n\n| Reference | Reason | Fee questioned (INR) |\n|---|---|---:|\n| A | EARLY: the bank received the money before the account was assigned | 5000 |\n| **Total disputed** | | **5000** |\n\n## How each figure was computed\n\n- A: Attempt 2026-12-05 precedes assignment 2026-12-06, so nothing is eligible. Cash 50000 − 0 = 50000. Eligible 0 × 10% rounded = 0. Billed 5000 across 1 line(s).\n- Billed commission: Fee per line at 10% rounded half up: 5000 = 5000\n- Earned commission: Eligible base × 10% rounded half up per reference: 0 = 0\n- Posted credit: Billed 5000 − posted credit 0 = net bill 5000\n- Discrepancy: max(0, net bill 5000 − earned 0) = 5000. Questioned fees 5000 − invoice-level credit 0, floored at zero.\n\nPlease issue a credit note for the total above, or send the evidence that supports each questioned fee. The questioned fees stay unpaid until then.\n\nPrepared with AgentBill from audit run 01m9wdn7zbec7sn43gey98wknd. Every figure above is computed by code from the audit's compiled review. This letter is a draft for the controller to send; it instructs no payment.\n",
+    "rejections": [],
+    "warnings": [],
+    "sessionId": "01m9y6bjtd6sw3wbadmefrcr9b",
+    "sessionUrl": "http://127.0.0.1:39410/sessions/01m9y6bjtd6sw3wbadmefrcr9b",
+    "turnId": "01m9y6bjv3cs3yrys2wwg3hnc0",
+    "usage": {
+      "modelCalls": 5,
+      "inputTokens": 26490,
+      "outputTokens": 848,
+      "reasoningTokens": 91,
+      "cacheReadTokens": 14628,
+      "costUsd": null,
+      "source": "turn.metrics"
+    },
+    "features": {
+      "userQuestions": {
+        "asked": 1,
+        "answered": 1
+      },
+      "generativeUi": {
+        "instructionsLoaded": true,
+        "block": "matches-code"
+      },
+      "artifacts": "not_supported"
+    },
+    "promptVersion": "05a0a8ddeabf",
+    "error": null
+  }
+}
