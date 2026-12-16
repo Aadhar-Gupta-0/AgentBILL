@@ -5,17 +5,24 @@ import { load } from "../src/policy.ts";
 import { provider } from "./provider.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const gold = JSON.parse(readFileSync("eval/expected.json", "utf8"));
+const golds: Record<string, Record<string, { due?: number }>> = {};
+const goldOf = (dir: string) =>
+  (golds[dir] ??= JSON.parse(readFileSync(dir + "/expected.json", "utf8")));
 const rt = await runtime(true);
 const fake = await provider();
 try {
-  for (const [file, decision] of [
-    ["02-mixed", "allow"],
-    ["01-clean", "deny"],
-    ["40-no-split-mixed", "none"],
-    ["37-bank-short", "none"],
+  for (const [dir, file, decision] of [
+    ["eval", "02-mixed", "allow"],
+    ["eval", "01-clean", "deny"],
+    ["eval", "40-no-split-mixed", "none"],
+    ["eval", "37-bank-short", "none"],
+    // 25 lines on 25 refs: the compiled review is about 42,000 characters, past TrueForge's
+    // default 24,000-character tool-result limit. It only reaches approval because the agent
+    // spec switches that replacement off.
+    ["qa/stress-wide", "w0034", "allow"],
   ] as const) {
-    const audit = new Audit(load("eval/cases/" + file + ".json"));
+    const gold = goldOf(dir);
+    const audit = new Audit(load(dir + "/cases/" + file + ".json"));
     const r = await run(
       rt.client,
       audit,
@@ -29,7 +36,10 @@ try {
     console.log(file, r.choice, r.receipt?.amount);
     assert.equal(r.status, "done");
     assert.equal(r.choice, decision === "none" ? "" : decision);
-    assert.equal(r.receipt?.amount ?? 0, decision === "allow" ? 7500 : 0);
+    const due = gold[file + ".json"].due;
+    if (file === "02-mixed") assert.equal(due, 7500);
+    if (file === "w0034") assert.equal(due, 1499482);
+    assert.equal(r.receipt?.amount ?? 0, decision === "allow" ? due : 0);
     assert.ok(audit.observed.has("compile_review"));
     assert.deepEqual(
       JSON.parse(JSON.stringify(audit.last)),
