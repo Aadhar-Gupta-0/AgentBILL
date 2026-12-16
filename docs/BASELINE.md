@@ -19,7 +19,7 @@ The lane is written to the TrueForge session metadata (`lane`), the `run()` resu
 
 It answers: with the same model on the same input, does letting the model choose its reads cost fewer tool calls, records, bytes, tokens, dollars or seconds than telling it to read everything, and do both reach the same decision?
 
-It does not answer whether a model is needed at all. The full-fetch lane is still a model following an instruction. A fixed join written in code reads the same records with no model call and reaches the same figures, because `compile_review` is deterministic. On inputs this small (at most five claims in the runs compared here; an invoice may now carry up to 25) that remains true whatever this report shows. `npm run score -- qa/blind --report` already gives the deterministic evidence volume of both read paths with no model involved (qa/reports/offline.md, "Evidence volume").
+It does not answer whether a model is needed at all. The full-fetch lane is still a model following an instruction. A fixed join written in code reads the same records with no model call and reaches the same figures, because `compile_review` is deterministic. On inputs this small (at most five claims in the runs compared here; the line cap has since been removed) that remains true whatever this report shows. `npm run score -- qa/blind --report` already gives the deterministic evidence volume of both read paths with no model involved (qa/reports/offline.md, "Evidence volume").
 
 ## Check the wiring first (free, no key)
 
@@ -48,7 +48,7 @@ node qa/compare.ts qa/live/baseline-runs
 - A re-run into the same directory overwrites the earlier records of the same case, lane and decision. Do not mix `--decision allow` and `--decision deny` records in one directory: two records of the same case and lane are reported as "Not compared" and the command exits 1.
 - To check one lane alone in the terminal: `npm start -- --lane full eval/cases/02-mixed.json`.
 
-**Expected cost.** On the order of one to two US dollars for all 24 runs. The basis: the 14 adaptive live runs recorded in qa/live/runs on `tfy-managed/claude-sonnet-5-5` cost a median $0.058 each and $0.88 in all (TrueForge's estimate, qa/reports/live.md); the team's earlier runs on claude-haiku-4-5 were reported at about $0.02 to $0.04 each, a figure that is not recorded in this repository. The full-fetch runs have never been run live, so their cost is unknown; that is what this measures. Run duration has not been measured here.
+**Expected cost (written before the run).** On the order of one to two US dollars for all 24 runs. The basis: the 14 adaptive live runs recorded in qa/live/runs on `tfy-managed/claude-sonnet-5-5` cost a median $0.058 each and $0.88 in all (TrueForge's estimate, qa/reports/live.md); the team's earlier runs on claude-haiku-4-5 were reported at about $0.02 to $0.04 each, a figure that is not recorded in this repository. The measured result is at the top of this page. Run duration has not been measured here.
 
 Use the same `MODEL_ID` as the existing live results so the adaptive side can be checked against them. The 14 existing records carry prompt version `ede05bafbd58`, the same adaptive instruction this branch freezes.
 
@@ -91,7 +91,7 @@ Each cell is adaptive / full-fetch.
 
 ## Limits of the tooling
 
-- The full-fetch instruction has never been sent to a live model. Whether the model follows it is unverified.
+- The full-fetch instruction has run live once per case (96 runs on Haiku 5.5, all correct). Whether other models follow it is unverified.
 - Decisions in recorded runs are scripted (`decisionSource: "scripted"`), sent through the native approval event. Human approval time is not part of this comparison.
 - Token and cost figures are whatever TrueForge reports for the turn. If the provider route does not meter usage, they print as "not recorded" and the comparison rests on tool calls, records, bytes and time.
 - The hash `ede05bafbd58` identifies the adaptive instruction only. Tool descriptions, the user message and model parameters are not part of it.

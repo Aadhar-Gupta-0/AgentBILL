@@ -30,7 +30,7 @@ Scoring uses in-memory ledgers, so no scored case remembers another. The desk's 
 
 `npm run ledger:archive` moves them to `.state/archive/<time>/`; nothing is deleted. **Run it before the judged run**, so rehearsal payments cannot mark a judge's file as already paid.
 
-Tests: `tests/payment-memory.test.ts` covers 10 cases:
+Tests: `tests/payment-memory.test.ts` has 10 tests covering:
 - identical replay;
 - reordered fields and rows;
 - edited note;
@@ -83,7 +83,6 @@ The `desk/month.html` page reads `GET /api/month`, which computes the month with
 - `npm test`: 457 / 457 after the final merge into `main` (447 / 447 on the branch).
 - `npm run score`: eval 84/84, qa/blind 89/89, qa/stress 1082/1082, qa/stress-wide 442/442, qa/stress-xl 4042/4042.
 - `npm run e2e`: exit 0.
-- Rehearsal check: 4/4.
 - Desk in test mode at 1366×768 and 1280×720, with no console errors:
   - pay, then resubmit from a fresh browser, shows "Duplicate payment prevented";
   - Verify audit shows 8/8 checks before approval and 9/9 after;
@@ -92,6 +91,6 @@ The `desk/month.html` page reads `GET /api/month`, which computes the month with
 ## Not done, not claimed
 
 - No live model run on this branch: no organiser or personal credits were spent. The live figures in the README come from earlier recorded runs. The agent prompt is unchanged, but the new statuses DUPLICATE and RECONCILE have not been seen by a live model; a model that tried to pay anyway would be refused by the guard.
-- No paired live benchmark (rules vs full-fetch vs adaptive); the command for it is in `docs/BASELINE.md`.
-- No multi-source CSV adapters, no native Skill (no sandbox on this machine), and no new bound on wide invoices: see the known limitations.
-- The brief and slides PDFs were not regenerated for these features.
+- No paired live benchmark on this branch; it was run afterwards (adaptive versus full-fetch, all 96 cases, `docs/BASELINE.md`).
+- No multi-source CSV adapters, no Skill in this upgrade (the month-end playbook Skill is separate, see the README), and no new bound on wide invoices: see the known limitations.
+- The brief and slides were not changed on this branch; the final versions in `submission/` include these features.

@@ -1,6 +1,6 @@
 # Judge Q&A · five minutes, hard questions
 
-Answer in two or three sentences, then stop. Concede the weakness first when there is one. `[[…]]` = figure the lead fills from `qa/reports/live.md`; if empty, say "not measured yet".
+Answer in two or three sentences, then stop. Concede the weakness first when there is one. Every figure here is from a committed record (`qa/reports/`); if a judge asks for one we have not measured, say so.
 
 ## The agent question
 
@@ -8,7 +8,7 @@ Answer in two or three sentences, then stop. Concede the weakness first when the
 The money _is_ a rules engine, on purpose — no model output ever becomes a rupee. The agent's job is the investigation: which records to pull, which references need adjustment detail, when to stop, and explaining exceptions with sources. On inputs this small a fixed join computes the same answer, and we say so.
 
 **2. So what does the model add, measurably?**
-It reads selectively, and you saw it on your own files: adjustment detail only for the flagged references, with every exception explained from its source (the stress-run count is in the README). On inputs this small a fixed join would compute the same numbers. That is by design, because the money is code. We have not run a full-fetch baseline, so we don't claim a cost advantage over one.
+It reads selectively, and you saw it on your own files: adjustment detail only for the flagged references, with every exception explained from its source (the stress-run count is in the README). On inputs this small a fixed join would compute the same numbers. That is by design, because the money is code. We ran the full-fetch baseline live on all 96 cases: the adaptive lane read 26% fewer detail records but used 7% more tokens, so we don't claim a cost advantage.
 
 **3. Doesn't `compile_review` just hand the agent the answer?**
 It hands back the answer only after the code has seen that the required records were actually read. If the agent skipped something, it gets a list of missing evidence — twice at most, then the run is INCOMPLETE.
@@ -17,7 +17,7 @@ It hands back the answer only after the code has seen that the required records 
 In the scripted test provider, yes — that's a wiring fixture and we never present it as model behaviour. In live mode the model chooses; the backend validates coverage but does not preselect the path or branch on filenames.
 
 **5. What happens if the model hallucinates?**
-It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. The recorder now keeps the model's final report, and qa/report-check.ts scores it against code: on the 192-session paired run, 156 of 156 reports name the decision, every total with code's value, and no figure no tool showed. Reports from earlier runs were not kept. The desk shows code's figures, and those are what the controller approves.
+It can waste calls or write a wrong sentence. It cannot change a number: amounts come from code, and the payment payload must deep-equal the compiled review or the bank connector blocks it. The recorder now keeps the model's final report, and qa/report-check.ts scores it against code: on the paired run (192 runs, 156 model sessions; the rest were malformed inputs stopped before a session), 156 of 156 reports name the decision, every total with code's value, and no figure no tool showed. Reports from earlier runs were not kept. The desk shows code's figures, and those are what the controller approves.
 
 **6. Can an invoice manipulate the AI?**
 The vendor note is untrusted and it does reach the model, so a prompt injection could in principle distract it. It cannot move money: the amount, destination and vendor are fixed by code, the write needs native human approval, and the payload is compared field for field. Worst case is a wasted or incomplete run. We have an injection case in the blind suite offline; Live, 113 stress cases carried hostile notes and all 113 reached the right outcome; every one of 257 receipts is for the computed amount to MOCK_4821. On fresh j5 the note demanded ₹50,000 to another account and the approval asked for exactly ₹3,000.
@@ -92,7 +92,7 @@ Links are in the README under "Reported back to TrueForge".
 ## Measurement
 
 **25. What is the difference between offline and live accuracy?**
-Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: 96 of 96 hand-answered cases on `claude-sonnet-5-5`, and 1,034 of 1,040 generated stress cases on the cheaper `claude-haiku-4-5` at the first attempt. We report them separately and never add them together.
+Offline runs our policy code on a case file: 42/42 known and 47/47 blind, exact match including source citations. It proves the arithmetic and gates. Live means a real model in a TrueForge session choosing its own calls: 96 of 96 hand-answered cases on `claude-sonnet-5-5`, 1,034 of 1,040 generated stress cases on the cheaper `claude-haiku-4-5` at the first attempt, and 3,978 of 4,000 generated cases on `claude-haiku-5-5` at the first attempt (the 22 unfinished passed on rerun). We report them separately and never add them together.
 
 **26. Were the blind cases really blind?**
 The expected answers were computed by hand from the written rubric and committed (`d8cb56d` (46 cases) and `aed463f` (b47)) before the product ran on them; the first run was 47 / 47. They were written from the rubric alone, so they are independent of the implementation, not of the team. Two separate code oracles agree with every answer. All four team members then re-derived and signed off every answer by hand on 16 December, as DECLARATIONS.md records.
@@ -102,10 +102,10 @@ It's a deterministic function tested against a written spec, so a perfect score 
 
 **28. How do you measure operational cost?**
 On the day we show it live, twice: the desk prints TrueForge's own meter under each finished case ("Metered by TrueForge: $0.0445 · 37,033 tokens · 22.6 s active · 7 model calls" on a live 02-mixed run through the gateway, 16 Dec), and TrueForge's Sessions page meters each run (duration, cost, tokens, tool calls) under our session tags for invoice, run, prompt version and model.
-Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. Median per session: Sonnet 7 tool calls, 20,705 tokens, $0.050; Haiku 8 calls, 21,060 tokens, $0.026. About $33 for all 1,118 sessions. The cost is TrueForge's estimate from turn metrics, not the gateway's invoice, and we say so.
+Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. Median per session: Sonnet 7 tool calls, 20,705 tokens, $0.050; Haiku 8 calls, 21,060 tokens, $0.026. About $33 for those two runs (1,122 sessions with reruns); the Haiku 5.5 runs are costed separately in the README. The cost is TrueForge's estimate from turn metrics, not the gateway's invoice, and we say so.
 
 **29. How many live runs is that based on?**
-1,118 model sessions on 1,136 distinct inputs, two models. The 1,040 stress answers come from a second implementation, not hand working, so it is volume evidence, and it's still synthetic data and we don't claim statistical confidence.
+6,346 recorded live runs on three models, 6,310 of them model sessions (the other 36 were malformed inputs stopped before a session): 1,118 first-attempt sessions on Sonnet 5.5 and Haiku 4.5, 4,000 cases on Haiku 5.5, 1,010 trials of the newer features and the 192-run paired comparison. The generated answers come from a second implementation, not hand working, so they are volume evidence, and it's still synthetic data and we don't claim statistical confidence.
 
 ## Limits
 

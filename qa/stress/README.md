@@ -27,7 +27,7 @@ The second implementation agrees with every one of the 96 hand-answered cases (o
 
 ## Wide invoices · qa/stress-wide, 400 cases of 6 to 25 lines
 
-The 1,040 cases above were generated while an invoice could carry at most 5 claim lines, and they are unchanged: `node qa/stress/make.mjs 1040 20261215` still rebuilds `qa/stress` byte for byte. The cap is now 25 claim lines and 25 proofs, and the invoice-level money caps rose with it (`bank_net` to ₹2,50,00,000, `credited` and `paid` to ₹75,00,000). The generator has a second mode for wide invoices, written to its own suite:
+The 1,040 cases above were generated while an invoice could carry at most 5 claim lines, and they are unchanged: `node qa/stress/make.mjs 1040 20261215` still rebuilds `qa/stress` byte for byte. The cap then rose to 25 claim lines and 25 proofs (it has since been removed), and the invoice-level money caps rose with it (`bank_net` to ₹2,50,00,000, `credited` and `paid` to ₹75,00,000). The generator has a second mode for wide invoices, written to its own suite:
 
 ```sh
 node qa/stress/make.mjs 400 20261217 qa/stress-wide --min-lines 6 --max-lines 25   # seed 20261217, deterministic
