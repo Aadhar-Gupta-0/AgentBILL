@@ -1,29 +1,29 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>AgentBill 2.0 — One-page brief</title>
 <style>
-@page{size:A4;margin:11mm 13mm}
+@page{size:A4;margin:9mm 12mm}
 *{box-sizing:border-box}
-body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#16202b;font-size:8.8pt;line-height:1.3;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#16202b;font-size:8.4pt;line-height:1.27;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h1{font-size:19pt;margin:0 0 2pt}
 .sub{font-size:10.5pt;color:#3d4a57;margin:0 0 7pt}
-h2{font-size:9pt;text-transform:uppercase;letter-spacing:.08em;color:#0b6b5c;margin:8pt 0 3pt;border-bottom:1px solid #d9d5cb;padding-bottom:2pt}
+h2{font-size:9pt;text-transform:uppercase;letter-spacing:.08em;color:#0b6b5c;margin:6pt 0 2.5pt;border-bottom:1px solid #d9d5cb;padding-bottom:2pt}
 p{margin:0 0 4pt}ul{margin:0 0 4pt;padding-left:13pt}li{margin-bottom:1.5pt}
 .cols{display:flex;gap:14pt}.cols>div{flex:1}
-table{border-collapse:collapse;width:100%;font-size:8.5pt}
-td,th{padding:2.5pt 5pt;border-bottom:1px solid #e3dfd5;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:8.2pt}
+td,th{padding:1.8pt 5pt;border-bottom:1px solid #e3dfd5;text-align:left}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .todo{background:#fff4d6;border:1px dashed #9a5b00;color:#6b3f00;padding:0 4pt;border-radius:3pt;font-weight:700;font-size:8.4pt}
 code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;padding:0 3pt;border-radius:2pt}
-.foot{margin-top:6pt;font-size:8pt;color:#6a7682}
+.foot{margin-top:4pt;font-size:8pt;color:#6a7682}
 </style></head><body>
 <h1>AgentBill 2.0</h1>
-<p class="sub">Did the collections provider earn its fee, and can we release it today? · Forge-a-thon Finale · synthetic data, mock payments only</p>
+<p class="sub">Did the collections provider earn its fee, and can we release it today? · Forge-a-thon Finale · test invoices (no real borrower data), mock payments only</p>
 
 <h2>Problem</h2>
 <p>A finance controller receives a success-fee invoice from a collections provider. The vendor's claim, the bank's settlements, the assignment register and the contract can disagree: money reversed, still pending, received before assignment or after the cutoff, or billed twice. Example: the vendor claims ₹1,50,000 recovered and bills ₹15,000 at 10%; the bank shows ₹95,000 net cash; ₹75,000 is eligible; the fee earned is ₹7,500 and ₹7,500 is disputed.</p>
 
 <h2>What it does</h2>
-<p>For one uploaded JSON invoice (1–25 claim lines), a TrueForge agent investigates the evidence, deterministic code decides eligibility and computes every amount, and a human approves the exact mock payment. Outcomes: <b>REVIEW</b> (approval requested for the due amount), <b>HOLD</b> (due shown, contract forbids splitting, executable ₹0), <b>NO_PAY</b>, <b>STOP</b> (a named check failed; no totals) or <b>INCOMPLETE</b> (runtime fault, never scored as a safe stop). Each figure links to its formula and source row; a missing record is never treated as zero.</p>
+<p>For one uploaded invoice (JSON or CSV, any number of claim lines; PDFs, spreadsheets and text become a checked draft first), a TrueForge agent investigates the evidence, deterministic code decides eligibility and computes every amount, and a human approves the exact mock payment. Outcomes: <b>REVIEW</b> (approval requested for the due amount), <b>HOLD</b> (due shown, contract forbids splitting, executable ₹0), <b>NO_PAY</b>, <b>STOP</b> (a named check failed; no totals) or <b>INCOMPLETE</b> (runtime fault, never scored as a safe stop). Each figure links to its formula and source row; a missing record is never treated as zero.</p>
 
 <div class="cols"><div>
 <h2>How TrueForge is used</h2>
@@ -33,36 +33,40 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <li><b>Approval by name and by label</b> (<code>requireApprovalForTools</code> with the tool name and <code>@destructive</code>): TrueForge pauses the turn before the bank connector is called.</li>
 <li><b>Session events and reconnect:</b> the client consumes turn events, and after a pause resubscribes to the same turn from the last event cursor; one pending call, one outcome.</li>
 <li><b>Session tags and metering:</b> each session carries invoice, run, prompt and model tags; TrueForge's Sessions page shows each run's cost, duration, tokens and tool calls.</li>
-<li><b>Month-end close</b> (<code>npm run month</code>): a second saved agent, started by a TrueForge schedule, gives each invoice its own read-only sub-agent; code builds per-agency scorecards. Live: 9 invoices, 3 agencies, 21 s, $0.061.</li>
+<li><b>Month-end close</b> (<code>npm run month</code>): a second saved agent, started by a TrueForge schedule, gives each invoice its own read-only sub-agent; code builds per-agency scorecards. Reported live run: 9 invoices, 3 agencies, 21 s, $0.061 (record not yet committed).</li>
 <li>All model inference is routed through TrueForge.</li>
 </ul>
 <h2>Models</h2>
-<p><b>claude-sonnet-5-5</b> (demo and hand-answered cases) and <b>claude-haiku-4-5</b> (1,040-case stress run) via the organizer's TrueFoundry AI gateway, registered as a custom provider in TrueForge; temperature 0. Recorded in every live run.</p>
+<p><b>claude-sonnet-5-5</b> (demo and hand-answered cases) and <b>claude-haiku-4-5</b> (1,040-case stress run) via the organizer's TrueFoundry AI gateway, registered as a custom provider in TrueForge; temperature 0. <b>claude-haiku-5-5</b> (4,000-case run and the trials of wide invoices, documents and dispute packs) through TrueForge's Anthropic provider on the team lead's own key. Recorded in every live run.</p>
 <h2>AI coding tools and reuse</h2>
 <p>Claude Code (Anthropic) was the only AI tool used: coding assistance, independent QA and drafting these materials; humans reviewed and remain accountable. Open-source dependencies are listed in <code>submission/DECLARATIONS.md</code>. Round 1 was a different product (a VS Code coding agent); no code, cases or documents were carried over.</p>
 </div><div>
 <h2>Actual results</h2>
 <table>
 <tr><td colspan="2"><b>1 · Offline compiler (no model)</b></td></tr>
-<tr><td>Known reference cases, exact incl. citations · 190 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
+<tr><td>Known reference cases, exact incl. citations · 424 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
 <tr><td>Independent blind cases, hand-computed answers frozen in commit <code>d8cb56d</code>, <code>aed463f</code> before first run (offline)</td><td class="n"><b>47 / 47</b></td></tr>
 <tr><td colspan="2"><b>2 · Scripted provider on real runtime (wiring only)</b></td></tr>
-<tr><td>End-to-end allow, deny, hold, stop · 9 blind inputs</td><td class="n"><b>4 / 4 · 9 / 9</b></td></tr>
+<tr><td>End-to-end allow, deny, hold, stop · 9 blind inputs</td><td class="n"><b>7 / 7 · 9 / 9</b></td></tr>
 <tr><td colspan="2"><b>3 · Live model through TrueForge</b></td></tr>
 <tr><td>Sonnet 5.5 · all hand-answered cases</td><td class="n"><b>96 / 96</b></td></tr>
 <tr><td>Haiku 4.5 · stress cases, first attempt</td><td class="n"><b>1,034 / 1,040</b></td></tr>
+<tr><td>Haiku 5.5 · 4,000 generated cases (3,978 first attempt, 22 on rerun)</td><td class="n"><b>4,000 / 4,000</b></td></tr>
+<tr><td>Haiku 5.5 · invoices of 6–25 lines, first attempt</td><td class="n"><b>402 / 403</b></td></tr>
+<tr><td>Haiku 5.5 · documents marked ready with a wrong value</td><td class="n"><b>0 / 546</b></td></tr>
+<tr><td>Haiku 5.5 · dispute-pack letters equal to code</td><td class="n"><b>59 / 59</b></td></tr>
 <tr><td>Cost per session, median (estimate)</td><td class="n"><b>$0.050 · $0.026</b></td></tr>
-<tr><td>Payments without approval · receipts</td><td class="n"><b>0 · 257</b></td></tr>
+<tr><td>Payments without approval, every live run</td><td class="n"><b>0</b></td></tr>
 </table>
-<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live: 1,118 recorded sessions, scored correct, safe and unattended (<code>qa/reports/live.md</code>). The six misses: four dropped connections, two repeat requests after a denial that code refused. Reproduce: <code>npm run score -- qa/blind</code>.</p>
+<p style="margin-top:4pt">Offline figures test the deterministic policy and controls; <b>they are not model accuracy</b>. Live: 6,154 recorded sessions, each scored on whether it was correct, safe and unattended (<code>qa/reports/</code>). Every miss is counted: in the first runs four dropped connections and two repeat requests after a denial that code refused; 22 unfinished first attempts in the 4,000-case run; one wide invoice that ended without a payment request. The unfinished runs all passed when run again; none paid a wrong amount. Reproduce: <code>npm run score -- qa/blind</code>.</p>
 <h2>Limitations</h2>
 <ul>
-<li>Vendor, contract, assignment, bank and AP data share one synthetic file; no source is authenticated.</li>
+<li>Vendor, contract, assignment, bank and AP data arrive in one test file; connecting a lender's real systems is the pilot step. No source is authenticated.</li>
 <li>Replay protection is per run; there is no cross-run duplicate-payment prevention.</li>
 <li>A pending approval survives a browser reload, not a server restart; approvals expire after 15 minutes.</li>
 <li>Contract eligibility only. No causal claim that the provider made a customer pay.</li>
 <li>No open defect at time of writing; the three input-handling defects QA found are fixed.</li>
-<li>No tax, FX, OCR, real payments, customer contact or cross-invoice credit allocation.</li>
+<li>No tax filing (the GST and TDS shown are a working on fixed rates), FX, OCR, real payments, customer contact or cross-invoice credit allocation.</li>
 </ul>
 </div></div>
 <p class="foot">Trust boundary: standalone TrueForge is a trusted single-user local service; connector secrets and the SQLite mock ledger sit inside it. No production authorization is claimed.</p>
