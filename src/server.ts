@@ -35,6 +35,7 @@ const HEADERS = {
     "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 const RUN_ID = /^\/api\/runs\/([0-9a-f-]{36})$/;
+const VERIFY = /^\/api\/runs\/([0-9a-f-]{36})\/verify$/;
 // Uploads: invoice JSON, or the CSV template. Browsers label a .csv file
 // text/csv or application/vnd.ms-excel. The content, not the label, decides
 // which it is (src/runs/intake.ts).
@@ -239,6 +240,14 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
         if (req.method !== "GET")
           return reply(405, { error: "METHOD" }, { Allow: "GET" });
         return reply(200, monthOverview());
+      }
+      // ---- Verify audit: read-only checks against code that did not compute the result ----
+      const v = VERIFY.exec(path);
+      if (v) {
+        if (req.method !== "GET")
+          return reply(405, { error: "METHOD" }, { Allow: "GET" });
+        const out = o.runs.verify(v[1]);
+        return out ? reply(200, out) : reply(404, { error: "NOT_FOUND" });
       }
       const m = RUN_ID.exec(path);
       if (m) {
