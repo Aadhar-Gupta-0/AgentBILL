@@ -122,7 +122,7 @@ It's sized so a judge can verify every rupee by hand in a couple of minutes. The
 Not to pay unattended — and it never does. What it offers is a reconstructable trail and a human decision on an exact amount. Whether that saves a controller time is a usefulness claim we haven't tested with users.
 
 **34. What did AI write here?**
-Claude Code with Claude Opus 5.5 was the only AI tool: coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. Round 1 was a different product, a VS Code coding agent; no code, cases or documents were carried over. Details are in DECLARATIONS.md.
+Claude Code (Anthropic) was the only AI tool: coding, QA and these materials; the competition model runs only through TrueForge on the organizer route. Round 1 was a different product, a VS Code coding agent; no code, cases or documents were carried over. Details are in DECLARATIONS.md.
 
 **35. What would you improve with another week?**
 Real separate sources with authentication for bank and assignment data; cross-run duplicate control on the ledger; restart-safe approvals; and a larger set of live runs on fresh inputs.

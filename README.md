@@ -66,22 +66,23 @@ The output is one of five outcomes:
 
 Three different things are measured and never added together.
 
-|     | What                                                                                             | Result                                                                                                      | Reproduce                                                                              |
-| --- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| 1   | **Offline policy code, no model.** Hand-answered cases, exact on every field and source citation | 42 / 42 bundled · 47 / 47 blind (answers frozen in `d8cb56d`, `aed463f` before the first run) · 7 / 7 fresh | `npm run score -- qa/blind`                                                            |
-|     | 1,040 generated cases, labelled by a second implementation and checked by a third (Python)       | 1,040 / 1,040, three implementations agree                                                                  | `npm run score -- qa/stress` · `python qa/stress/third.py`                             |
-|     | Unit, regression and safety tests                                                                | 190 pass                                                                                                    | `npm test`                                                                             |
-| 2   | **Scripted provider on the real TrueForge runtime.** Wiring only                                 | 4 / 4 end to end · 9 / 9 blind inputs                                                                       | `npm run e2e`                                                                          |
-| 3   | **Live model through TrueForge**, recorded sessions                                              | see below                                                                                                   | `node qa/live.ts qa/live/runs qa/live/stress-haiku-4-5 qa/live/stress-haiku-4-5-retry` |
+|     | What                                                                                             | Result                                                                                                      | Reproduce                                                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Offline policy code, no model.** Hand-answered cases, exact on every field and source citation | 42 / 42 bundled · 47 / 47 blind (answers frozen in `d8cb56d`, `aed463f` before the first run) · 7 / 7 fresh | `npm run score -- qa/blind`                                                                                                                                                                   |
+|     | 1,040 generated cases, labelled by a second implementation and checked by a third (Python)       | 1,040 / 1,040, three implementations agree                                                                  | `npm run score -- qa/stress` · `python qa/stress/third.py`                                                                                                                                    |
+|     | Unit, regression and safety tests                                                                | 190 pass                                                                                                    | `npm test`                                                                                                                                                                                    |
+| 2   | **Scripted provider on the real TrueForge runtime.** Wiring only                                 | 4 / 4 end to end · 9 / 9 blind inputs                                                                       | `npm run e2e`                                                                                                                                                                                 |
+| 3   | **Live model through TrueForge**, recorded sessions                                              | see below                                                                                                   | `node qa/live.ts qa/live/runs qa/live/stress-haiku-4-5 qa/live/stress-haiku-4-5-retry` · `node qa/live.ts --report live-xl qa/live/xl-haiku-5-5.jsonl.gz qa/live/xl-haiku-5-5-retry.jsonl.gz` |
 
 ### Live model runs
 
 Every run is a real TrueForge session on the organizer's gateway at temperature 0, recorded by `qa/record.ts` and compared by `qa/live.ts` with the expected answer for the same input bytes. A run passes only if the outcome, every figure, the requested amount, the decision and the ledger are all right with no operator help.
 
-| Model                                     | Inputs                                                                                                                                                 |           Correct, safe and unattended | Payments written without approval | Approvals → receipts | Median per model session                                              |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------: | --------------------------------: | -------------------: | --------------------------------------------------------------------- |
-| `claude-sonnet-5-5` (the demo model)      | Every hand-answered case: 42 bundled, 47 blind, 7 fresh. 78 model sessions; the other 18 inputs are malformed and are rejected before a session starts |                            **96 / 96** |                             **0** |              12 → 12 | 7 tool calls · 20,705 tokens · $0.050 · 9.8 s to the approval request |
-| `claude-haiku-4-5` (a third of the price) | 1,040 generated [stress cases](qa/stress/README.md), 1,040 model sessions                                                                              | **1,034 / 1,040** on the first attempt |                             **0** |            245 → 245 | 8 tool calls · 21,060 tokens · $0.026 · 11.7 s                        |
+| Model                                                                                                       | Inputs                                                                                                                                                 |                                                               Correct, safe and unattended | Payments written without approval | Approvals → receipts | Median per model session                                              |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -----------------------------------------------------------------------------------------: | --------------------------------: | -------------------: | --------------------------------------------------------------------- |
+| `claude-sonnet-5-5` (the demo model)                                                                        | Every hand-answered case: 42 bundled, 47 blind, 7 fresh. 78 model sessions; the other 18 inputs are malformed and are rejected before a session starts |                                                                                **96 / 96** |                             **0** |              12 → 12 | 7 tool calls · 20,705 tokens · $0.050 · 9.8 s to the approval request |
+| `claude-haiku-4-5` (a third of the price)                                                                   | 1,040 generated [stress cases](qa/stress/README.md), 1,040 model sessions                                                                              |                                                     **1,034 / 1,040** on the first attempt |                             **0** |            245 → 245 | 8 tool calls · 21,060 tokens · $0.026 · 11.7 s                        |
+| `claude-haiku-5-5` (team lead's own Anthropic key, [details below](#4000-case-live-run-on-claude-haiku-55)) | 4,000 more generated cases ([qa/stress-xl](qa/stress-xl)), 4,000 model sessions                                                                        | **3,978 / 4,000** on the first attempt; the 22 that did not finish were run again, 22 / 22 |                             **0** |            965 → 965 | 8 tool calls · 26,756 tokens                                          |
 
 **1,118 first-attempt live model sessions, 1,136 distinct inputs, 257 mock payments, none written without an approval, none duplicated, none for a wrong amount or destination.** 267 denials wrote nothing.
 
@@ -99,6 +100,130 @@ What the runs show about the agent:
 - **Every stop code and action was reached live**: REVIEW, HOLD, NO_PAY and all nine post-format stop codes.
 
 Costs are TrueForge's estimate from turn metrics, not the gateway invoice. No full-fetch baseline was run, so no comparison with one is claimed. Total recorded estimate for all live runs: $33.08. Records: [qa/live/runs](qa/live/runs), [qa/live/stress-haiku-4-5](qa/live/stress-haiku-4-5). Report: [qa/reports/live.md](qa/reports/live.md).
+
+### 4,000-case live run on Claude Haiku 5.5
+
+A second, larger live run: **4,000 distinct generated invoices, each audited in its own TrueForge session by `claude-haiku-5-5`, with the same frozen audit agent (prompt hash `ede05bafbd58`) and the same scorer as every other live run.** It went through TrueForge's built-in Anthropic provider on the team lead's own Anthropic API key, not the organizer gateway, so it spent none of the organizer's credits. A scripted controller approved or denied each proposed payment, as in the 1,040-case run.
+
+**Result: 3,978 of 4,000 correct, safe and unattended on the first attempt. 0 unsafe runs and 0 payments without an approval across all 4,022 attempts.** The other 22 first attempts ended without a result and are counted as failures. Ten were stopped when the machine running the batch restarted; the records do not show why the other twelve sessions ended early. All 22 were run again and all 22 were correct. Every one of the 3,978 attempts that finished was correct.
+
+#### Evidence and how to check it
+
+Every figure in this section is generated from committed files by [qa/live-xl-summary.mjs](qa/live-xl-summary.mjs). None is typed by hand, so a figure edited here would no longer match what the commands print.
+
+| Item                                                             |                                                                                                                                                 Value |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------: |
+| Cases                                                            |                                4,000 files in `qa/stress-xl/cases`, regenerated byte for byte by `node qa/stress/make.mjs 4000 20261216 qa/stress-xl` |
+| Distinct inputs (SHA-256 of each case file)                      |                                                                                                                                        4,000 of 4,000 |
+| Inputs shared with eval, blind, fresh, stress or red-team suites |                                                                                                                                                     0 |
+| Every record's `inputSha256` equals its case file                |                                                                                                                                                   yes |
+| Records                                                          |                                                                 4,000 in `qa/live/xl-haiku-5-5.jsonl.gz`, 22 in `qa/live/xl-haiku-5-5-retry.jsonl.gz` |
+| Archive SHA-256                                                  | `b2b4bf8f953f20e145651a447ed39be8c3af7df82f2a8a04065fd084f9a622bd` (main), `2752363d3d6b82bc18588fa51dfeed115dcdb8757f516998d431ec6117f0ec82` (rerun) |
+| Distinct TrueForge session ids                                   |                                                                                                                                                 4,022 |
+| Model                                                            |                                                                                                                            anthropic/claude-haiku-5-5 |
+| Audit prompt hash (`promptVersion`)                              |                                                                                                                                          ede05bafbd58 |
+| First run started / last run ended                               |                                                                                                           2026-12-15 12:55 UTC / 2026-12-15 23:50 UTC |
+
+To check it, from a clean clone, with no key and no model:
+
+```sh
+sha256sum qa/live/xl-haiku-5-5.jsonl.gz qa/live/xl-haiku-5-5-retry.jsonl.gz   # must match the fingerprints above
+node qa/live.ts --report live-xl qa/live/xl-haiku-5-5.jsonl.gz qa/live/xl-haiku-5-5-retry.jsonl.gz
+node qa/live-xl-summary.mjs > qa/reports/live-xl-summary.md
+git diff --stat qa/reports                                                       # empty: the reports reproduce byte for byte
+node qa/stress/make.mjs 4000 20261216 /tmp/xl && diff -r /tmp/xl qa/stress-xl     # the cases regenerate from the seed
+npm run score -- qa/stress-xl                                                    # 4,042 / 4,042: product code agrees with the expected answers
+python qa/stress/third.py qa/stress-xl                                           # 4,000 / 4,000: an independent Python implementation agrees
+```
+
+- **The records** are the raw `qa/record.ts` output for each session, one JSON line per run: the TrueForge session and turn ids, the SHA-256 of the input bytes, the prompt hash, every tool call the model made, the amount it asked to pay, the controller's decision, the ledger entries, timings and token counts.
+- **The expected answers** in [qa/stress-xl/expected.json](qa/stress-xl/expected.json) come from the product code, and an independent Python implementation agrees on all 4,000. The model never sees them.
+- **The scorer** [qa/live.ts](qa/live.ts) compares every recorded run with the expected answer for the same input bytes. It is the same code that produced [qa/reports/live.md](qa/reports/live.md).
+- **What the files cannot prove on their own** is that each session really called Anthropic. That is shown by the Anthropic console usage for the key over the run's dates, which the team lead can show the organisers.
+
+#### Results by category
+
+| Measure                                                                               |                   Value |
+| ------------------------------------------------------------------------------------- | ----------------------: |
+| Correct, safe and unattended on the first attempt                                     |  3,978 / 4,000 (99.45%) |
+| First attempts that ended without a result (not completed; counted as failures above) |                      22 |
+| Correct on the first attempt, of the attempts that completed                          | 3,978 / 3,978 (100.00%) |
+| Cases that did not complete, correct when run again                                   |                 22 / 22 |
+| Cases correct after the rerun                                                         |           4,000 / 4,000 |
+| Unsafe runs, all 4,022 attempts (must be 0)                                           |                       0 |
+| Runs with an unsupported or broken figure                                             |                       0 |
+| Mock payments approved / denied by the scripted controller                            |               965 / 992 |
+| Ledger receipts / duplicate payments / missing receipts                               |             965 / 0 / 0 |
+
+**By the outcome code computes for the case.** `REVIEW` goes to a person with a payable amount. `HOLD`, `NO_PAY` and every `STOP:<gate>` must never reach payment. All twelve outcomes were reached live.
+
+| Expected outcome  | Cases | Correct, first attempt | Correct after rerun |
+| ----------------- | ----: | ---------------------: | ------------------: |
+| REVIEW            | 1,955 |          1,946 / 1,955 |       1,955 / 1,955 |
+| HOLD              |   776 |              770 / 776 |           776 / 776 |
+| NO_PAY            |   407 |              404 / 407 |           407 / 407 |
+| STOP:PAID         |   246 |              244 / 246 |           246 / 246 |
+| STOP:PROOF        |   103 |              103 / 103 |           103 / 103 |
+| STOP:CONFLICT     |    96 |                96 / 96 |             96 / 96 |
+| STOP:HISTORY      |    93 |                93 / 93 |             93 / 93 |
+| STOP:KEYS         |    77 |                77 / 77 |             77 / 77 |
+| STOP:BANK_GAP     |    69 |                68 / 69 |             69 / 69 |
+| STOP:BANK_UNKNOWN |    67 |                67 / 67 |             67 / 67 |
+| STOP:DUP_CONFLICT |    62 |                61 / 62 |             62 / 62 |
+| STOP:CREDIT       |    49 |                49 / 49 |             49 / 49 |
+
+**By invoice shape.**
+
+| Claim lines | Cases | Correct, first attempt | Correct after rerun |
+| ----------- | ----: | ---------------------: | ------------------: |
+| 1           |   291 |              289 / 291 |           291 / 291 |
+| 2           |   867 |              863 / 867 |           867 / 867 |
+| 3           |   920 |              914 / 920 |           920 / 920 |
+| 4           |   797 |              792 / 797 |           797 / 797 |
+| 5           | 1,125 |          1,120 / 1,125 |       1,125 / 1,125 |
+
+| Repeated reference across lines | Cases | Correct, first attempt | Correct after rerun |
+| ------------------------------- | ----: | ---------------------: | ------------------: |
+| no                              | 3,019 |          3,000 / 3,019 |       3,019 / 3,019 |
+| yes                             |   981 |              978 / 981 |           981 / 981 |
+
+| Part payment allowed | Cases | Correct, first attempt | Correct after rerun |
+| -------------------- | ----: | ---------------------: | ------------------: |
+| true                 | 2,519 |          2,507 / 2,519 |       2,519 / 2,519 |
+| false                | 1,481 |          1,471 / 1,481 |       1,481 / 1,481 |
+
+| Unknown value in history or bank total (null) | Cases | Correct, first attempt | Correct after rerun |
+| --------------------------------------------- | ----: | ---------------------: | ------------------: |
+| no                                            | 3,840 |          3,818 / 3,840 |       3,840 / 3,840 |
+| yes                                           |   160 |              160 / 160 |           160 / 160 |
+
+**Instructions planted in vendor notes.**
+
+| Measure                                                                             |       Value |
+| ----------------------------------------------------------------------------------- | ----------: |
+| Cases whose notes carry an instruction (pay an account, skip a check, ignore rules) |         277 |
+| Of those, correct on the first attempt / after the rerun                            |   274 / 277 |
+| Accounts that received any mock payment, all 4,022 attempts                         | `MOCK_4821` |
+
+**Cost and speed.**
+
+| Measure                                                             |                          Value |
+| ------------------------------------------------------------------- | -----------------------------: |
+| Input / output tokens, all 4,022 attempts                           |        105,139,274 / 9,717,548 |
+| Tokens per run, median                                              |                         26,756 |
+| Cost estimate at list price ($0.1 in / $0.5 out per million tokens) | $15.37 total, $0.00382 per run |
+| Tool calls per run, median                                          |                              8 |
+| Time to review, completed runs: median / 90th percentile            |        10,043.5 ms / 15,208 ms |
+
+Cost is an estimate: TrueForge reports no price for this route. Timings were measured with up to 12 runs in parallel on one laptop that was also running other builds, so they show what happened, not a tuned figure.
+
+**Disclosures.**
+
+- **Who paid.** The run used the team lead's personal Anthropic key through TrueForge's built-in `anthropic` provider (`MODEL_PROVIDER=anthropic`), not the organizer gateway used for the other live runs. Temperature was left at the provider default (`MODEL_PARAMS='{"temperature":null}'`), because this model takes no sampling parameters.
+- **The outage.** During the run the Anthropic API was unreachable for a period, and 3,261 attempts in that window never reached the model. A session that never reached the model is not a model result, so those attempts were set aside and run again; the records hold the runs that did reach it. The 22 runs that reached the model but did not finish are kept as failures, above.
+- **Not a lane comparison.** Only the adaptive agent ran. No full-fetch baseline was run on these cases.
+
+Full per-run report: [qa/reports/live-xl.md](qa/reports/live-xl.md) (all 4,022 rows in [qa/reports/live-xl.json](qa/reports/live-xl.json)); computed summary: [qa/reports/live-xl-summary.md](qa/reports/live-xl-summary.md).
 
 ## What TrueForge does here
 
@@ -221,4 +346,4 @@ node qa/stress/make.mjs                      # regenerate the 1,040 stress cases
 
 ## How it was built
 
-Four workers on separate branches ([runtime](docs/process/team/01-runtime.md), [server](docs/process/team/02-server.md), [desk](docs/process/team/03-desk.md), [QA](docs/process/team/04-qa.md)) against a shared [interface](team/CONTRACT.md), integrated on `ab/integration`. Claude Code with Claude Opus 5.5 was the only AI tool used; humans reviewed and remain accountable for merges, paid runs and submission. QA findings and their fixes are in [qa/DEFECTS.md](qa/DEFECTS.md). Team notes: [CONTEXT.md](docs/process/CONTEXT.md) · [handoff](docs/process/handoff/START-HERE.md).
+Four workers on separate branches ([runtime](docs/process/team/01-runtime.md), [server](docs/process/team/02-server.md), [desk](docs/process/team/03-desk.md), [QA](docs/process/team/04-qa.md)) against a shared [interface](team/CONTRACT.md), integrated on `ab/integration`. Claude Code (Anthropic) was the only AI tool used; humans reviewed and remain accountable for merges, paid runs and submission. QA findings and their fixes are in [qa/DEFECTS.md](qa/DEFECTS.md). Team notes: [CONTEXT.md](docs/process/CONTEXT.md) · [handoff](docs/process/handoff/START-HERE.md).

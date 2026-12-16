@@ -7,6 +7,7 @@
 // Exit 1: at least one recorded run failed. Exit 2: no live-mode run was supplied.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { z } from "zod";
 import { refsOf } from "../src/policy.ts";
@@ -308,23 +309,41 @@ export function summarize(rs: Assessed[]) {
   };
 }
 
-function main(dirs: string[]) {
+function main(dirs: string[], name = "live") {
   const runs: Assessed[] = [];
   const from = new Map<Assessed, string>();
   let bad = 0;
+  // A source is a directory of record files, or one .jsonl.gz archive with a record per line
+  // (qa/pack.mjs), which keeps thousands of records small enough to commit.
+  const records = (src: string): [string, () => unknown][] =>
+    src.endsWith(".jsonl.gz")
+      ? gunzipSync(readFileSync(src))
+          .toString("utf8")
+          .split("\n")
+          .filter(Boolean)
+          .map((line, i) => [src + "#" + (i + 1), () => JSON.parse(line)])
+      : readdirSync(src)
+          .filter((n) => n.endsWith(".json"))
+          .sort()
+          .map((f) => [
+            join(src, f),
+            () => JSON.parse(readFileSync(join(src, f), "utf8")),
+          ]);
   for (const dir of dirs)
-    for (const f of readdirSync(dir)
-      .filter((n) => n.endsWith(".json"))
-      .sort()) {
+    for (const [where, read] of records(dir)) {
       try {
-        const run = assess(
-          recordedRun.parse(JSON.parse(readFileSync(join(dir, f), "utf8"))),
-        );
+        const run = assess(recordedRun.parse(read()));
         runs.push(run);
-        from.set(run, dir.replace(/\\/g, "/").replace(/\/$/, ""));
+        from.set(
+          run,
+          dir
+            .replace(/\\/g, "/")
+            .replace(/\/$/, "")
+            .replace(/\.jsonl\.gz$/, ""),
+        );
       } catch (e) {
         bad++;
-        console.error("UNREADABLE", join(dir, f), String(e).slice(0, 300));
+        console.error("UNREADABLE", where, String(e).slice(0, 300));
       }
     }
   const live = runs.filter((r) => r.mode === "live"),
@@ -347,7 +366,7 @@ function main(dirs: string[]) {
     runs,
   };
   mkdirSync("qa/reports", { recursive: true });
-  writeFileSync("qa/reports/live.json", JSON.stringify(out, null, 2) + "\n");
+  writeFileSync(`qa/reports/${name}.json`, JSON.stringify(out, null, 2) + "\n");
   const table = (s: ReturnType<typeof summarize>) => [
     "| Measure | Value |",
     "|---|---:|",
@@ -404,7 +423,7 @@ function main(dirs: string[]) {
           "",
           ...(live.length > 60
             ? [
-                `Every one of the ${live.length} runs is in qa/reports/live.json. Runs that did not pass are listed here.`,
+                `Every one of the ${live.length} runs is in qa/reports/${name}.json. Runs that did not pass are listed here.`,
                 "",
                 ...(live.some((r) => !r.pass)
                   ? rows(live.filter((r) => !r.pass))
@@ -438,7 +457,7 @@ function main(dirs: string[]) {
       : ["None supplied."]),
     "",
   ].join("\n");
-  writeFileSync("qa/reports/live.md", md);
+  writeFileSync(`qa/reports/${name}.md`, md);
   const failed = runs.filter((r) => !r.pass);
   for (const r of failed)
     console.error(
@@ -458,8 +477,19 @@ function main(dirs: string[]) {
   }
 }
 if (import.meta.main) {
-  const dirs = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  // --report <name> writes qa/reports/<name>.{json,md} instead of live.{json,md}, so a
+  // separate run can be reported without changing the main live report.
+  const at = args.indexOf("--report");
+  const name = at >= 0 ? args.splice(at, 2)[1] : "live";
+  if (!/^[a-z0-9-]+$/.test(name ?? ""))
+    throw Error(
+      "--report needs a name of lower-case letters, digits and dashes",
+    );
+  const dirs = args;
   if (!dirs.length)
-    throw Error("Usage: node qa/live.ts <dir-of-recorded-runs> [...]");
-  main(dirs);
+    throw Error(
+      "Usage: node qa/live.ts [--report <name>] <dir-or-archive> [...]",
+    );
+  main(dirs, name);
 }
