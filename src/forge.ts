@@ -601,7 +601,7 @@ export async function run(
 }
 
 /** Final assistant text: the turn's output message, else the last model message with text. */
-function finalText(
+export function finalText(
   messages: Map<string, TrueForgeApi.ModelMessageEvent>,
   state?: TrueForgeApi.TurnState,
 ): string | null {
@@ -617,7 +617,7 @@ function finalText(
   return null;
 }
 
-function measure(
+export function measure(
   messages: Map<string, TrueForgeApi.ModelMessageEvent>,
   metrics?: TrueForgeApi.TurnMetrics,
 ): Usage {

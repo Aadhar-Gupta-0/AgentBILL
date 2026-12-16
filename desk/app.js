@@ -5,6 +5,7 @@
 import { h, icon, inr, num, signed, regroup, day, reasonOf, factAt, STOPS, BLANK } from "./kit.js";
 import { renderPanel } from "./panel.js";
 import { looksCsv, peekView } from "./peek.js";
+import { packSection } from "./pack.js"; // dispute pack for a finished run (desk/pack.js)
 
 const POLL_MS = 750;
 const MAX_BYTES = 32768;
@@ -26,6 +27,7 @@ const stateOf = (s) => STATES[s] ?? { text: String(s ?? "Unknown"), icon: "quest
 const lane = (key, label, hint) => ({
   key, label, hint, file: null, runId: null, snap: null, phase: "empty", error: null,
   lost: null, seq: 0, ref: null, sort: false, source: null, bytes: null, csv: false, peek: null, arm: false,
+  pack: null, // dispute-pack request state for this lane's run (desk/pack.js)
 });
 const lanes = { a: lane("a", "Normal case", "A routine invoice"), b: lane("b", "Hard case", "An adjustment or a contradiction") };
 let active = "a";
@@ -523,6 +525,7 @@ function caseView(l) {
     l.lost && h("p.banner", { role: "status" }, icon("alert"), `Connection lost at ${l.lost}. This is the last verified state and may be out of date. Retrying.`),
     l.phase === "lost" && h("p.banner", { role: "alert", "data-tone": "block" }, icon("alert"), l.error),
     hero(s), flow(l, s), ledger(l, s), table(l, s), trail(s),
+    packSection(l, paint), // only on a finished run that questions a fee
   ];
 }
 

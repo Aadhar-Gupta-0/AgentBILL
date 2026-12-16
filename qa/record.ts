@@ -21,6 +21,7 @@ import { run, parseLane, type Lane } from "../src/forge.ts";
 import { Audit, write } from "../src/audit.ts";
 import { safeLoad } from "../src/runs/intake.ts";
 import { inputDigest, type RecordedRun } from "./live.ts";
+import { liveModel } from "./model-env.ts";
 
 const argv = process.argv.slice(2);
 const opt = (name: string) => {
@@ -65,33 +66,11 @@ const {
   MODEL_BASE_URL: url,
   MODEL_ID: id,
   MODEL_API_KEY: key,
-  MODEL_PARAMS: rawParams,
 } = process.env;
-// The finale gateway's credit cannot be topped up, so a bulk run never spends it by accident.
-const ORGANIZER_GATEWAY = "iitb-trueforge.truefoundry.cloud";
 let params: Record<string, unknown> | undefined;
 if (live) {
-  if (kind !== "custom" && kind !== "anthropic")
-    throw Error('MODEL_PROVIDER must be "custom" or "anthropic"');
-  if (!id || !key || (kind === "custom" && !url))
-    throw Error(
-      "--live needs MODEL_ID and MODEL_API_KEY, plus MODEL_BASE_URL unless MODEL_PROVIDER=anthropic",
-    );
-  if (kind === "custom" && new URL(url!).protocol !== "https:")
-    throw Error("Live provider must use HTTPS");
-  if (
-    kind === "custom" &&
-    new URL(url!).hostname === ORGANIZER_GATEWAY &&
-    !organizerCredits
-  )
-    throw Error(
-      "Refusing to spend organizer gateway credits. Pass --organizer-credits to allow it (team lead only).",
-    );
-  if (rawParams) {
-    params = JSON.parse(rawParams);
-    if (!params || typeof params !== "object" || Array.isArray(params))
-      throw Error("MODEL_PARAMS must be a JSON object");
-  }
+  // Settings checks and the organizer-gateway guard, shared with qa/pack-run.ts.
+  params = liveModel(process.env, { organizerCredits }).params;
   console.log(
     kind === "anthropic"
       ? "LIVE MODEL RUN through TrueForge's Anthropic provider. This bills the owner of MODEL_API_KEY, not the organizer gateway."

@@ -2,6 +2,7 @@
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import { write } from "../src/audit.ts";
+import { isPackRequest, packReply } from "./pack-provider.ts";
 import type { Lane } from "../src/forge.ts";
 /**
  * lane picks the scripted tool order: "adaptive" follows the product playbook, "full-fetch"
@@ -19,6 +20,12 @@ export async function provider(lane: Lane = "adaptive") {
     if (!data.messages) {
       console.log("unsupported test endpoint", req.url);
       res.writeHead(400).end();
+      return;
+    }
+    // The dispute-pack agent has its own script (tests/pack-provider.ts).
+    if (isPackRequest(data)) {
+      res.writeHead(200, { "Content-Type": "text/event-stream" });
+      res.end(packReply(data));
       return;
     }
     const messages = data.messages;
