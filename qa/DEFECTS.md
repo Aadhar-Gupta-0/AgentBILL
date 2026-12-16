@@ -24,7 +24,7 @@ QA-side correction (Ultra D14): the draft reconcile check in `qa/lib.ts` subtrac
 
 ## Known limitation, not a defect
 
-Replay protection is per run. A second run of the same invoice can be approved and paid again. This is documented in the README and must be said plainly in Q&A.
+Duplicate control is per ledger file. When QA ran, replay protection was per run and a second run of the same invoice could be paid again; the persistent payment memory (src/audit.ts, tests/payment-memory.test.ts) has since closed that: the same bill is refused across sessions and restarts and the desk shows the earlier receipt. The desk, fixture desk and command-line ledgers are separate files and do not see each other, and a bill re-typed with a different claimed amount is flagged as related, not refused (docs/KNOWN-LIMITATIONS.md).
 
 ## Demo-day risk (not a defect)
 
