@@ -40,6 +40,8 @@ const KEYS = [
   "receipt",
   "error",
 ].sort();
+// A snapshot with a fee due also carries the GST and TDS working (src/tax.ts).
+const DUE_KEYS = [...KEYS, "tax"].sort();
 
 // TEST DOUBLE. Reads like the protocol fixture, then waits for the test to
 // decide. `hold` lets a test freeze a run before or during approval.
@@ -201,7 +203,18 @@ test("allow path: RUNNING → PENDING → SUBMITTED with the exact contract shap
   assert.deepEqual(first.tools, []);
   c.release(0);
   const p = await s.until(id, "PENDING");
-  assert.deepEqual(Object.keys(p).sort(), KEYS);
+  assert.deepEqual(Object.keys(p).sort(), DUE_KEYS);
+  // 7,500 × 2% = 150 withheld; 7,500 × 18% = 1,350 on top. The ceiling stays the fee.
+  assert.deepEqual(p.tax, {
+    fee: 7500,
+    tds_rate: 2,
+    tds: 150,
+    tds_below_threshold: true,
+    gst_rate: 18,
+    gst: 1350,
+    to_agency: 7350,
+    total_cost: 8850,
+  });
   assert.equal(p.mode, "fixture");
   assert.equal(p.invoice, "INV1");
   assert.equal(p.sessionUrl, "http://127.0.0.1:9/sessions/s0");
@@ -718,8 +731,8 @@ test("CSV: the template uploads on the same route and reaches the same result as
   const j = await s.until(viaJson, "PENDING");
   const v = await s.until(r.json.id, "PENDING");
   // A JSON run's snapshot is exactly the contract shape. A CSV run adds two keys.
-  assert.deepEqual(Object.keys(j).sort(), KEYS);
-  assert.deepEqual(Object.keys(v).sort(), [...KEYS, "converted", "source"].sort());
+  assert.deepEqual(Object.keys(j).sort(), DUE_KEYS);
+  assert.deepEqual(Object.keys(v).sort(), [...DUE_KEYS, "converted", "source"].sort());
   assert.equal(v.source, "csv");
   assert.deepEqual(JSON.parse(v.converted!), JSON.parse(raw("02-mixed").toString()));
   const same = (x: Snapshot) => ({ ...x, id: "", sessionUrl: "", source: undefined, converted: undefined });
@@ -769,7 +782,7 @@ test("CSV: browser content types are accepted and the content, not the label, de
   // A JSON body under a CSV label is still a JSON upload.
   const j = await s.call("POST", "/api/runs", raw("40-no-split-mixed"), { "Content-Type": "text/csv" });
   assert.equal(j.status, 202);
-  assert.deepEqual(Object.keys(await s.until(j.json.id, "HOLD")).sort(), KEYS);
+  assert.deepEqual(Object.keys(await s.until(j.json.id, "HOLD")).sort(), DUE_KEYS);
   const before = c.audits.length;
   for (const type of ["text/plain", "application/octet-stream", "text/csvx", "application/csv", ""]) {
     const r = await s.call("POST", "/api/runs", hold, { "Content-Type": type });

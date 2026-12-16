@@ -21,7 +21,10 @@ type Snapshot = {
  sessionUrl:string|null, projection:Projection|null,
  credited:number|null,paid:number|null,ceiling:number|null,
  evidence:Explanation|null, tools:Array<{tool:string,refs:string[]}>,
- receipt:{id:string,amount:number,destination:string}|null,error:string|null
+ receipt:{id:string,amount:number,destination:string}|null,error:string|null,
+ // added after v1, present only when a fee is due (src/tax.ts):
+ tax?:{fee:number,tds_rate:number,tds:number,tds_below_threshold:boolean,
+       gst_rate:number,gst:number,to_agency:number,total_cost:number}
 }
 type RunEvent = {kind:'session',url:string} |
  {kind:'pending',callId:string} |

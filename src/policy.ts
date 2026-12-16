@@ -8,12 +8,10 @@ const date = z.iso
   .date()
   .refine((d) => !d.startsWith("0000"))
   .nullable();
-/** Most claim lines, and most proofs, one invoice may carry. Read tools accept this many refs. */
-export const MAX_ROWS = 25;
-// The invoice-level money bounds follow from the row cap: 25 lines of at most 1,000,000 can
-// settle 25,000,000, and at the top rate of 30% bill 7,500,000 of commission.
-const MAX_BANK = MAX_ROWS * 1000000;
-const MAX_FEES = (MAX_BANK * 30) / 100;
+// No limit on the number of claim lines or proofs: the 32,768-byte file limit is the only
+// bound on rows (about 130 lines with their proofs indented, 210 compact). The invoice-level money bounds are fixed.
+const MAX_BANK = 25000000;
+const MAX_FEES = 7500000;
 const input = z.strictObject({
   invoice: token,
   cutoff: date.unwrap(),
@@ -31,20 +29,17 @@ const input = z.strictObject({
         note: z.string().refine((s) => [...s].length <= 200),
       }),
     )
-    .min(1)
-    .max(MAX_ROWS),
-  proofs: z
-    .array(
-      z.strictObject({
-        ref: token,
-        assigned: date,
-        received: date,
-        settled: money,
-        reversed: money,
-        pending: money,
-      }),
-    )
-    .max(MAX_ROWS),
+    .min(1),
+  proofs: z.array(
+    z.strictObject({
+      ref: token,
+      assigned: date,
+      received: date,
+      settled: money,
+      reversed: money,
+      pending: money,
+    }),
+  ),
 });
 export type Invoice = z.infer<typeof input>;
 export function load(path: string): Invoice {

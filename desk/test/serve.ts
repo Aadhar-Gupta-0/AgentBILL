@@ -10,6 +10,7 @@ import { join, extname, normalize } from "node:path";
 import { randomUUID } from "node:crypto";
 import { solve, refsOf, type Invoice } from "../../src/policy.ts";
 import { explain } from "../../src/evidence.ts";
+import { taxOn } from "../../src/tax.ts";
 import { FormatError, receive } from "../../src/runs/intake.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -35,7 +36,8 @@ function snapshot(id: string, r: Run) {
   if (r.polls < script.length && !r.forced)
     return { ...base, state: "RUNNING", projection: null, ceiling: null, evidence: null, tools: script.slice(0, r.polls) };
   const state = r.forced ?? ("stop" in p ? "STOP" : p.action === "REVIEW" ? "PENDING" : p.action);
-  const done = { ...base, projection: p, evidence: explain(r.x, p), tools: script, state, ceiling: state === "PENDING" && "due" in p ? p.due : 0 };
+  const done = { ...base, projection: p, evidence: explain(r.x, p), tools: script, state, ceiling: state === "PENDING" && "due" in p ? p.due : 0,
+    ...("due" in p && p.due > 0 ? { tax: taxOn(p.due, r.x.paid ?? 0) } : {}) };
   if (state === "SUBMITTED") return { ...done, receipt: r.receipt };
   if (state === "INCOMPLETE") return { ...done, projection: null, evidence: null, ceiling: 0, tools: script.slice(0, 4), error: "get_bank_summary did not respond (dev stub)" };
   if (state === "STALE") return { ...done, error: "Source revision changed after review (dev stub)" };

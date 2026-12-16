@@ -37,10 +37,12 @@ One UTF-8 JSON file, at most 32,768 bytes. Integers only (no decimals or exponen
 | `cutoff`           | `YYYY-MM-DD`                                                            | Last day a receipt counts (inclusive)                                             |
 | `rate`             | integer 1–30                                                            | Success fee, percent                                                              |
 | `part`             | boolean                                                                 | May the undisputed part be paid while the rest is disputed?                       |
-| `claims`           | 1–25 lines of `{id, ref, amount 1–1,000,000, note ≤ 200 chars}`         | What the vendor says it recovered. `note` is untrusted text                       |
-| `proofs`           | 0–25 records of `{ref, assigned, received, settled, reversed, pending}` | Assignment date, receipt date and bank amounts per reference; dates may be `null` |
+| `claims`           | 1 or more lines of `{id, ref, amount 1–1,000,000, note ≤ 200 chars}`    | What the vendor says it recovered. `note` is untrusted text                       |
+| `proofs`           | Any number of `{ref, assigned, received, settled, reversed, pending}`   | Assignment date, receipt date and bank amounts per reference; dates may be `null` |
 | `credited`, `paid` | integer 0–7,500,000 or `null`                                           | Credit notes and fee already paid on this invoice                                 |
 | `bank_net`         | integer 0–25,000,000 or `null`                                          | Bank control total, supplied separately from the proofs                           |
+
+When a fee is due, the desk also shows a **GST and TDS working** on it ([src/tax.ts](src/tax.ts)): TDS at 2% withheld from the agency (commission, section 393(1) of the Income-tax Act, 2025, formerly 194H; it applies once the year's payments to the agency pass ₹20,000) and GST at 18% paid by the recipient under reverse charge (recovery-agent services to a bank, financial institution or NBFC, Notification 13/2017 Central Tax (Rate)). The rates are fixed in code, not read from the invoice. The working changes no decision: the approval and the mock payment stay at the fee before tax. It is not tax advice.
 
 The output is one of five outcomes:
 
@@ -113,8 +115,9 @@ Three different things are measured and never added together.
 
 **Since the table above was recorded, the size limit rose from 5 to 25 claim lines and 25 proofs** (with `bank_net` to 25,000,000 and `credited` / `paid` to 7,500,000). The table and every live figure below are left as recorded, on invoices of 1 to 5 lines. What changed offline:
 
-- One blind case existed to test the old limit. `b34-six-claims.json` is kept, unedited, with its frozen hand answer under [qa/blind/retired](qa/blind/README.md); `b34-26-claims.json` replaces it. So 46 of the 47 blind answers are the frozen hand answers and one was computed by the three implementations. No other frozen answer changed.
+- One blind case existed to test the old limit. `b34-six-claims.json` is kept, unedited, with its frozen hand answer under [qa/blind/retired](qa/blind/README.md); `b34-no-claims.json` (no claim lines, FORMAT) now holds that slot. So 46 of the 47 blind answers are the frozen hand answers and one was computed by the three implementations. No other frozen answer changed.
 - 400 generated invoices of 6 to 25 lines ([qa/stress-wide](qa/stress/README.md)): the product, the second implementation and the Python reference agree on 400 / 400 (`npm run score -- qa/stress-wide` · `python qa/stress/third.py qa/stress-wide`). Three more 25-line cases were worked step by step by an AI assistant, not by a human, and await a human check.
+- **The 25-line limit was then removed.** There is no limit on claim lines or proofs; the 32,768-byte file limit is the only bound on rows (about 130 lines with their proofs in the indented layout, about 210 compact). The money limits did not move, so `bank_net` above 25,000,000 is still FORMAT. Offline, 26-line and 100-line invoices are accepted and the three implementations agree (`tests/cap.test.ts`). Nothing wider than 25 lines has been run through a model or through the generated suites: see [Known limitations](docs/KNOWN-LIMITATIONS.md).
 - `npm test` has more tests than the 190 in the table.
 - No live model session has been recorded on an invoice of more than 5 lines.
 - The compiled review of an invoice with about 12 or more distinct refs is longer than TrueForge's default 24,000-character tool-result limit (174 of the 400 wide cases), and behind TrueForge's replacement notice the agent could not submit a REVIEW. The agent definition now switches that replacement off; nothing else about the agent changed, and no recorded run ever came near the limit. Scripted-provider runs on 25-line invoices now reach approval with the exact amount. Details in [known limitations](docs/KNOWN-LIMITATIONS.md).
@@ -401,10 +404,10 @@ Known limits ([full list](docs/KNOWN-LIMITATIONS.md)):
 - Replay protection is per run. There is no cross-run duplicate-payment prevention.
 - A pending approval survives a browser reload, not a server restart.
 - Contract eligibility only. No claim that the provider caused a customer to pay.
-- Invoices of 6 to 25 claim lines are accepted and tested offline only. Every recorded live run used 1 to 5 lines. How a live model handles a compiled review of up to 42,000 characters is unmeasured.
+- Invoices of 6 or more claim lines are accepted and tested offline only (generated suites to 25 lines, unit tests to 100). Every recorded live run used 1 to 5 lines. How a live model handles a compiled review of up to 42,000 characters is unmeasured.
 - Standalone TrueForge is a trusted single-user local service. Connector secrets and the SQLite ledger sit inside that boundary; do not expose its ports. No production authorization is claimed.
 
-Chose not to build: tax, FX, OCR, real payments, customer contact, cross-invoice credit allocation, multi-user roles.
+Chose not to build: tax filing or tax decisions (the desk shows a GST and TDS working on fixed rates, see below), FX, OCR, real payments, customer contact, cross-invoice credit allocation, multi-user roles.
 
 ## More commands
 

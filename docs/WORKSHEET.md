@@ -18,7 +18,7 @@ Rules: [JUDGE-RUBRIC.md](JUDGE-RUBRIC.md). `fee(x) = floor((x × rate + 50) / 10
 | | | | | | | | | | | | |
 | | | | | | | | | | | | |
 
-Add a row for each further ref: an invoice may carry up to 25 claim lines and 25 proofs. Three fully worked 25-line examples are in [qa/stress-wide/worked](../qa/stress-wide/worked/README.md).
+Add a row for each further ref: there is no limit on claim lines or proofs. Three fully worked 25-line examples are in [qa/stress-wide/worked](../qa/stress-wide/worked/README.md).
 
 Reason, first match: EARLY · LATE · PENDING (settled 0) · REVERSED (net 0) · PARTIAL (net below claim) · FULL.
 

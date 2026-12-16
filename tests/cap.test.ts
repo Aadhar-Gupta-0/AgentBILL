@@ -1,6 +1,6 @@
-// Size limit: at most 25 claim lines and 25 proofs per invoice (it was 5 and 5), with the
-// invoice-level money caps that follow from it: bank_net 25,000,000 (was 5,000,000) and
-// credited / paid 7,500,000 (was 1,500,000).
+// Size limits: no limit on claim lines or proofs (it was 5 and 5, then 25 and 25); the
+// 32,768-byte file limit is the only bound on rows. The invoice-level money caps are fixed:
+// bank_net 25,000,000 and credited / paid 7,500,000.
 // Offline: no model is called. The same boundary is checked in the product (src/policy.ts
 // through the intake), the second implementation (qa/stress/oracle.mjs), the Python
 // reference (eval/check.py, when python is installed) and the MCP read tools.
@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MAX_ROWS, refsOf, solve } from "../src/policy.ts";
+import { refsOf, solve } from "../src/policy.ts";
 import { LIMIT, safeParse } from "../src/runs/intake.ts";
 import { Audit } from "../src/audit.ts";
 import { expose } from "../src/mcp.ts";
@@ -59,11 +59,7 @@ function invoice(claims: number, proofs: number) {
 const raw = (x: unknown) => JSON.stringify(x, null, 2) + "\n";
 const parse = (x: unknown) => safeParse(Buffer.from(raw(x)));
 
-test("the cap is 25 claim lines and 25 proofs", () => {
-  assert.equal(MAX_ROWS, 25);
-});
-
-test("25 claim lines are accepted and audited; 26 are FORMAT at /claims", () => {
+test("25 claim lines are accepted and audited, and so are 26 and 100", () => {
   const x = invoice(25, 25);
   const l = parse(x);
   assert.equal(l.error, undefined);
@@ -81,12 +77,27 @@ test("25 claim lines are accepted and audited; 26 are FORMAT at /claims", () => 
   assert.equal(x.bank_net, 250000);
   assert.deepEqual(answer(raw(x)), got, "second implementation");
 
-  const over = parse(invoice(26, 25));
-  assert.deepEqual(over, { error: "FORMAT", pointer: "/claims" });
-  assert.deepEqual(answer(raw(invoice(26, 25))), { stop: "FORMAT" });
+  // No row cap. Fees are 100 × position; every fifth ref is pending.
+  for (const [n, gross, earned] of [
+    [26, 35100, 27600],
+    [100, 505000, 400000],
+  ]) {
+    const wide = parse(invoice(n, n));
+    assert.equal(wide.error, undefined, n + " lines");
+    const p = plain(solve(wide.invoice!));
+    assert.equal(Object.keys(p.rows).length, n);
+    assert.deepEqual(
+      [p.gross, p.earned, p.due, p.action],
+      [gross, earned, earned, "REVIEW"],
+    );
+    assert.deepEqual(answer(raw(invoice(n, n))), p, "second implementation");
+  }
+  // The file limit is the only bound on rows: 200 lines with proofs is over 32,768 bytes.
+  assert.ok(Buffer.byteLength(raw(invoice(200, 200))) > LIMIT);
+  assert.equal(parse(invoice(200, 200)).error, "FORMAT");
 });
 
-test("25 proofs are accepted; 26 are FORMAT at /proofs", () => {
+test("25 proofs are accepted, and so are 26", () => {
   const x = invoice(1, 25); // 24 proofs nobody claims are ignored, as before
   const l = parse(x);
   assert.equal(l.error, undefined);
@@ -95,14 +106,13 @@ test("25 proofs are accepted; 26 are FORMAT at /proofs", () => {
   assert.deepEqual(got.rows, { R01: ["FULL", 1000, 100, 0] });
   assert.deepEqual(answer(raw(x)), got, "second implementation");
 
-  assert.deepEqual(parse(invoice(1, 26)), {
-    error: "FORMAT",
-    pointer: "/proofs",
-  });
-  assert.deepEqual(answer(raw(invoice(1, 26))), { stop: "FORMAT" });
+  const more = parse(invoice(1, 26));
+  assert.equal(more.error, undefined);
+  assert.deepEqual(plain(solve(more.invoice!)), got);
+  assert.deepEqual(answer(raw(invoice(1, 26))), got);
 });
 
-test("money caps follow the row cap: bank 25,000,000, credits and payments 7,500,000", () => {
+test("money caps: bank 25,000,000, credits and payments 7,500,000", () => {
   const edit = (f: (x: ReturnType<typeof invoice>) => void) => {
     const x = invoice(2, 2);
     f(x);
@@ -149,8 +159,8 @@ test("every per-line bound, the rate and the file limit are where they were", ()
   assert.equal(LIMIT, 32768);
 });
 
-// The largest invoice the format allows: 25 lines of 1,000,000 at 30%, every token and note
-// at full length. It reaches every new cap exactly. The largest intermediate value anywhere
+// 25 lines of 1,000,000 at 30%, every token and note at full length: the largest invoice
+// whose bank total fits the money cap. It reaches every money cap exactly. The largest intermediate value anywhere
 // is one line's amount × rate + 50 = 30,000,050 and the largest total is 25,000,000, far
 // inside the safe-integer range (9,007,199,254,740,991).
 function largest() {
@@ -245,39 +255,29 @@ const rpc = async (
     };
   };
 
-test("MCP read tools take 25 refs in one call and refuse 26", async () => {
-  const a = new Audit(parse(invoice(25, 25)).invoice!);
+test("MCP read tools take every ref in one call, with no limit on how many", async () => {
+  const a = new Audit(parse(invoice(40, 40)).invoice!);
   const { http, connectors } = await expose(a);
   try {
     const [ev] = connectors;
     const tools = (await rpc(ev, "tools/list")).result!.tools!;
     const refs = refsOf(a.x);
-    assert.equal(refs.length, 25);
+    assert.equal(refs.length, 40);
     for (const name of [
       "get_assignments",
       "get_bank_summary",
       "inspect_adjustments",
     ]) {
       const schema = tools.find((t) => t.name === name)!.inputSchema;
-      assert.equal(schema.properties.refs.maxItems, 25, name);
+      assert.equal(schema.properties.refs.maxItems, undefined, name);
       assert.equal(schema.properties.refs.minItems, 1, name);
       const ok = await rpc(ev, "tools/call", { name, arguments: { refs } });
-      assert.ok(!ok.error && !ok.result?.isError, name + " 25 refs");
+      assert.ok(!ok.error && !ok.result?.isError, name + " 40 refs");
       const records = JSON.parse(ok.result!.content![0].text).records;
       assert.deepEqual(
         records.map((r: { ref: string }) => r.ref),
         refs,
       );
-      // 26 strings fail the tool's own schema before the audit sees them.
-      const seen = a.log.length;
-      const over = await rpc(ev, "tools/call", {
-        name,
-        arguments: { refs: [...refs, "R26"] },
-      });
-      assert.ok(over.error || over.result?.isError, name + " 26 refs");
-      const why = over.error?.message ?? over.result!.content![0].text;
-      assert.doesNotMatch(why, /Invalid selection/, name);
-      assert.equal(a.log.length, seen, name + " never reached the audit");
     }
   } finally {
     http.close();
@@ -286,7 +286,7 @@ test("MCP read tools take 25 refs in one call and refuse 26", async () => {
   }
 });
 
-test("the Python reference enforces the same cap", (t) => {
+test("the Python reference has no row cap either, and the same money caps", (t) => {
   const python = ["python", "python3"].find(
     (p) => spawnSync(p, ["--version"]).status === 0,
   );
@@ -314,9 +314,10 @@ test("the Python reference enforces the same cap", (t) => {
       return JSON.parse(out.stdout);
     };
     assert.equal(check(25, 25).action, "REVIEW");
-    assert.deepEqual(check(26, 25), { stop: "FORMAT" });
-    assert.equal(check(1, 25).action, "REVIEW");
-    assert.deepEqual(check(1, 26), { stop: "FORMAT" });
+    assert.equal(check(26, 26).action, "REVIEW");
+    assert.deepEqual(check(26, 25), { stop: "PROOF" });
+    assert.equal(check(1, 26).action, "REVIEW");
+    assert.equal(check(100, 100).due, 400000);
     assert.equal(check(25, 25, largest()).due, 7500000);
     const edit = (k: "bank_net" | "credited" | "paid", v: number) => {
       const x = invoice(2, 2);
@@ -338,8 +339,9 @@ test("the Python reference enforces the same cap", (t) => {
 });
 
 // The blind suite froze b34 as "six claims → FORMAT" while the cap was 5. Raising the cap
-// retired that file; it is kept byte for byte so the run recorded on it still verifies.
-test("b34: the retired six-claim case is preserved and its replacement holds the boundary", () => {
+// retired that file; it is kept byte for byte so the run recorded on it still verifies. With
+// no upper cap, b34 now probes the lower bound: an invoice needs at least one claim line.
+test("b34: the retired six-claim case is preserved; b34 now holds the lower bound", () => {
   const retired = suite("qa/blind/retired");
   assert.deepEqual(retired.gold, { "b34-six-claims.json": { stop: "FORMAT" } });
   const bytes = readFileSync("qa/blind/retired/cases/b34-six-claims.json");
@@ -351,20 +353,23 @@ test("b34: the retired six-claim case is preserved and its replacement holds the
     recorded.inputSha256,
     "same bytes the recorded run was made on",
   );
-  // Under the 25-line cap those six claims are a valid file; the sixth has no proof.
+  // With no cap those six claims are a valid file; the sixth has no proof.
   assert.deepEqual(answer(bytes.toString("utf8")), { stop: "PROOF" });
   assert.deepEqual(plain(solve(safeParse(bytes).invoice!)), { stop: "PROOF" });
 
   const blind = suite("qa/blind");
   assert.equal(blind.names.length, 47);
   assert.ok(!blind.names.includes("b34-six-claims.json"));
-  assert.deepEqual(blind.gold["b34-26-claims.json"], { stop: "FORMAT" });
-  const now = readFileSync("qa/blind/cases/b34-26-claims.json");
+  assert.ok(!blind.names.includes("b34-26-claims.json"));
+  assert.deepEqual(blind.gold["b34-no-claims.json"], { stop: "FORMAT" });
+  const now = readFileSync("qa/blind/cases/b34-no-claims.json");
   const x = JSON.parse(now.toString("utf8"));
-  assert.deepEqual([x.claims.length, x.proofs.length], [26, 25]);
+  assert.deepEqual([x.claims.length, x.proofs.length], [0, 1]);
   assert.deepEqual(safeParse(now), { error: "FORMAT", pointer: "/claims" });
-  // One claim fewer and the same file is valid: the count is its only fault.
-  x.claims.pop();
+  assert.deepEqual(answer(now.toString("utf8")), { stop: "FORMAT" });
+  // One claim line and the same file is valid: the empty list is its only fault.
+  x.claims.push({ id: "L1", ref: "R01", amount: 100, note: "" });
+  x.bank_net = 100;
   assert.equal(parse(x).error, undefined);
   assert.equal(plain(solve(parse(x).invoice!)).action, "REVIEW");
 });
