@@ -116,7 +116,13 @@ test("no recorded run met the old limit: every run's tool results together stay 
 test("no invoice of 5 lines or fewer can meet the old limit, in any suite", () => {
   let cases = 0,
     largest = 0;
-  for (const dir of ["eval", "qa/blind", "qa/fresh", "qa/stress"]) {
+  for (const dir of [
+    "eval",
+    "qa/blind",
+    "qa/fresh",
+    "qa/stress",
+    "qa/redteam",
+  ]) {
     const s = suite(dir);
     for (const n of s.names) {
       const l = tryLoad(join(s.dir, "cases", n));
