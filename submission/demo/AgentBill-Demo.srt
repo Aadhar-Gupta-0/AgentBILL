@@ -1,0 +1,87 @@
+1
+00:00:00,876 --> 00:00:06,280
+AgentBill. Did the collection agency really earn the fee it's billing?
+
+2
+00:00:06,337 --> 00:00:12,108
+An agent built on TrueForge checks every claim, line by line, against the bank.
+
+3
+00:00:12,932 --> 00:00:19,411
+When a loan goes bad, the lender hires a collection agency and pays it a commission on what it recovers.
+
+4
+00:00:19,469 --> 00:00:26,518
+Every month, someone has to check, loan by loan, whether each rupee the agency claims really counts.
+
+5
+00:00:26,579 --> 00:00:33,214
+AgentBill does that check. The agent investigates. Code computes. A human approves.
+
+6
+00:00:33,795 --> 00:00:42,184
+We load two invoices. Lane A is a normal case: five recoveries and ₹15,000 of commission billed.
+
+7
+00:00:42,242 --> 00:00:47,999
+Lane B is the same bill, but its contract forbids part-paying a disputed invoice.
+
+8
+00:00:48,058 --> 00:00:54,546
+Each invoice gets its own TrueForge session, with the same saved agent and the same instruction.
+
+9
+00:00:54,604 --> 00:01:02,931
+The agent reads the evidence through MCP tools. Code checks the evidence was really read, then computes every figure.
+
+10
+00:01:02,994 --> 00:01:13,232
+The agency says ₹1,50,000 was recovered. The bank actually received ₹95,000, and only ₹75,000 counts.
+
+11
+00:01:13,290 --> 00:01:21,878
+Of ₹15,000 billed, ₹7,500 was earned. The other ₹7,500 is disputed.
+
+12
+00:01:21,945 --> 00:01:30,101
+Click any part of the claim and the desk shows why. The bank took back recovery B, so it earns no commission.
+
+13
+00:01:30,166 --> 00:01:35,375
+Every figure comes with its calculation and the exact field in the file it came from.
+
+14
+00:01:40,889 --> 00:01:52,163
+Now the payment. TrueForge pauses the agent before the payment tool runs and shows the exact request: invoice, destination and amount.
+
+15
+00:01:52,217 --> 00:02:00,939
+The controller can approve or deny, but cannot change the amount. Code froze it, with a fingerprint and a 15-minute expiry.
+
+16
+00:02:00,995 --> 00:02:02,272
+Approve once.
+
+17
+00:02:04,463 --> 00:02:12,731
+The bank checks the fingerprint again and writes exactly one receipt. The payment goes out once, and only once.
+
+18
+00:02:12,795 --> 00:02:21,495
+Lane B: the same ₹7,500 is owed, but this contract forbids a part payment while a fee is disputed.
+
+19
+00:02:21,552 --> 00:02:30,010
+So the outcome is HOLD. The payable amount is locked at ₹0, and the controller is never asked to pay.
+
+20
+00:02:31,249 --> 00:02:46,883
+Live through TrueForge on real models: all 96 hand-answered cases right on Claude Sonnet, and 3,978 of 4,000 generated cases right first time on Claude Haiku.
+
+21
+00:02:46,943 --> 00:02:54,011
+Across 6,154 live sessions, not one payment was written without a human approval.
+
+22
+00:02:54,068 --> 00:02:58,807
+The agent investigates. Code computes. A human authorizes.
