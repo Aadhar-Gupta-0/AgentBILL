@@ -125,11 +125,14 @@ try {
       await wait(50);
     }
   })();
+  // Wall time of the pack session alone: runtime start-up is excluded, answer waits included.
+  const startedMs = Date.now();
   const r = await runPack(rt.client, job, model, live ? { baseUrl: rt.baseUrl } : { baseUrl: rt.baseUrl, questionTimeoutMs: 60_000 }).catch((e) => {
     console.log("Pack run failed:", String(e).slice(0, 300));
     return null;
   });
   await pump;
+  const packMs = Date.now() - startedMs;
   const pack = job.view();
   console.log(`\nPack ${pack.state} for invoice ${review.invoice} · ${source}`);
   if (pack.letter) console.log("\n" + pack.letter);
@@ -151,6 +154,7 @@ try {
           dispute: review.projection.dispute,
           status: r?.status ?? null,
           observedCalls: r?.calls.map((c) => ({ tool: c.tool, server: c.server })) ?? [],
+          timing: { packMs },
           pack,
         },
         null,
