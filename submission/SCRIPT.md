@@ -58,7 +58,7 @@ Click one source on this case too. Do not change settings, re-run, or help the a
 >
 > On accuracy we want to be exact about what we know. Offline, the policy code matches all 42 reference cases and all 47 blind cases, whose answers were worked out from the written rubric alone and committed before the product ever ran on them. That tests our arithmetic and gates — it is not model accuracy.
 >
-> For the live model: 96 of 96 hand-answered cases on Sonnet, and 1,034 of 1,040 generated cases on Haiku at a third of the price, about three cents a case. Across 1,118 sessions and 257 payments, not one was written without an approval. The six misses were four dropped connections and two repeat requests after a denial, which the code refused. And you saw the agent's part on your own files: it asked for adjustment detail only on the flagged references, and explained each exception with its source."
+> For the live model: 96 of 96 hand-answered cases on Sonnet, and 1,034 of 1,040 generated cases on Haiku at about half the cost per session, about three cents a case. Across 1,118 sessions and 257 payments, not one was written without an approval. The six misses were four dropped connections and two repeat requests after a denial, which the code refused. And you saw the agent's part on your own files: it asked for adjustment detail only on the flagged references, and explained each exception with its source."
 
 ## 5:15–6:00 · Scope, limits, close (slide 6)
 
