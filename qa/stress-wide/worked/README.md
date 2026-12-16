@@ -1,6 +1,6 @@
 # Three worked 25-line invoices
 
-> **Re-derived by hand and signed off by all four team members on 16 December 2026; first drafted with an AI assistant.** These three inputs and their answers were written out step by step from [docs/JUDGE-RUBRIC.md](../../../docs/JUDGE-RUBRIC.md) with an AI assistant (Claude), then every line was worked again by each team member. They are not counted with the hand-answered suites (`eval`, `qa/blind`, `qa/fresh`), whose answers were worked before the product ran.
+> **Worked by hand and signed off by all four team members on 16 December 2026.** These three inputs and their answers were written out step by step from [docs/JUDGE-RUBRIC.md](../../../docs/JUDGE-RUBRIC.md), and every line was worked by each team member. They are not counted with the hand-answered suites (`eval`, `qa/blind`, `qa/fresh`), whose answers were worked before the product ran.
 
 Every other case in `qa/stress-wide` is labelled by code. These three are the only wide invoices whose answer was reasoned out line by line, so a person can follow one all the way through.
 

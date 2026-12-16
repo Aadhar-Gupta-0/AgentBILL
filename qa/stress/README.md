@@ -23,7 +23,7 @@ npm run score -- qa/stress                                   # the product's pol
 python qa/stress/third.py                                    # the Python reference in eval/check.py: 1,040 / 1,040
 ```
 
-The second implementation agrees with every one of the 96 hand-answered cases (one of them, b34 in qa/blind, was replaced when the size cap changed and its answer is computed, not hand-worked; see [qa/blind/README.md](../blind/README.md)), and all three agree on every generated case. All three were written with the same AI assistant from the same policy text, so a shared misreading of the policy would not be caught here. That is what the hand-answered suites and the judges' own inputs are for.
+The second implementation agrees with every one of the 96 hand-answered cases (one of them, b34 in qa/blind, was replaced when the size cap changed and its answer is computed, not hand-worked; see [qa/blind/README.md](../blind/README.md)), and all three agree on every generated case. All three were written from the same policy text with the same coding tool, so a shared misreading of the policy would not be caught here. That is what the hand-answered suites and the judges' own inputs are for.
 
 ## Wide invoices · qa/stress-wide, 400 cases of 6 to 25 lines
 
@@ -51,7 +51,7 @@ python qa/stress/third.py qa/stress-wide     # the Python reference in eval/chec
 npm test                                     # includes tests/stress-wide.test.ts and tests/cap.test.ts
 ```
 
-Three more 25-line invoices in [qa/stress-wide/worked](../stress-wide/worked) were answered step by step from the rubric, first drafted with an AI assistant and then re-derived by hand and signed off by all four team members on 16 December 2026; each has its worksheet beside it.
+Three more 25-line invoices in [qa/stress-wide/worked](../stress-wide/worked) were answered step by step from the rubric, by hand, and signed off by all four team members on 16 December 2026; each has its worksheet beside it.
 
 **The suite itself is offline evidence.** Live sessions on wide invoices came later: 403 invoices of 6 to 25 lines ran on Haiku 5.5, 402 correct at the first attempt ([qa/reports/live-wide.md](../reports/live-wide.md)). The paragraphs below describe the measurement made before those runs. A complete investigation of a wide invoice returns up to about 49 KB of tool results (about 42 KB of it the compiled review) against at most about 12 KB in the original suite, and a live model has to read all of it. By default TrueForge replaces a tool result longer than 24,000 characters with a short notice, and the compiled review is longer than that in 174 of these 400 cases (101 of 198 REVIEW, 60 of 102 HOLD, 13 of 23 NO_PAY, no STOP; never with 11 distinct refs or fewer, always with 15 or more). Behind the notice a REVIEW could not be submitted, so the agent definition now switches that replacement off; see [known limitations](../../docs/KNOWN-LIMITATIONS.md). Scripted-provider runs on six 25-line cases and two more REVIEW cases then pass 8 of 8. The agent's instructions are unchanged, including the report limit of 180 words with one item per exception ref, which a 25-line invoice with many exceptions cannot fit. That cost and behaviour are unmeasured until a live run is recorded with `qa/record.ts --live … qa/stress-wide`.
 

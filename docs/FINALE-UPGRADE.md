@@ -76,7 +76,6 @@ The `desk/month.html` page reads `GET /api/month`, which computes the month with
 ## Already present, not rebuilt
 
 - Post-payment re-check (clawback and top-up candidates): `desk/recheck.html`, `src/recheck.ts`.
-- Selection evidence: `node qa/rehearsal/selection.mjs` reproduces 3,120 decisions, 9,271 vs 2,681 adjustment references, 71.08% fewer. That is fewer adjustment records requested, not cost, time or tool-call savings.
 
 ## Verified on this branch (16 Dec 2026)
 

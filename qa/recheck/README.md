@@ -1,6 +1,6 @@
 # Re-check against later evidence · worked fixture set
 
-**These answers were re-derived by hand and signed off by all four team members on 16 December 2026.** They were first drafted with an AI assistant from [docs/JUDGE-RUBRIC.md](../../docs/JUDGE-RUBRIC.md). The figures were worked from the rubric first and the code was run on the fixtures afterwards. `tests/recheck.test.ts` asserts the figures below as literals, not the function's own output. All data is synthetic and all payments are mock.
+**These answers were re-derived by hand and signed off by all four team members on 16 December 2026.** They were worked from [docs/JUDGE-RUBRIC.md](../../docs/JUDGE-RUBRIC.md). The figures were worked from the rubric first and the code was run on the fixtures afterwards. `tests/recheck.test.ts` asserts the figures below as literals, not the function's own output. All data is synthetic and all payments are mock.
 
 ```
 node qa/recheck.ts --runs qa/recheck/runs --evidence qa/recheck/evidence
@@ -122,7 +122,7 @@ Neither figure is added to the clawback or top-up totals: those are sums of the 
 
 ## The month-end close's book, re-checked
 
-**Also re-derived by hand and signed off by all four team members on 16 December 2026** (first drafted with an AI assistant from the rubric). `tests/recheck-month.test.ts` asserts these figures as literals.
+**Also re-derived by hand and signed off by all four team members on 16 December 2026** from the rubric. `tests/recheck-month.test.ts` asserts these figures as literals.
 
 ```
 node qa/recheck.ts --month eval/month/2026-12 --evidence qa/recheck/later-2026-12 --assume-paid

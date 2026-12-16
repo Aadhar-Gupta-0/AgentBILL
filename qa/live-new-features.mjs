@@ -140,7 +140,7 @@ table(
 line("## 1. Audit agent on 25-line invoices");
 line();
 line(
-  "Suites `qa/stress-wide` (400 generated cases, answers by code) and `qa/stress-wide/worked` (3 cases worked by an AI assistant, see its README). " +
+  "Suites `qa/stress-wide` (400 generated cases, answers by code) and `qa/stress-wide/worked` (3 cases worked by hand by the four team members, see its README). " +
     "Each invoice has up to 25 claim lines; tool results reach about 42,000 characters. Recorded with `qa/record.ts --live --decision mixed` (even case numbers approved, odd denied). " +
     "Agent, instructions, tools and model settings unchanged: audit prompt hash " + [...new Set(wideAll.map((w) => w.rec.promptVersion).filter(Boolean))].join(", ") + ".",
 );

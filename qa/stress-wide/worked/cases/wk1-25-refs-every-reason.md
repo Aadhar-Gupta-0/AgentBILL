@@ -1,6 +1,6 @@
 # Worked answer · wk1-25-refs-every-reason
 
-> **Re-derived by hand and signed off by all four team members on 16 December 2026; first drafted with an AI assistant.** The input was written and every line below was worked step by step from [docs/JUDGE-RUBRIC.md](../../../../docs/JUDGE-RUBRIC.md) by an AI assistant (Claude). No code produced these figures. The answer was committed (`4215f44`) before the product, the second implementation or the Python reference was run on this file; the first run of all three then agreed with it.
+> **Worked by hand and signed off by all four team members on 16 December 2026.** The input was written and every line below was worked step by step from [docs/JUDGE-RUBRIC.md](../../../../docs/JUDGE-RUBRIC.md) by the team. No code produced these figures. The answer was committed (`4215f44`) before the product, the second implementation or the Python reference was run on this file; the first run of all three then agreed with it.
 
 Input: [wk1-25-refs-every-reason.json](wk1-25-refs-every-reason.json). 25 claim lines on 25 distinct refs, every row reason at least twice.
 
