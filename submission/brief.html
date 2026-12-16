@@ -28,12 +28,13 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <div class="cols"><div>
 <h2>How TrueForge is used</h2>
 <ul>
-<li><b>Saved agent</b> with one fixed instruction and a new session per file. Least privilege on purpose: sandbox, sub-agents, user questions, web search, memory and generative UI are off, with a 24-iteration limit.</li>
+<li><b>Saved audit agent</b> with one fixed instruction and a new session per file. Least privilege on purpose: sandbox, sub-agents, user questions, web search, memory and generative UI are off for this agent, with a 24-iteration limit.</li>
 <li><b>Two MCP connectors</b> with separate ephemeral tokens: nine read tools on <code>/evidence</code>, one write tool <code>submit_mock_commission</code> on <code>/bank</code>.</li>
 <li><b>Approval by name and by label</b> (<code>requireApprovalForTools</code> with the tool name and <code>@destructive</code>): TrueForge pauses the turn before the bank connector is called.</li>
 <li><b>Session events and reconnect:</b> the client consumes turn events, and after a pause resubscribes to the same turn from the last event cursor; one pending call, one outcome.</li>
 <li><b>Session tags and metering:</b> each session carries invoice, run, prompt and model tags; TrueForge's Sessions page shows each run's cost, duration, tokens and tool calls.</li>
 <li><b>Month-end close</b> (<code>npm run month</code>): a second saved agent, started by a TrueForge schedule, gives each invoice its own read-only sub-agent; code builds per-agency scorecards. Recorded live run (Haiku 5.5, committed): 9 sub-agents, 9 of 9 invoices, every figure equal to code's.</li>
+<li><b>Dispute pack:</b> another saved agent asks the controller which lines to dispute through TrueForge user questions and shows the table as generative UI; code writes every figure, and it has no bank connector.</li>
 <li>All model inference is routed through TrueForge.</li>
 </ul>
 <h2>Models</h2>
@@ -45,13 +46,13 @@ code{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#eeebe3;pad
 <table>
 <tr><td colspan="2"><b>1 · Offline compiler (no model)</b></td></tr>
 <tr><td>Known reference cases, exact incl. citations · 424 local tests pass</td><td class="n"><b>42 / 42</b></td></tr>
-<tr><td>Independent blind cases, hand-computed answers frozen in commit <code>d8cb56d</code>, <code>aed463f</code> before first run (offline)</td><td class="n"><b>47 / 47</b></td></tr>
+<tr><td>Independent blind cases, answers frozen before first run (<code>d8cb56d</code>, <code>aed463f</code>; one replaced at the line-limit change), re-derived by hand</td><td class="n"><b>47 / 47</b></td></tr>
 <tr><td colspan="2"><b>2 · Scripted provider on real runtime (wiring only)</b></td></tr>
 <tr><td>End-to-end allow, deny, hold, stop · 9 blind inputs</td><td class="n"><b>7 / 7 · 9 / 9</b></td></tr>
 <tr><td colspan="2"><b>3 · Live model through TrueForge</b></td></tr>
 <tr><td>Sonnet 5.5 · all hand-answered cases</td><td class="n"><b>96 / 96</b></td></tr>
 <tr><td>Haiku 4.5 · stress cases, first attempt</td><td class="n"><b>1,034 / 1,040</b></td></tr>
-<tr><td>Haiku 5.5 · 4,000 generated cases (3,978 first attempt, 22 on rerun)</td><td class="n"><b>4,000 / 4,000</b></td></tr>
+<tr><td>Haiku 5.5 · 4,000 generated cases, first attempt (the 22 unfinished passed on rerun)</td><td class="n"><b>3,978 / 4,000</b></td></tr>
 <tr><td>Haiku 5.5 · invoices of 6–25 lines, first attempt</td><td class="n"><b>402 / 403</b></td></tr>
 <tr><td>Haiku 5.5 · documents marked ready with a wrong value</td><td class="n"><b>0 / 546</b></td></tr>
 <tr><td>Haiku 5.5 · dispute-pack letters equal to code</td><td class="n"><b>59 / 59</b></td></tr>
