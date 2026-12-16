@@ -7,7 +7,7 @@ import {
 import { readFile } from "node:fs/promises";
 import { mkdirSync } from "node:fs";
 import { extname, resolve, sep } from "node:path";
-import { FormatError, LIMIT, intake } from "./runs/intake.ts";
+import { FormatError, LIMIT, receive } from "./runs/intake.ts";
 import { Runs } from "./runs/store.ts";
 import type { Model } from "./runs/forge-runner.ts";
 // Re-check against later evidence (additive). Pure code, no model, no TrueForge session.
@@ -34,6 +34,11 @@ const HEADERS = {
     "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 const RUN_ID = /^\/api\/runs\/([0-9a-f-]{36})$/;
+// Uploads: invoice JSON, or the CSV template. Browsers label a .csv file
+// text/csv or application/vnd.ms-excel. The content, not the label, decides
+// which it is (src/runs/intake.ts).
+const UPLOAD =
+  /^(application\/json|text\/csv|application\/vnd\.ms-excel|text\/tab-separated-values)\s*(;|$)/i;
 const RECHECK_ID = /^\/api\/recheck\/([0-9a-f-]{36})(\.md)?$/;
 
 // Loopback-only desk API. The only write is POST /api/runs, which starts an
@@ -174,21 +179,22 @@ export function createApp(o: { runs: Runs; desk?: string }): Server {
       if (path === "/api/runs") {
         if (req.method !== "POST")
           return reply(405, { error: "METHOD" }, { Allow: "POST" });
-        if (
-          !/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")
-        )
+        if (!UPLOAD.test(req.headers["content-type"] ?? ""))
           return reply(415, { error: "CONTENT_TYPE" });
         const bytes = await body(req);
         if (!bytes) return reply(400, { error: "FORMAT", pointer: "" });
-        let x;
+        let up;
         try {
-          x = intake(bytes);
+          up = receive(bytes);
         } catch (err) {
           if (err instanceof FormatError)
             return reply(400, { error: "FORMAT", pointer: err.pointer });
           throw err;
         }
-        const id = o.runs.start(x);
+        const id = o.runs.start(
+          up.invoice,
+          up.source === "csv" ? up.converted : undefined,
+        );
         return id
           ? reply(202, { id })
           : reply(429, { error: "BUSY" }, { "Retry-After": "5" });

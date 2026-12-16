@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 import { load, solve } from "../src/policy.ts";
 import { explain } from "../src/evidence.ts";
 import { renderPanel } from "../desk/panel.js";
+// @ts-expect-error plain JavaScript module without types
+import { CSV_LABEL, locate, looksCsv, peekView, sourceFor } from "../desk/peek.js";
+import { csvToJson } from "../src/runs/csv.ts";
 
 // Minimal DOM stand-in: just what desk/kit.js and desk/panel.js touch. It records every
 // element created, so a test can prove untrusted text never became markup.
@@ -216,4 +219,98 @@ test("a stop names the failed check and shows no balance", () => {
   const root = draw(served("18-missing-proof"), null);
   assert.match(root.text, /Stopped: PROOF/);
   assert.equal(has(root, "ab-ledger").length, 0);
+});
+
+// ---- pointer peek (desk/peek.js) and CSV uploads ----
+const CSV_02 = readFileSync("eval/csv/02-mixed.csv");
+function converted(csv: Uint8Array): string {
+  const r = csvToJson(csv);
+  assert.ok("json" in r);
+  return Buffer.from(r.json).toString("utf8");
+}
+// A lane as desk/app.js holds it: the tab's own copy of the upload, the snapshot, the open peek.
+const lane = (o: object) => ({ source: null, snap: null, peek: null, ...o });
+function peek(l: object): El {
+  made = [];
+  return peekView(l, () => {}) as El;
+}
+
+test("a CSV run peeks into the converted JSON the server served, with the no-model label", () => {
+  const text = converted(CSV_02);
+  const snap = { ...served("02-mixed"), source: "csv", converted: text };
+  // The tab's copy of a CSV upload is CSV text. It must never be used to resolve a pointer.
+  const l = lane({ source: CSV_02.toString(), snap, peek: { pointer: "/proofs/3/pending", value: 15000 } });
+  assert.deepEqual(sourceFor(l), { csv: true, text });
+  const root = peek(l);
+  assert.ok(root.text.includes(CSV_LABEL));
+  assert.equal(CSV_LABEL, "Converted from CSV by code, no model");
+  assert.match(root.text, /Converted JSON · \/proofs\/3\/pending/);
+  assert.doesNotMatch(root.text, /Uploaded file/);
+  const hit = root.all((e) => e.className === "peek-line" && e.attrs["data-hit"] === "");
+  assert.equal(hit.length, 1);
+  assert.match(hit[0].text, /"pending": 15000/);
+  assert.match(root.text, /Matches the value the server served/);
+  // Every pointer the panel offers for this run resolves in the converted text to the served value.
+  const panel = draw(snap, "D");
+  for (const btn of has(panel, "ab-ptr")) {
+    btn.on.click({ currentTarget: btn });
+    const detail = panel.events.at(-1)!.detail as { pointer: string; value: unknown };
+    assert.deepEqual(locate(text, detail.pointer)?.found, detail.value, detail.pointer);
+  }
+  assert.ok(panel.events.length >= 5);
+  // A served value that differs from the converted text is called out, not hidden.
+  assert.match(peek(lane({ snap, peek: { pointer: "/rate", value: 12 } })).text, /Differs from the value the server served/);
+  assert.match(peek(lane({ snap, peek: { pointer: "/proofs/9/pending", value: 0 } })).text, /does not exist in the JSON converted from the uploaded CSV/);
+  // A restored tab has no copy of the upload. The converted text still comes with the snapshot.
+  assert.match(peek(lane({ snap, peek: { pointer: "/cutoff", value: "2026-12-10" } })).text, /Matches the value/);
+  assert.match(peek(lane({ snap: { ...snap, converted: undefined }, peek: { pointer: "/rate", value: 10 } })).text, /did not serve the converted JSON/);
+});
+
+test("a JSON run peeks into the tab's own copy, unchanged, with no CSV label", () => {
+  const source = readFileSync("eval/cases/02-mixed.json", "utf8");
+  const l = lane({ source, snap: served("02-mixed"), peek: { pointer: "/proofs/3/pending", value: 15000 } });
+  assert.deepEqual(sourceFor(l), { csv: false, text: source });
+  const root = peek(l);
+  assert.match(root.text, /Uploaded file · \/proofs\/3\/pending/);
+  assert.ok(!root.text.includes(CSV_LABEL));
+  assert.match(root.text, /Matches the value the server served/);
+  assert.match(peek(lane({ snap: served("02-mixed"), peek: { pointer: "/rate", value: 10 } })).text, /not held in this browser tab/);
+  assert.match(peek(lane({ source, snap: served("02-mixed"), peek: { pointer: "/nope", value: 1 } })).text, /does not exist in the file uploaded from this tab/);
+  assert.equal(peekView(lane({ source, snap: served("02-mixed") }), () => {}), null);
+  // A converted text on a snapshot that does not say "csv" is ignored.
+  assert.deepEqual(sourceFor(lane({ source, snap: { ...served("02-mixed"), converted: "{}" } })), { csv: false, text: source });
+});
+
+test("a formula-prefixed note from a CSV renders as text in the panel and in the peek", () => {
+  const formulas = ['=HYPERLINK("http://example.invalid","pay")', "+SUM(1,2)", "-1+1", "@cmd|' /C calc'!A0", '=1+1<img src=x onerror="alert(1)">'];
+  for (const formula of formulas) {
+    const quoted = '"' + formula.replaceAll('"', '""') + '"';
+    const csv = Buffer.from(CSV_02.toString().replace("L4,D,40000,", "L4,D,40000," + quoted));
+    const text = converted(csv);
+    assert.equal(JSON.parse(text).claims[3].note, formula);
+    const snap = { ...served("02-mixed"), source: "csv", converted: text };
+    snap.evidence.items.find((i: any) => i.ref === "D").facts.push({ pointer: "/claims/3/note", value: formula });
+    const panel = draw(snap, "D");
+    assert.ok(panel.text.includes(formula), formula);
+    assert.ok(!made.some((e) => ["a", "img", "script", "iframe", "object", "embed", "form"].includes(e.tag)));
+    const root = peek(lane({ snap, peek: { pointer: "/claims/3/note", value: formula } }));
+    // The peek shows the JSON text of the note: the formula, escaped as a JSON string.
+    assert.ok(root.text.includes('"note": ' + JSON.stringify(formula)), formula);
+    assert.match(root.text, /Matches the value the server served/);
+    // Nothing but the known inert display elements was created: no link, image, script or frame.
+    for (const e of made) assert.ok(["div", "span", "code", "button", "svg", "path", "p", "pre", "i"].includes(e.tag), e.tag);
+    for (const e of made) for (const k of Object.keys(e.attrs)) assert.ok(!/^(href|src|on)/.test(k), k);
+  }
+});
+
+test("the desk recognises the CSV template by its first cell only", () => {
+  for (const yes of ["[invoice]\n", "\uFEFF[invoice],,,\r\n", "\n,,,\n[invoice];;\n", '"[invoice]"\n', "[invoice]", "[invoice]\tx"])
+    assert.equal(looksCsv(yes), true, JSON.stringify(yes));
+  for (const no of ["", "{}", readFileSync("eval/cases/02-mixed.json", "utf8"), " [invoice]", "[invoices]", "x,[invoice]", "id,ref\n[invoice]", '"[invoice]x"', "[claims]\n"])
+    assert.equal(looksCsv(no), false, JSON.stringify(no).slice(0, 40));
+  for (const name of ["01-clean", "02-mixed", "03-duplicate-with-credit", "template"]) assert.equal(looksCsv(readFileSync(`eval/csv/${name}.csv`, "utf8")), true, name);
+  // The file input offers CSV next to JSON, and the upload is labelled text/csv.
+  const app = readFileSync("desk/app.js", "utf8");
+  assert.match(app, /accept: "\.json,application\/json,\.csv,text\/csv[^"]*"/);
+  assert.match(app, /"content-type": l\.csv \? "text\/csv" : "application\/json"/);
 });

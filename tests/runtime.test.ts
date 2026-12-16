@@ -19,6 +19,14 @@ import {
 } from "../src/forge.ts";
 import { Audit, write } from "../src/audit.ts";
 import { load } from "../src/policy.ts";
+import { request } from "node:http";
+import { readFileSync } from "node:fs";
+import type { AddressInfo } from "node:net";
+import { createApp } from "../src/server.ts";
+import { Runs } from "../src/runs/store.ts";
+import type { Snapshot } from "../src/runs/types.ts";
+// @ts-expect-error plain JavaScript module without types
+import { render } from "../qa/csv.mjs";
 
 type Call = { name: string; args?: unknown };
 type View = {
@@ -637,4 +645,102 @@ test("redact: removes the configured key and key-like strings, keeps the reason"
   assert.ok(!out.includes(k) && !out.includes("sk-live"), out);
   assert.match(out, /temperature unsupported/);
   assert.ok(redact("x".repeat(500)).length <= 300);
+});
+
+test("desk server: a CSV upload reaches the same decision and amount as the JSON upload of the same case", async () => {
+  // The real desk stack: HTTP upload → intake → Runs → forge-runner → local TrueForge, with the
+  // scripted provider standing in for the model. The person's click is the SDK approval event.
+  fake.use(playbook());
+  const runs = new Runs({ runner: forgeRunner(rt.client, model(), rt.baseUrl), mode: "fixture", baseUrl: rt.baseUrl });
+  const app = createApp({ runs, desk: "no-such-desk-dir" });
+  await new Promise<void>((r) => app.listen(0, "127.0.0.1", r));
+  const port = (app.address() as AddressInfo).port;
+  const call = (method: string, path: string, body?: Uint8Array, type?: string) =>
+    new Promise<{ status: number; json: any }>((res, rej) => {
+      const req = request({ host: "127.0.0.1", port, method, path, headers: type ? { "Content-Type": type } : {} }, (r) => {
+        let text = "";
+        r.setEncoding("utf8");
+        r.on("data", (d) => (text += d));
+        r.on("end", () => res({ status: r.statusCode!, json: JSON.parse(text) }));
+      });
+      req.on("error", rej);
+      req.end(body);
+    });
+  const until = async (id: string, ...states: string[]) => {
+    for (let i = 0; i < 600; i++) {
+      const s = (await call("GET", "/api/runs/" + id)).json as Snapshot;
+      if (states.includes(s.state)) return s;
+      assert.ok(s.state === "RUNNING" || s.state === "PENDING", "unexpected state " + s.state + ": " + s.error);
+      await wait(100);
+    }
+    throw Error("timeout waiting for " + states);
+  };
+  const approve = async (s: Snapshot) => {
+    const sid = s.sessionUrl!.split("/").at(-1)!;
+    let turn = "";
+    for await (const t of await rt.client.sessions.listTurns(sid)) turn = t.id;
+    const ev = (await rt.client.sessions.listTurnEvents(sid, turn)) as AsyncIterable<any>;
+    let threadId = "main",
+      toolCallId = "";
+    for await (const x of ev)
+      if (x.type === "tool.approval_required") {
+        threadId = x.threadId;
+        toolCallId = x.toolCalls.at(-1).id;
+      }
+    assert.ok(toolCallId, "a native approval is pending");
+    await rt.client.sessions.createTurnEvents(sid, turn, {
+      events: [{ type: "user.tool_approval", threadId, toolCallId, approval: { status: "allow" } }],
+    });
+  };
+  const upload = async (body: Uint8Array, type: string, end: string) => {
+    const r = await call("POST", "/api/runs", body, type);
+    assert.equal(r.status, 202, JSON.stringify(r.json));
+    let s = await until(r.json.id, "PENDING", end);
+    const proposed = s.state === "PENDING" ? s.ceiling : 0;
+    if (s.state === "PENDING") {
+      assert.equal(s.receipt, null, "no debit before the person decides");
+      await approve(s);
+      // The receipt is served as soon as it exists. Wait for the scripted provider's last step
+      // too, so both uploads are compared at the same, finished point of the run.
+      for (let i = 0; i < 600 && !s.tools.some((t) => t.tool === "get_receipt"); i++) {
+        await wait(100);
+        s = await until(r.json.id, end);
+      }
+    }
+    return { s, proposed };
+  };
+  const view = (s: Snapshot) => ({
+    state: s.state,
+    projection: s.projection,
+    credited: s.credited,
+    paid: s.paid,
+    ceiling: s.ceiling,
+    evidence: s.evidence && { ...s.evidence, items: s.evidence.items.filter((i) => i.label !== "Receipt") },
+    tools: s.tools,
+    amount: s.receipt?.amount ?? 0,
+    destination: s.receipt?.destination ?? null,
+    error: s.error,
+  });
+  try {
+    // One REVIEW case, twice. HOLD and STOP from CSV are covered with a test double in
+    // tests/server.test.ts, which keeps this real-runtime test to two runs.
+    for (const [file, end, amount] of [["02-mixed", "SUBMITTED", 7500]] as const) {
+      const json = readFileSync("eval/cases/" + file + ".json");
+      const csv = Buffer.from(render(json) as string);
+      const viaJson = await upload(json, "application/json", end);
+      const viaCsv = await upload(csv, "text/csv", end);
+      assert.deepEqual(view(viaCsv.s), view(viaJson.s), file);
+      assert.equal(viaCsv.proposed, viaJson.proposed, file);
+      assert.equal(viaCsv.s.state, end, file);
+      assert.equal(viaCsv.s.receipt?.amount ?? 0, amount, file);
+      assert.equal(viaJson.s.receipt?.amount ?? 0, amount, file);
+      assert.equal(viaCsv.s.source, "csv");
+      assert.deepEqual(JSON.parse(viaCsv.s.converted!), JSON.parse(json.toString()), file);
+      assert.equal("source" in viaJson.s, false);
+    }
+  } finally {
+    app.close();
+    app.closeAllConnections();
+    runs.close();
+  }
 });

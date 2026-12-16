@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { visit } from "jsonc-parser";
 import { load, type Invoice } from "../policy.ts";
+import { csvToJson, isCsv } from "./csv.ts";
 
 export const LIMIT = 32768;
 export class FormatError extends Error {
@@ -95,15 +96,30 @@ const isFormat = (err: unknown) => {
   );
 };
 
+export type Upload =
+  | { invoice: Invoice; source: "json" }
+  | { invoice: Invoice; source: "csv"; converted: string };
 // Validate an upload with the product loader. The bytes go to a path the
 // server chooses. No client-supplied name ever reaches the filesystem.
-export function intake(bytes: Uint8Array): Invoice {
+// A template CSV (src/runs/csv.ts) is first converted to JSON text by code,
+// after the size check on the uploaded bytes, and then takes the same path.
+export function receive(bytes: Uint8Array): Upload {
   if (bytes.length > LIMIT) throw new FormatError("");
+  let converted: string | undefined;
+  if (isCsv(bytes)) {
+    const csv = csvToJson(bytes);
+    if ("error" in csv) throw new FormatError(csv.pointer);
+    bytes = csv.json;
+    converted = new TextDecoder().decode(bytes);
+  }
   const dir = mkdtempSync(join(tmpdir(), "agentbill-"));
   try {
     const file = join(dir, "input.json");
     writeFileSync(file, bytes, { flag: "wx", mode: 0o600 });
-    return load(file);
+    const invoice = load(file);
+    return converted === undefined
+      ? { invoice, source: "json" }
+      : { invoice, source: "csv", converted };
   } catch (err) {
     if (!isFormat(err)) throw err;
     throw new FormatError(locate(bytes, err));
@@ -111,6 +127,7 @@ export function intake(bytes: Uint8Array): Invoice {
     rmSync(dir, { recursive: true, force: true });
   }
 }
+export const intake = (bytes: Uint8Array): Invoice => receive(bytes).invoice;
 
 export type Loaded =
   | { invoice: Invoice; error?: undefined }

@@ -1,9 +1,10 @@
 // AgentBill controller desk. Two independent case lanes over the shared interface v1:
-//   POST /api/runs (raw invoice JSON) → 202 {id}      GET /api/runs/:id → Snapshot
+//   POST /api/runs (raw invoice JSON, or the CSV template) → 202 {id}      GET /api/runs/:id → Snapshot
 // The desk only reads. Approval happens in the native TrueForge session; every amount on
 // screen is a value the API served, never one computed here.
 import { h, icon, inr, num, signed, regroup, day, reasonOf, factAt, STOPS, BLANK } from "./kit.js";
 import { renderPanel } from "./panel.js";
+import { looksCsv, peekView } from "./peek.js";
 
 const POLL_MS = 750;
 const MAX_BYTES = 32768;
@@ -24,7 +25,7 @@ const stateOf = (s) => STATES[s] ?? { text: String(s ?? "Unknown"), icon: "quest
 
 const lane = (key, label, hint) => ({
   key, label, hint, file: null, runId: null, snap: null, phase: "empty", error: null,
-  lost: null, seq: 0, ref: null, sort: false, source: null, bytes: null, peek: null, arm: false,
+  lost: null, seq: 0, ref: null, sort: false, source: null, bytes: null, csv: false, peek: null, arm: false,
 });
 const lanes = { a: lane("a", "Normal case", "A routine invoice"), b: lane("b", "Hard case", "An adjustment or a contradiction") };
 let active = "a";
@@ -64,7 +65,7 @@ function restore() {
 async function take(l, file) {
   if (!file) return;
   const check = { name: file.name, size: file.size, ok: false, notes: [] };
-  l.file = check; l.error = null; l.source = null; l.bytes = null;
+  l.file = check; l.error = null; l.source = null; l.bytes = null; l.csv = false;
   if (file.size > MAX_BYTES) check.notes.push(["bad", `FORMAT · ${num(file.size)} bytes. The limit is ${num(MAX_BYTES)}.`]);
   else {
     // The server validates the exact bytes on disk, so the same bytes are posted. Decoding here is
@@ -73,7 +74,12 @@ async function take(l, file) {
     let text = null;
     try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
     catch { check.notes.push(["bad", "FORMAT · the file is not valid UTF-8. Save it as UTF-8 and choose it again."]); }
-    if (text !== null) try {
+    // The CSV template is not parsed here. The server converts it to JSON by code and validates it.
+    if (text !== null && looksCsv(text)) {
+      check.ok = true; l.source = text; l.bytes = bytes; l.csv = true;
+      check.notes.push(["ok", `CSV template · ${num(file.size)} bytes`], ["ok", "The server converts it to JSON by code. No model reads it."]);
+    } else if (text !== null && /\.(csv|tsv)$/i.test(file.name)) check.notes.push(["bad", "FORMAT · the file does not start with the [invoice] block of the CSV template."]);
+    else if (text !== null) try {
       const x = JSON.parse(text);
       if (!x || typeof x !== "object" || Array.isArray(x)) check.notes.push(["bad", "FORMAT · the file must be one JSON object."]);
       else {
@@ -102,7 +108,7 @@ async function launch(l) {
   paint();
   let res;
   try {
-    res = await fetch("/api/runs", { method: "POST", headers: { "content-type": "application/json" }, body: l.bytes ?? l.source });
+    res = await fetch("/api/runs", { method: "POST", headers: { "content-type": l.csv ? "text/csv" : "application/json" }, body: l.bytes ?? l.source });
     server = true;
   } catch {
     server = false;
@@ -123,7 +129,8 @@ async function launch(l) {
     return paint();
   }
   l.runId = body.id; l.phase = "polling"; l.ref = null; l.peek = null;
-  try { sessionStorage.setItem("agentbill.src." + l.runId, l.source); } catch {}
+  // A CSV upload is peeked through the converted JSON the server serves, not through this tab's copy.
+  if (!l.csv) try { sessionStorage.setItem("agentbill.src." + l.runId, l.source); } catch {}
   save(); paint();
   poll(l, token);
 }
@@ -169,44 +176,6 @@ function select(l, ref, opener) {
   if (opener) $("panel").querySelector(".ab-title")?.focus({ preventScroll: true });
 }
 
-/* ---------- pointer peek: show the uploaded file line behind a served fact ---------- */
-function locate(text, pointer) {
-  let data;
-  try { data = JSON.parse(text); } catch { return null; }
-  const lines = [];
-  let hit = -1, found;
-  (function walk(v, ptr, depth, key, last) {
-    const pre = "  ".repeat(depth) + (key == null ? "" : JSON.stringify(key) + ": "), tail = last ? "" : ",";
-    if (ptr === pointer) { hit = lines.length; found = v; }
-    if (v && typeof v === "object") {
-      const arr = Array.isArray(v), kids = arr ? v.map((x, i) => [i, x]) : Object.entries(v);
-      if (!kids.length) return lines.push(pre + (arr ? "[]" : "{}") + tail);
-      lines.push(pre + (arr ? "[" : "{"));
-      kids.forEach(([k, x], i) => walk(x, ptr + "/" + String(k).replace(/~/g, "~0").replace(/\//g, "~1"), depth + 1, arr ? null : k, i === kids.length - 1));
-      lines.push("  ".repeat(depth) + (arr ? "]" : "}") + tail);
-    } else lines.push(pre + JSON.stringify(v) + tail);
-  })(data, "", 0, null, true);
-  return hit < 0 ? null : { lines, hit, found };
-}
-function peekView(l) {
-  const p = l.peek;
-  if (!p) return null;
-  const at = l.source ? locate(l.source, p.pointer) : null;
-  const close = h("button.ghost", { type: "button", "aria-label": "Close source line", "data-k": "peek-x", onclick: () => { l.peek = null; paint(); } }, icon("x"));
-  if (!at)
-    return h("div.peek", { role: "region", "aria-label": "Source line" },
-      h("div.peek-head", null, h("code", null, p.pointer), close),
-      h("p.peek-note", null, l.source ? "This pointer does not exist in the file uploaded from this tab." : "The uploaded file is not held in this browser tab, so its line cannot be shown. The served value is in the panel above."));
-  const from = Math.max(0, at.hit - 2), to = Math.min(at.lines.length, at.hit + 3);
-  const same = JSON.stringify(at.found) === JSON.stringify(p.value);
-  return h("div.peek", { role: "region", "aria-label": "Source line" },
-    h("div.peek-head", null, h("span", null, "Uploaded file · ", h("code", null, p.pointer)), close),
-    h("pre.peek-code", null, at.lines.slice(from, to).map((t, i) =>
-      h("span.peek-line", { "data-hit": from + i === at.hit }, h("i", null, String(from + i + 1)), t + "\n"))),
-    h("p.peek-note", { "data-tone": same ? "ok" : "block" }, icon(same ? "check" : "alert"),
-      same ? "Matches the value the server served." : "Differs from the value the server served. Trust neither until reconciled."));
-}
-
 /* ---------- small view parts ---------- */
 const factIn = (s, pointer) => {
   for (const i of s?.evidence?.items ?? []) for (const f of i.facts ?? []) if (f.pointer === pointer) return f;
@@ -234,7 +203,7 @@ function sessionLink(s) {
 
 function laneCard(l) {
   const busy = l.phase === "posting";
-  const input = h("input.visually-hidden", { type: "file", accept: ".json,application/json", id: "file-" + l.key, "data-k": "file-" + l.key,
+  const input = h("input.visually-hidden", { type: "file", accept: ".json,application/json,.csv,text/csv,.tsv,text/tab-separated-values", id: "file-" + l.key, "data-k": "file-" + l.key,
     onchange: (e) => take(l, e.target.files[0]) });
   const sh = l.file?.sheet;
   const zone = h("label.drop", { for: "file-" + l.key, "data-filled": !!l.file, "data-sheet": !!sh },
@@ -244,7 +213,7 @@ function laneCard(l) {
           sh.lines.map((c) => h("span.sheet-line", null, h("code", null, c.ref), h("i"), h("span", null, inr(c.amount)))),
           h("span.sheet-foot", null, `Claimed by the vendor · rate ${sh.rate}% · cutoff ${day(sh.cutoff)}`))
       : [icon(l.file ? "doc" : "upload"),
-         h("span.drop-name", { title: l.file?.name }, l.file ? l.file.name : "Drop the invoice JSON here"),
+         h("span.drop-name", { title: l.file?.name }, l.file ? l.file.name : "Drop the invoice JSON or CSV here"),
          h("span.drop-sub", null, l.file ? "Choose another file" : "or choose a file · one object, up to 32,768 bytes")]);
   for (const type of ["dragenter", "dragover"]) zone.addEventListener(type, (e) => { e.preventDefault(); zone.dataset.over = "1"; });
   for (const type of ["dragleave", "drop"]) zone.addEventListener(type, (e) => { e.preventDefault(); delete zone.dataset.over; });
@@ -635,7 +604,7 @@ function render() {
     $("drawer-title").textContent = l.ref == null ? "Evidence · totals" : "Evidence · " + l.ref;
     $("to-totals").hidden = l.ref == null;
     const peek = JSON.stringify([l.peek, l.key]);
-    if ($("peek").dataset.sig !== peek) { $("peek").dataset.sig = peek; $("peek").replaceChildren(...[peekView(l)].filter(Boolean)); }
+    if ($("peek").dataset.sig !== peek) { $("peek").dataset.sig = peek; $("peek").replaceChildren(...[peekView(l, () => { l.peek = null; paint(); })].filter(Boolean)); }
   }
   if (keep && document.activeElement?.dataset?.k !== keep) document.querySelector(`[data-k="${CSS.escape(keep)}"]`)?.focus({ preventScroll: true });
 }
