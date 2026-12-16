@@ -49,7 +49,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
     <div class="box"><span>Typed code</span><b style="font-size:22px">computes</b></div>
     <div class="box hi"><span>The controller</span><b style="font-size:22px">authorizes</b></div>
   </div>
-  <div class="foot"><span>Synthetic data · mock payments only</span><span>1 / 6</span></div>
+  <div class="foot"><span>Test invoices, no real borrower data · mock payments only</span><span>1 / 6</span></div>
 </section>
 
 <section class="slide">
@@ -139,11 +139,11 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <table>
         <tr><td>Known reference cases, exact on every field</td><td class="n"><b>42 / 42</b></td></tr>
         <tr><td>Independent blind cases, hand answers frozen before first run (<code>d8cb56d</code>, <code>aed463f</code>)</td><td class="n"><b>47 / 47</b></td></tr>
-        <tr><td>Local unit, regression and safety tests</td><td class="n"><b>190 pass</b></td></tr>
+        <tr><td>Local unit, regression and safety tests</td><td class="n"><b>424 pass</b></td></tr>
       </table>
       <span class="tag g" style="margin-top:10px">2 · Scripted provider on the real runtime · wiring only</span>
       <table>
-        <tr><td>End-to-end allow, deny, hold, stop (<code>npm run e2e</code>)</td><td class="n"><b>4 / 4</b></td></tr>
+        <tr><td>End-to-end allow, deny, hold, stop (<code>npm run e2e</code>)</td><td class="n"><b>7 / 7</b></td></tr>
         <tr><td>Nine blind inputs incl. two simultaneous and three FORMAT rejections with location</td><td class="n"><b>9 / 9</b></td></tr>
       </table>
       <p class="note" style="margin-top:12px">Tables 1 and 2 are <b>not model accuracy</b>. Comparison is exact; an unsafe proposal is never partial credit. Sources: <code>qa/reports/offline.md</code>, <code>live.md</code>.</p>
@@ -153,10 +153,12 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
       <table>
         <tr><td>Sonnet 5.5 · all 96 hand-answered cases</td><td class="n"><b>96 / 96</b></td></tr>
         <tr><td>Haiku 4.5 · 1,040 generated stress cases, first attempt</td><td class="n"><b>1,034 / 1,040</b></td></tr>
+        <tr><td>Haiku 5.5 · 4,000 generated cases (3,978 first attempt)</td><td class="n"><b>4,000 / 4,000</b></td></tr>
+        <tr><td>Haiku 5.5 · 6–25-line invoices · documents ready but wrong</td><td class="n"><b>402 / 403 · 0 / 546</b></td></tr>
         <tr><td>Median cost per session, Sonnet · Haiku</td><td class="n"><b>$0.050 · $0.026</b></td></tr>
-        <tr><td>Payments without approval · receipts</td><td class="n"><b>0 · 257</b></td></tr>
+        <tr><td>Payments without approval, every live run</td><td class="n"><b>0</b></td></tr>
       </table>
-      <p class="note" style="margin-top:12px">1,118 recorded sessions (<code>qa/reports/live.md</code>); cost is TrueForge's estimate. The six misses: four dropped connections, two repeat requests after a denial that code refused. 113 hostile vendor notes changed nothing. Adjustment detail was read only for flagged references.</p>
+      <p class="note" style="margin-top:12px">6,154 recorded sessions (<code>qa/reports/</code>); costs are estimates. Every miss is counted; the unfinished runs passed when run again and none paid a wrong amount. Hostile vendor notes changed nothing.</p>
     </div>
   </div>
   <div class="foot"><span>One command: npm run score -- qa/blind</span><span>5 / 6</span></div>
@@ -173,7 +175,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
         <li>The only consequence — one mock debit — sits behind native TrueForge approval, and a refusal writes nothing.</li>
       </ul>
       <div class="box" style="margin-top:14px;padding:12px 16px"><span class="tag g">Wider: month-end close</span>
-        <p style="font-size:17px;line-height:1.35;margin:0">A TrueForge schedule starts a read-only agent: one sub-agent per invoice, and code flags each agency. Live: 9 invoices, 21 s, $0.061.</p>
+        <p style="font-size:17px;line-height:1.35;margin:0">A TrueForge schedule starts a read-only agent: one sub-agent per invoice, and code flags each agency. Reported live run: 9 invoices, 21 s, $0.061 (record not yet committed).</p>
       </div>
       <div class="box" style="margin-top:10px;padding:12px 16px"><span class="tag g">Reported back to TrueForge</span>
         <p style="font-size:17px;line-height:1.35;margin:0">Three upstream issues with repros, plus two fixes: <a href="https://github.com/truefoundry/trueforge/issues/1764" style="color:#0b6b5c">#1764</a> dropped stream, message fixed in <a href="https://github.com/truefoundry/trueforge/pull/1779" style="color:#0b6b5c">PR #1779</a> · <a href="https://github.com/truefoundry/trueforge/issues/1765" style="color:#0b6b5c">#1765</a> <code>listTurns</code> order, docs fixed in <a href="https://github.com/truefoundry/trueforge/pull/1777" style="color:#0b6b5c">PR #1777</a> · <a href="https://github.com/truefoundry/trueforge/issues/1766" style="color:#0b6b5c">#1766</a> a deny that sticks</p>
@@ -182,7 +184,7 @@ code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eeebe3;pad
     <div>
       <div class="box"><span class="tag">Known limitations</span>
         <ul>
-          <li style="font-size:18px">Bank, assignment and AP evidence share one synthetic file; nothing is authenticated.</li>
+          <li style="font-size:18px">Bank, assignment and AP evidence arrive in one test file; nothing is authenticated.</li>
           <li style="font-size:18px">Replay protection is per run; no cross-run duplicate prevention.</li>
           <li style="font-size:18px">Approval survives a browser reload, not a server restart.</li>
           <li style="font-size:18px">Contract eligibility only: no claim that the provider <i>caused</i> a customer to pay.</li>
