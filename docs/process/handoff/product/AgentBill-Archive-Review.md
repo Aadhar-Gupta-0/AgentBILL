@@ -33,3 +33,5 @@ The archive computes a policy evaluation when resolving its tool context. We kee
 Static checking passed. All 49 tests passed. The offline product matched all 42 original and 11 external cases. Four real local TrueForge runtime sessions passed with a scripted provider. No paid model test, external gateway validation or peer runtime benchmark is claimed.
 
 The engineering changes were implemented against our own code and the PRD. The external pack contains synthetic test records and their expected answers only. Confirm whether the friend is an eligible teammate and what reuse is allowed before submitting any outside artifacts. Disclose any permitted borrowed work accurately. Keep external cases outside the public competition tree unless cleared.
+
+> **Resolved, 16 December 2026:** the team lead confirmed the archive was built by a team member, so it is team work, not outside material. What was taken from it is listed in [submission/DECLARATIONS.md](../../../../submission/DECLARATIONS.md).

@@ -110,7 +110,7 @@ Per run we record tool calls, wall time to the approval request with human waiti
 ## Limits
 
 **30. What limitations prevent production deployment?**
-Unauthenticated synthetic evidence in a single file; no cross-run duplicate control; no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; at most 25 lines per invoice, and no live run yet on more than five.
+Unauthenticated synthetic evidence in a single file; no cross-run duplicate control; no restart recovery; a single-user trusted local runtime holding the connector secret; one hard-coded vendor and destination; no tax, FX, multi-currency or cross-invoice credits; no line cap beyond the 32 KB file limit, and no live run wider than 25 lines.
 
 **31. What's broken right now?**
 None open; the three we found are fixed. They were input-handling faults: a stack trace on a malformed file, a non-UTF-8 file not reported as FORMAT, and FORMAT stops without a location. Now a UTF-16 file, a missing key, a duplicate key and a decimal amount each give FORMAT with the location, no session starts and nothing is paid. None of them ever produced a payment.

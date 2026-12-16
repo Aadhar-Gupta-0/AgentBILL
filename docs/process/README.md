@@ -15,4 +15,4 @@ Each file is a dated snapshot. Statuses, counts and "not yet measured" remarks i
 
 The shared interface the code refers to stays at [team/CONTRACT.md](../../team/CONTRACT.md), with its design samples in `team/samples/`.
 
-The archive review in [handoff/product/AgentBill-Archive-Review.md](handoff/product/AgentBill-Archive-Review.md) describes outside material whose permitted use the team lead still has to confirm with the organizers; see the note at the top of [docs/SUBMISSION-RUNBOOK.md](../SUBMISSION-RUNBOOK.md) and [submission/DECLARATIONS.md](../../submission/DECLARATIONS.md).
+The archive review in [handoff/product/AgentBill-Archive-Review.md](handoff/product/AgentBill-Archive-Review.md) was written before the team lead confirmed (16 December 2026) that the prototype archive was built by a team member, not outside material. What was taken from it is listed in [submission/DECLARATIONS.md](../../submission/DECLARATIONS.md).

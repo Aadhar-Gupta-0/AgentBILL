@@ -425,7 +425,7 @@ Known limits ([full list](docs/KNOWN-LIMITATIONS.md)):
 - Replay protection is per run. There is no cross-run duplicate-payment prevention.
 - A pending approval survives a browser reload, not a server restart.
 - Contract eligibility only. No claim that the provider caused a customer to pay.
-- Invoices of 6 or more claim lines are accepted and tested offline only (generated suites to 25 lines, unit tests to 100). Every recorded live run used 1 to 5 lines. How a live model handles a compiled review of up to 42,000 characters is unmeasured.
+- There is no cap on claim lines; only the 32,768-byte file limit bounds them. Invoices of 6 to 25 lines ran live on Haiku 5.5 (402 of 403 at the first attempt, [qa/reports/live-wide.md](qa/reports/live-wide.md)); the main Sonnet and Haiku 4.5 runs used 1 to 5 lines, and nothing wider than 25 lines has run live.
 - Standalone TrueForge is a trusted single-user local service. Connector secrets and the SQLite ledger sit inside that boundary; do not expose its ports. No production authorization is claimed.
 
 Chose not to build: tax filing or tax decisions (the desk shows a GST and TDS working on fixed rates, see below), FX, OCR, real payments, customer contact, cross-invoice credit allocation, multi-user roles.
