@@ -34,9 +34,9 @@ Operator: scroll the tool calls; open one `inspect_adjustments` call and show it
 >
 > Approve once. … And there's the mock receipt, same amount, one row in the ledger.
 >
-> What did that cost? TrueForge meters every run itself: duration, tokens, tool calls and dollars, and our tags tie it to your invoice and the prompt version. [Read the cost and duration from the screen.]"
+> What did that cost? TrueForge meters every run itself: duration, tokens, tool calls and dollars, and our tags tie it to your invoice and the prompt version. [Read the "Metered by TrueForge" line under the case header: dollars, tokens, active seconds.]"
 
-Operator: click a figure → source row; open pending tool call; **Approve once** (never session-wide); show receipt. Then TrueForge sidebar → **Sessions** → click lane A's session: the strip shows Duration, Cost, Tokens and Tool calls, with the `invoice`, `run`, `prompt` and `model` tags above it. Ten seconds, then back to the desk.
+Operator: click a figure → source row; open pending tool call; **Approve once** (never session-wide); show receipt; read the **Metered by TrueForge** line under the case header (it appears when the run ends). Then TrueForge sidebar → **Sessions** → click lane A's session: the strip shows Duration, Cost, Tokens and Tool calls, with the `invoice`, `run`, `prompt` and `model` tags above it. Ten seconds, then back to the desk.
 
 If a judge asks to see a denial: in the native TrueForge view choose **Deny**, then click **Submit**. The denial is not sent until Submit is clicked, and the session stays paused until then.
 

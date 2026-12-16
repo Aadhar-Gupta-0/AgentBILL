@@ -101,7 +101,7 @@ The expected answers were computed by hand from the written rubric and committed
 It's a deterministic function tested against a written spec, so a perfect score is plausible and not very impressive. The number that matters is the live one.
 
 **28. How do you measure operational cost?**
-On the day we show it live: TrueForge's Sessions page meters each run (duration, cost, tokens, tool calls) under our session tags for invoice, run, prompt version and model.
+On the day we show it live, twice: the desk prints TrueForge's own meter under each finished case ("Metered by TrueForge: $0.0445 · 37,033 tokens · 22.6 s active · 7 model calls" on a live 02-mixed run through the gateway, 16 Dec), and TrueForge's Sessions page meters each run (duration, cost, tokens, tool calls) under our session tags for invoice, run, prompt version and model.
 Per run we record tool calls, wall time to the approval request with human waiting separated, tokens, and the metered charge with the source of the price. Median per session: Sonnet 7 tool calls, 20,705 tokens, $0.050; Haiku 8 calls, 21,060 tokens, $0.026. About $33 for all 1,118 sessions. The cost is TrueForge's estimate from turn metrics, not the gateway's invoice, and we say so.
 
 **29. How many live runs is that based on?**

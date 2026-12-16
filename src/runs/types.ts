@@ -50,13 +50,26 @@ export type Snapshot = {
   tax?: Tax;
   /** Dispute pack for this finished run. The key is absent until a pack has been started. */
   pack?: PackView;
+  /**
+   * TrueForge's own meter for this run's turn (src/forge.ts measure()). Present only once the run
+   * has ended and the runtime reported usage. costUsd is null when the provider reports no price.
+   */
+  metered?: Metered;
+};
+export type Metered = {
+  costUsd: number | null;
+  inputTokens: number;
+  outputTokens: number;
+  modelCalls: number;
+  /** Wall time of the turn, excluding the human's approval wait. */
+  activeMs: number;
 };
 export type RunEvent =
   | { kind: "session"; url: string }
   | { kind: "pending"; callId: string }
   | { kind: "decision"; choice: "allow" | "deny" }
   | { kind: "terminal"; status: string };
-export type RunResult = { status: string; choice?: string; session?: string };
+export type RunResult = { status: string; choice?: string; session?: string; metered?: Metered };
 // One investigation over one isolated Audit. Production binds this to
 // run() in src/forge.ts. Tests inject a scripted runner.
 export type Runner = (

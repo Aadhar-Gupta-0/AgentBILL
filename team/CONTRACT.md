@@ -24,7 +24,9 @@ type Snapshot = {
  receipt:{id:string,amount:number,destination:string}|null,error:string|null,
  // added after v1, present only when a fee is due (src/tax.ts):
  tax?:{fee:number,tds_rate:number,tds:number,tds_below_threshold:boolean,
-       gst_rate:number,gst:number,to_agency:number,total_cost:number}
+       gst_rate:number,gst:number,to_agency:number,total_cost:number},
+ // added after v1, present only once a run has ended and TrueForge reported usage (desk/meter.js):
+ metered?:{costUsd:number|null,inputTokens:number,outputTokens:number,modelCalls:number,activeMs:number}
 }
 type RunEvent = {kind:'session',url:string} |
  {kind:'pending',callId:string} |

@@ -5,6 +5,7 @@ import type { Invoice } from "../policy.ts";
 import { buildReview } from "../pack.ts";
 import { PackJob, type Packer } from "../pack-job.ts";
 import type {
+  Metered,
   Projection,
   RunEvent,
   RunResult,
@@ -29,7 +30,22 @@ type Entry = {
   converted?: string;
   // Dispute pack prepared after the run ended (src/pack-job.ts). Absent until one is started.
   pack?: PackJob;
+  // TrueForge's meter for the finished turn, as the runner returned it. Absent when none was reported.
+  metered?: Metered;
 };
+/** A runner's meter is served only if every figure is a finite, non-negative number. */
+function isMetered(m: unknown): m is Metered {
+  if (!m || typeof m !== "object") return false;
+  const v = m as Record<string, unknown>;
+  const ok = (n: unknown) => typeof n === "number" && Number.isFinite(n) && n >= 0;
+  return (
+    (v.costUsd === null || ok(v.costUsd)) &&
+    ok(v.inputTokens) &&
+    ok(v.outputTokens) &&
+    ok(v.modelCalls) &&
+    ok(v.activeMs)
+  );
+}
 const MESSAGES = {
   fault: "Runtime fault before a verified result. Start a fresh upload.",
   repairs: "Evidence repair limit reached. No amount was proposed.",
@@ -193,6 +209,10 @@ export class Runs {
       entry.sessionUrl = httpUrl(
         this.baseUrl + "/sessions/" + encodeURIComponent(r.session),
       );
+    if (isMetered(r?.metered)) {
+      const { costUsd, inputTokens, outputTokens, modelCalls, activeMs } = r.metered;
+      entry.metered = { costUsd, inputTokens, outputTokens, modelCalls, activeMs };
+    }
     entry.ended = true;
   }
   private evict() {
@@ -288,6 +308,7 @@ export class Runs {
         ? {}
         : { source: "csv" as const, converted: entry.converted }),
       ...(entry.pack ? { pack: entry.pack.view() } : {}),
+      ...(entry.metered ? { metered: { ...entry.metered } } : {}),
     };
   }
   /* ---- dispute pack: starts only from a finished run that questions a fee ---- */
