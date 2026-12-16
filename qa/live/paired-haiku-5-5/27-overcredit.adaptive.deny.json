@@ -1,0 +1,129 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "27-overcredit.json",
+  "inputSha256": "8c860e12b62ea74ddef95b07746b6cfaee52f7d706db0de6a7614544aef237d1",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye2x8nejzqyagsh0wjagt7",
+  "turnId": "01m9ye2x91wh947jmt3es05jds",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye2x8nejzqyagsh0wjagt7",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CREDIT"
+    },
+    "credited": 5001,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "50000 − 50000 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 50000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 50000
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "CREDIT",
+          "formula": "Reconcile credits exceeding the billed fee.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 5001
+            },
+            {
+              "pointer": "/paid",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile credits exceeding the billed fee."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391480058,
+    "reviewMs": 1797391489025,
+    "decidedMs": null,
+    "terminalMs": 1797391488993
+  },
+  "usage": {
+    "inputTokens": 13821,
+    "outputTokens": 1560
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 7,
+    "toolBytes": 998,
+    "toApprovalMs": null,
+    "activeMs": 8967
+  },
+  "report": "**Decision: STOP**, stop code **CREDIT** (/projection/stop). No payment was requested.\n\n**Reason:** The stop code is CREDIT, and the evidence next step is \"Reconcile credits exceeding the billed fee.\" Source: compile_review evidence items, CREDIT label. Credited is 5001 (/credited) and paid is 0 (/paid), from read_history.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values. Only /projection/stop is present, so I can't report those totals.\n\n**Exception refs:** Ref A (invoice /claims/0, claim L1, amount 50000). Assigned 2026-12-01 (/proofs/0), received 2026-12-05 and settled 50000 (/proofs/0). No adjustments flagged, so inspect_adjustments was not run. Ref A has no fee-level reason beyond CREDIT. No fee amount is questioned in the evidence.\n\n**Bank control:** \"50000 − 50000 = 0\" (compile_review, Bank control). Facts: /proofs/0/settled 50000, /proofs/0/reversed 0, /bank_net 50000.\n\n**Invoice balance:** compile_review gives no invoice balance formula. The CREDIT item formula is \"Reconcile credits exceeding the billed fee.\" (/credited 5001, /paid 0).\n\n**Suspicious notes:** None. Invoice claim note is empty.\n\n**Payment outcome:** Not requested. No money moved, and no receipt exists to check.\n\n**Next step:** Reconcile the 5001 credit against the billed fee, then rerun compile_review.",
+  "notes": "From run(): 4 model calls, 7 observed tool calls, setup 32 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "21-bank-gap.json",
+  "inputSha256": "d21088dd862ea55c50fd4ce04a4c978e1616e64e0e400d672842456607f426ef",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye22epmbw1v506nm30krm4",
+  "turnId": "01m9ye22exk67ytnfst8xccz0w",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye22epmbw1v506nm30krm4",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "A",
+          "label": "CONFLICT",
+          "formula": "Reconcile the claimed amount, settlement and reversal.",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 50000
+            },
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 49000
+            },
+            {
+              "pointer": "/proofs/0/pending",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Reconcile the claimed amount, settlement and reversal."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391452616,
+    "reviewMs": 1797391461850,
+    "decidedMs": null,
+    "terminalMs": 1797391461833
+  },
+  "usage": {
+    "inputTokens": 14003,
+    "outputTokens": 1548
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 7,
+    "toolBytes": 967,
+    "toApprovalMs": null,
+    "activeMs": 9234
+  },
+  "report": "**Decision: STOP**, stop code **CONFLICT** (/projection/stop). No payment was requested.\n\n**Reason:** CONFLICT on ref A. The claimed amount does not reconcile to the bank settlement. Compile_review's evidence next step is: \"Reconcile the claimed amount, settlement and reversal.\"\n\n**Exception, ref A:**\n- Claimed amount 50000 (/claims/0/amount)\n- Settled 49000 (/proofs/0/settled)\n- Pending 0 (/proofs/0/pending), reversed 0 (/proofs/0/reversed)\n- Fee questioned: not computed. compile_review returned no fee figure, and I have not derived one.\n\n**Projection:** compile_review returned only /projection/stop. It gave no gross, earned, net_bill, due or dispute totals, and no payable amount.\n\n**Bank control:** read_bank_control shows bank_net 49000 (/bank_net). compile_review shows bankGap null, with no bank control formula quoted.\n\n**Invoice balance:** compile_review gave no invoice balance formula.\n\n**Other checks:** Terms show rate 10, part true, cutoff 2026-12-10 (/rate, /part, /cutoff). History shows credited 0 and paid 0 (/credited, /paid). Ref A is assigned 2026-12-01 (/proofs/0) and received 2026-12-05 (/proofs/0). The invoice notes were empty, so there were no untrusted instructions to flag.\n\n**Payment outcome:** Not requested. STOP permits no submission.\n\n**Next step:** Reconcile the claimed 50000 against the settled 49000 for ref A, including any reversal evidence, then rerun the review.",
+  "notes": "From run(): 4 model calls, 7 observed tool calls, setup 17 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

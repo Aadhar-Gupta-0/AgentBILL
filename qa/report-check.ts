@@ -30,6 +30,10 @@ export function numbersIn(v: unknown, out = new Set<number>()): Set<number> {
  */
 export function figuresOf(text: string): number[] {
   const t = text
+    .replace(
+      /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,
+      " ",
+    ) // run and receipt UUIDs
     .replace(/[#]?\/[\w/.~-]*/g, " ") // JSON pointers and paths
     .replace(/\b\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?\b/g, " ") // dates
     .replace(/\b[A-Za-z_][\w]*[-_]?\d[\w-]*\b/g, " ") // identifiers that contain digits
@@ -89,7 +93,10 @@ export function checkReport(rec: RecordedRun, input: unknown): string[] {
     const id = rec.ledger[0]?.id;
     if (id && !report.includes(id)) flags.push("receipt_not_cited");
   }
-  if (state === "DENIED" && !/no money (was )?moved/i.test(report))
+  if (
+    state === "DENIED" &&
+    !/no money (was )?moved|no payment (was )?made/i.test(report)
+  )
     flags.push("denial_not_stated");
   if (
     state !== "SUBMITTED" &&

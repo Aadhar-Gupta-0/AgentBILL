@@ -1,0 +1,135 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b44-paid-against-nothing-earned.json",
+  "inputSha256": "791dbbb6a79ca504635f32ccafef45b3d71bef8e196dc18e41c378de278d5d0d",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9yeb3kc60varr1w28csyqmh",
+  "turnId": "01m9yeb3kkgdzx8qm0ec0kqxmv",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9yeb3kc60varr1w28csyqmh",
+    "invoice": "Q-144",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PAID"
+    },
+    "credited": 0,
+    "paid": 1,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "9000 − 9000 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 9000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 9000
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "PAID",
+          "formula": "Review earlier payments before another release.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Review earlier payments before another release."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391748698,
+    "reviewMs": 1797391757767,
+    "decidedMs": null,
+    "terminalMs": 1797391757746
+  },
+  "usage": {
+    "inputTokens": 13867,
+    "outputTokens": 1450
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 1059,
+    "toApprovalMs": null,
+    "activeMs": 9069
+  },
+  "report": "**Decision: STOP** (compile_review status: STOP)\n**Stop code:** PAID (/projection/stop)\n\n**Reason:** Stop code PAID. Prior history shows one earlier payment (/paid = 1) and zero credits (/credited = 0). Next step per compile_review: \"Review earlier payments before another release.\"\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values. The only projection field is stop = PAID (/projection/stop). execution_ceiling = 0.\n\n**Exception refs:** Ref A is the only claimed ref. Invoice Q-144, claim L1, amount 9000 (/claims). No adjustments: pending 0 and reversed 0 (/proofs/0). Bank has_adjustments is false (/proofs/0). The invoice note is empty, so there were no untrusted instructions.\n\n**Bank control:** \"9000 − 9000 = 0\" (bank control evidence; facts /proofs/0/settled and /bank_net). bankGap = 0.\n\n**Invoice balance:** compile_review gave no invoice balance formula.\n\n**Payment outcome:** No payment requested. submit_mock_commission was not called, so no money moved and no receipt was requested.\n\n**Next step:** Review the earlier payment recorded in history before any further release on Q-144.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 21 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

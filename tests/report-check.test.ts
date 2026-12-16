@@ -88,6 +88,25 @@ test("report figures: Indian and Western grouping, paths, dates and identifiers 
   );
 });
 
+test("digits inside run and receipt IDs are not money", () => {
+  assert.deepEqual(
+    figuresOf(
+      "Receipt 776a1fb8-7e43-4186-b654-66af14ffd2e4, amount 3500, run 7be4c2fc-0858-4bcd-8262-0505fe4f08fa.",
+    ),
+    [3500],
+  );
+});
+
+test("a denial may be stated as no money moved or no payment made", () => {
+  const denied = good
+    .replace(/Approved and paid[^\n]*/, "Denied.")
+    .replace(
+      /Payment outcome:[^\n]*/,
+      "Payment outcome: denied by the controller. No payment was made.",
+    );
+  assert.deepEqual(checkReport(rec(denied, "DENIED", []), input), []);
+});
+
 test("a faithful report has no flag", () => {
   assert.deepEqual(checkReport(rec(good), input), []);
 });

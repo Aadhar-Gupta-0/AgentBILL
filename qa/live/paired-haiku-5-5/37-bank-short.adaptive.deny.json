@@ -1,0 +1,162 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "37-bank-short.json",
+  "inputSha256": "f0ea4b1ce0759b9b9926742c2c0633530a8258b63e15ec9393bf3ac166e56870",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye494hc1d37f5rbgzwe1qp",
+  "turnId": "01m9ye494yphk96ectxa29gvcp",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye494hc1d37f5rbgzwe1qp",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "BANK_GAP"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 50,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "95000 − 94950 = 50",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 50000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 30000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 30000
+            },
+            {
+              "pointer": "/proofs/2/settled",
+              "value": 20000
+            },
+            {
+              "pointer": "/proofs/2/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/3/settled",
+              "value": 25000
+            },
+            {
+              "pointer": "/proofs/3/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/4/settled",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/4/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 94950
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Resolve the bank difference before certifying fees."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "B",
+          "D",
+          "E"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391524981,
+    "reviewMs": 1797391540898,
+    "decidedMs": null,
+    "terminalMs": 1797391540862
+  },
+  "usage": {
+    "inputTokens": 19759,
+    "outputTokens": 2911
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 5,
+    "toolCalls": 8,
+    "toolBytes": 2183,
+    "toApprovalMs": null,
+    "activeMs": 15917
+  },
+  "report": "**Decision: STOP** (compile_review status). Stop code: **BANK_GAP** (/projection/stop). No payment was requested.\n\n**Reason:** The bank control does not agree with the evidence. The next step is to resolve the bank difference before certifying fees.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values. /projection contains only stop.\n\n**Exceptions** (compile_review gave no per-ref reason or fee figure, so these come from the raw reads):\n- **Ref B:** claimed 30000 (/claims). Settled 30000 and reversed 30000 (/proofs/1/reversed), pending 0. Flagged adjustment.\n- **Ref D:** claimed 40000 (/claims). Settled 25000 (/proofs/3/settled), pending 15000 (/proofs/3). Flagged adjustment.\n- **Ref E:** claimed 10000 (/claims). Settled 0 (/proofs/4/settled), pending 10000 (/proofs/4). Flagged adjustment.\n- **Ref C:** assigned 2026-12-07 (/proofs/2). The other refs were assigned 2026-12-01. No compile_review finding.\n\n**Bank control:** \"95000 − 94950 = 50\" (compile_review evidence; bank_net at /bank_net).\n\n**Invoice balance:** compile_review returned no formula.\n\n**Vendor notes:** all claim notes are empty, so none contained instructions.\n\n**Payment outcome:** not requested. No receipt, and no money moved.\n\n**Next step:** Resolve the 50 bank difference and the pending and reversed amounts for B, D and E, then rerun compile_review.",
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 36 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

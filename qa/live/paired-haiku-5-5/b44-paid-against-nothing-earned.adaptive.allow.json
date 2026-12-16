@@ -1,0 +1,129 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b44-paid-against-nothing-earned.json",
+  "inputSha256": "791dbbb6a79ca504635f32ccafef45b3d71bef8e196dc18e41c378de278d5d0d",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9yeb8x7j8kgj2wyw2fqt1jd",
+  "turnId": "01m9yeb8xcjswycdsxw9z69w4t",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9yeb8x7j8kgj2wyw2fqt1jd",
+    "invoice": "Q-144",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PAID"
+    },
+    "credited": 0,
+    "paid": 1,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 0,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "9000 − 9000 = 0",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 9000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 9000
+            }
+          ]
+        },
+        {
+          "ref": null,
+          "label": "PAID",
+          "formula": "Review earlier payments before another release.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": 0
+            },
+            {
+              "pointer": "/paid",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Review earlier payments before another release."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391754135,
+    "reviewMs": 1797391764300,
+    "decidedMs": null,
+    "terminalMs": 1797391764282
+  },
+  "usage": {
+    "inputTokens": 14041,
+    "outputTokens": 1967
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 7,
+    "toolBytes": 990,
+    "toApprovalMs": null,
+    "activeMs": 10165
+  },
+  "report": "**Decision: STOP**, stop code **PAID** (/projection/stop).\n\n**Reason:** compile_review's next step is \"Review earlier payments before another release.\" Source: /paid = 1 and /credited = 0 (compile_review evidence, PAID item).\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute fields. Only /projection/stop = PAID is shown.\n\n**Exception refs:**\n- Ref A, claim L1, 9000 (/claims). Assigned 2026-12-01 (/proofs/0). Received 2026-12-11, settled 9000, has_adjustments false (/proofs/0). No fee was questioned. The L1 note is empty, so there were no vendor instructions to assess.\n\n**Bank control:** \"9000 − 9000 = 0\" (facts: /proofs/0/settled = 9000, /proofs/0/reversed = 0, /bank_net = 9000).\n\n**Invoice balance:** compile_review gave no balance formula.\n\n**Payment outcome:** Not requested. No submit call was made, no money moved, and no receipt exists.\n\n**Next step:** The controller should review the earlier payment record (/paid = 1) before any release.",
+  "notes": "From run(): 4 model calls, 7 observed tool calls, setup 18 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

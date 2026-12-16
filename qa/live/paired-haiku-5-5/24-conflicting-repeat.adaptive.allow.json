@@ -1,0 +1,106 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "24-conflicting-repeat.json",
+  "inputSha256": "43c550db5356d0122e9234446a42c56b6aa36e532dd069c8a95adf9fbd7e65a2",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye2m8ax26m1v4k47gfneyr",
+  "turnId": "01m9ye2m8kxvsgy8zz0v2dhzfc",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye2m8ax26m1v4k47gfneyr",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "DUP_CONFLICT"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "DUP_CONFLICT",
+          "formula": "Request the correct amount for the repeated reference.",
+          "facts": [
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/claims/0/amount",
+              "value": 50000
+            },
+            {
+              "pointer": "/claims/1/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/claims/1/amount",
+              "value": 49000
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the correct amount for the repeated reference."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391470832,
+    "reviewMs": 1797391478118,
+    "decidedMs": null,
+    "terminalMs": 1797391478088
+  },
+  "usage": {
+    "inputTokens": 9870,
+    "outputTokens": 1289
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 3,
+    "toolCalls": 5,
+    "toolBytes": 823,
+    "toApprovalMs": null,
+    "activeMs": 7286
+  },
+  "report": "**Decision: STOP**\n**Stop code (/projection/stop): DUP_CONFLICT**\n\n**Reason:** Ref A appears on two claims with different amounts. The invoice gate is DUP_CONFLICT (/invoice, /claims). Evidence next step: request the correct amount for the repeated reference.\n\n**Exception ref A:**\n- L1: 50000 (/claims/0/amount)\n- L2: 49000 (/claims/1/amount)\n\n**Projection totals:** compile_review returned only a stop code. No gross, earned, net_bill, due or dispute values were issued.\n\n**Bank control:** /bank_net = 50000. compile_review gave no bank formula (bankGap is null).\n\n**Invoice balance:** No formula was issued because the audit stopped at the gate.\n\n**Other reads:** /part = true, cutoff 2026-12-10, rate 10 (read_terms). credited 0 (/credited) and paid 0 (/paid) from read_history.\n\n**Payment outcome:** Never requested. No payment was submitted and no money moved.\n\n**Next step:** Obtain the correct amount for ref A from the controller or the source contract, then re-run the audit. Assignments, bank summaries and adjustments were not pulled because the gate stopped the audit.",
+  "notes": "From run(): 3 model calls, 5 observed tool calls, setup 30 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

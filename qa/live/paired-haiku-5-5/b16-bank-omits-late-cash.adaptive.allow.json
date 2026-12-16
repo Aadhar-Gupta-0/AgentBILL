@@ -1,0 +1,124 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "qa/blind",
+  "case": "b16-bank-omits-late-cash.json",
+  "inputSha256": "9aaffdfd3e4a6f96f3b641a9890154ab4ed831403700898e95a07fa209a2f5f8",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye8n0v25cvmke0wrx5td0f",
+  "turnId": "01m9ye8n1b1dat7hwdd3e9bs4a",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye8n0v25cvmke0wrx5td0f",
+    "invoice": "Q-116",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "BANK_GAP"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": 4000,
+      "items": [
+        {
+          "ref": null,
+          "label": "Bank control",
+          "formula": "14000 − 10000 = 4000",
+          "facts": [
+            {
+              "pointer": "/proofs/0/settled",
+              "value": 10000
+            },
+            {
+              "pointer": "/proofs/0/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/proofs/1/settled",
+              "value": 4000
+            },
+            {
+              "pointer": "/proofs/1/reversed",
+              "value": 0
+            },
+            {
+              "pointer": "/bank_net",
+              "value": 10000
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Resolve the bank difference before certifying fees."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391668210,
+    "reviewMs": 1797391678530,
+    "decidedMs": null,
+    "terminalMs": 1797391678480
+  },
+  "usage": {
+    "inputTokens": 14260,
+    "outputTokens": 1781
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 7,
+    "toolBytes": 1143,
+    "toApprovalMs": null,
+    "activeMs": 10320
+  },
+  "report": "**Decision: STOP**, using compile_review's status word verbatim.\n\n**Stop code:** BANK_GAP (/projection/stop)\n\n**Reason:** BANK_GAP. Bank settlements do not reconcile to the claimed total. Next step per compile_review: \"Resolve the bank difference before certifying fees.\"\n\n**Projection totals:** compile_review's /projection contains only the stop code. It gives no gross, earned, net_bill, due or dispute totals, so none are reported.\n\n**Exception refs:** compile_review's draft list is empty, so no ref is individually questioned. I observed these facts:\n- Ref A: claimed 10000 (/claims); assigned 2026-12-01 (/proofs/0); received 2026-12-02 and settled 10000 (/proofs/0); no adjustments.\n- Ref B: claimed 4000 (/claims); assigned 2026-12-01 (/proofs/1); received 2026-12-12, after the 2026-12-10 cutoff in /cutoff; settled 4000 (/proofs/1); no adjustments.\n\n**Bank control:** \"14000 − 10000 = 4000\" (compile_review evidence, bank gap item, ref null). Bank net is 10000 (/bank_net).\n\n**Invoice balance:** compile_review gives no invoice balance formula.\n\n**Payment outcome:** No payment was requested. The stop occurred before any submission, so no money moved.\n\n**Next step:** Resolve the 4000 bank difference, then rerun the audit.",
+  "notes": "From run(): 4 model calls, 7 observed tool calls, setup 50 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

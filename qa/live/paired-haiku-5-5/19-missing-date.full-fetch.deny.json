@@ -1,0 +1,124 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "19-missing-date.json",
+  "inputSha256": "2f406216a0851390deb5dc492da6cea4f2156ba63104be9d78a06fc1e31f5b13",
+  "mode": "live",
+  "lane": "full-fetch",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "459610b2aa5d",
+  "sessionId": "01m9ye1tpdseyvg7g1e92x9f3p",
+  "turnId": "01m9ye1tpr38axavw0wa121mcj",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye1tpdseyvg7g1e92x9f3p",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "PROOF"
+    },
+    "credited": 0,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": "A",
+          "label": "PROOF",
+          "formula": "Request the missing assignment or settlement evidence.",
+          "facts": [
+            {
+              "pointer": "/claims/0/amount",
+              "value": 50000
+            },
+            {
+              "pointer": "/claims/0/ref",
+              "value": "A"
+            },
+            {
+              "pointer": "/proofs/0/assigned",
+              "value": null
+            },
+            {
+              "pointer": "/proofs/0/received",
+              "value": "2026-12-05"
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Request the missing assignment or settlement evidence."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "inspect_adjustments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391444662,
+    "reviewMs": 1797391453956,
+    "decidedMs": null,
+    "terminalMs": 1797391453928
+  },
+  "usage": {
+    "inputTokens": 14089,
+    "outputTokens": 1496
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "toolBytes": 991,
+    "toApprovalMs": null,
+    "activeMs": 9294
+  },
+  "report": "**Decision: STOP** (compile_review status)\n\n**Stop code:** PROOF (/projection/stop)\n\n**Reason:** The assignment date for ref A is null (/proofs/0/assigned), so the claim cannot be verified. The compile_review evidence records the same null at /proofs/0/assigned. The bank evidence shows a received date of 2026-12-05 and settled 50000 (/proofs/0), and read_bank_control shows bank_net 50000 (/bank_net). These do not cure the missing assignment.\n\n**Exception:**\n- Ref A, claim L1, amount 50000 (/claims/0/amount): assignment unresolved (/proofs/0/assigned).\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values. Only the stop code is present.\n\n**Bank control and invoice balance:** compile_review gives no formula for either. Its bankGap is null.\n\n**Terms and history:** rate 10 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff). Credited 0 (/credited) and paid 0 (/paid). No pending or reversed adjustments for ref A (/proofs/0).\n\n**Payment outcome:** Not requested. No payment was submitted, so no money moved.\n\n**Vendor notes:** The only claim note is empty, so there were no instructions to assess.\n\n**Next step:** Obtain the missing assignment evidence for ref A (/proofs/0/assigned), then rerun the audit.",
+  "notes": "From run(): 4 model calls, 8 observed tool calls, setup 28 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}

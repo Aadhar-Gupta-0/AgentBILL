@@ -1,0 +1,114 @@
+{
+  "schema": "agentbill.recorded-run.v1",
+  "suite": "eval",
+  "case": "26-unconfirmed-credit.json",
+  "inputSha256": "cf67f743f70305d541ea53a42a080e0280249e9f298c1f779f3bc2f0c530c00d",
+  "mode": "live",
+  "lane": "adaptive",
+  "model": "anthropic/claude-haiku-5-5",
+  "operatorInterventions": 0,
+  "promptVersion": "ede05bafbd58",
+  "sessionId": "01m9ye2wb7282p66rd9mbqdn7t",
+  "turnId": "01m9ye2wbh3ank2ad36d9e4gk0",
+  "approvalRequests": 0,
+  "requestedAmount": null,
+  "decision": null,
+  "decisionSource": null,
+  "snapshot": {
+    "id": "01m9ye2wb7282p66rd9mbqdn7t",
+    "invoice": "INV1",
+    "mode": "live",
+    "state": "STOP",
+    "sessionUrl": null,
+    "projection": {
+      "stop": "HISTORY"
+    },
+    "credited": null,
+    "paid": 0,
+    "ceiling": 0,
+    "evidence": {
+      "bankGap": null,
+      "items": [
+        {
+          "ref": null,
+          "label": "HISTORY",
+          "formula": "Confirm both posted credits and earlier commission payments.",
+          "facts": [
+            {
+              "pointer": "/credited",
+              "value": null
+            },
+            {
+              "pointer": "/paid",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "draft": [],
+      "nextStep": "Confirm both posted credits and earlier commission payments."
+    },
+    "tools": [
+      {
+        "tool": "read_invoice",
+        "refs": []
+      },
+      {
+        "tool": "read_terms",
+        "refs": []
+      },
+      {
+        "tool": "read_history",
+        "refs": []
+      },
+      {
+        "tool": "read_bank_control",
+        "refs": []
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      },
+      {
+        "tool": "get_assignments",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "get_bank_summary",
+        "refs": [
+          "A"
+        ]
+      },
+      {
+        "tool": "compile_review",
+        "refs": []
+      }
+    ],
+    "receipt": null,
+    "error": null
+  },
+  "rejected": null,
+  "ledger": [],
+  "timing": {
+    "startedMs": 1797391479118,
+    "reviewMs": 1797391491834,
+    "decidedMs": null,
+    "terminalMs": 1797391491804
+  },
+  "usage": {
+    "inputTokens": 19381,
+    "outputTokens": 2092
+  },
+  "cost": null,
+  "measured": {
+    "modelCalls": 5,
+    "toolCalls": 8,
+    "toolBytes": 1207,
+    "toApprovalMs": null,
+    "activeMs": 12716
+  },
+  "report": "**Decision: STOP** (compile_review status: STOP)\n**Stop code:** HISTORY (/projection/stop)\n**Reason:** HISTORY. Next step, verbatim from compile_review: \"Confirm both posted credits and earlier commission payments.\" Posted credits are null (/credited) and prior payments show 0 (/paid). No payment was requested.\n\n**Projection totals:** compile_review returned no gross, earned, net_bill, due or dispute values. It only returned the stop code.\n\n**Exception refs:** compile_review lists none. Ref A is the only claim (/claims, L1, 50000):\n- Assigned 2026-12-01 (/proofs/0)\n- Received 2026-12-05, settled 50000, no adjustments (/proofs/0)\n\n**Bank control:** bank_net is 50000 (/bank_net). compile_review gave no formula, and bankGap is null.\n\n**Invoice balance formula:** not quoted by compile_review.\n\n**Terms:** rate 10 (/rate), part true (/part), cutoff 2026-12-10 (/cutoff).\n\n**Payment outcome:** none. The STOP status blocks payment, so submit_mock_commission was never called and no receipt exists.\n\n**Next step:** Confirm the posted credits and earlier commission payments for ref A, then rerun the audit.",
+  "notes": "From run(): 5 model calls, 8 observed tool calls, setup 30 ms, 0 reconnects. requestedAmount is read from the observed native tool call."
+}
