@@ -508,17 +508,18 @@ node qa/stress/make.mjs 400 20261217 qa/stress-wide --min-lines 6 --max-lines 25
 
 ## Submission checklist
 
-| Required                   | Where                                                                                                            |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Repository tagged `finale` | The submitted commit                                                                                             |
-| Input card                 | [Input card](#input-card)                                                                                        |
-| Three sample inputs        | [01](eval/cases/01-clean.json) · [02](eval/cases/02-mixed.json) · [03](eval/cases/03-duplicate-with-credit.json) |
-| Test set                   | [eval](eval) · [qa/blind](qa/blind) · [qa/fresh](qa/fresh) · [qa/stress](qa/stress)                              |
-| Test-case rubric           | [docs/JUDGE-RUBRIC.md](docs/JUDGE-RUBRIC.md) · [docs/WORKSHEET.md](docs/WORKSHEET.md)                            |
-| One-page brief             | [submission/brief.pdf](submission/brief.pdf)                                                                     |
-| Slides, six                | [submission/slides.pdf](submission/slides.pdf)                                                                   |
-| Models, AI tools, reuse    | [submission/DECLARATIONS.md](submission/DECLARATIONS.md)                                                         |
-| TrueForge pull request     | [truefoundry/trueforge#1777](https://github.com/truefoundry/trueforge/pull/1777) · `listTurns` docs fix, open    |
+| Required                   | Where                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Repository tagged `finale` | Tag `finale` on this commit; the repository is public                                                                     |
+| Demo video                 | [submission/demo/AgentBill-Demo.mp4](submission/demo/AgentBill-Demo.mp4) · [captions](submission/demo/AgentBill-Demo.srt) |
+| Input card                 | [Input card](#input-card)                                                                                                 |
+| Three sample inputs        | [01](eval/cases/01-clean.json) · [02](eval/cases/02-mixed.json) · [03](eval/cases/03-duplicate-with-credit.json)          |
+| Test set                   | [eval](eval) · [qa/blind](qa/blind) · [qa/fresh](qa/fresh) · [qa/stress](qa/stress)                                       |
+| Test-case rubric           | [docs/JUDGE-RUBRIC.md](docs/JUDGE-RUBRIC.md) · [docs/WORKSHEET.md](docs/WORKSHEET.md)                                     |
+| One-page brief             | [submission/brief.pdf](submission/brief.pdf)                                                                              |
+| Slides, six                | [submission/slides.pdf](submission/slides.pdf)                                                                            |
+| Models, AI tools, reuse    | [submission/DECLARATIONS.md](submission/DECLARATIONS.md)                                                                  |
+| TrueForge pull request     | [truefoundry/trueforge#1777](https://github.com/truefoundry/trueforge/pull/1777) · `listTurns` docs fix, open             |
 
 ## How it was built
 
