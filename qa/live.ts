@@ -118,6 +118,9 @@ export const recordedRun = z.strictObject({
   cost: z
     .object({ usd: z.number().min(0), source: z.string().min(1) })
     .nullable(),
+  // The model's own final report text, as run() returned it. Absent in records made before
+  // reports were kept; scored by qa/report-check.ts, never by assess().
+  report: z.string().nullable().optional(),
   notes: z.string(),
 });
 export type RecordedRun = z.infer<typeof recordedRun>;

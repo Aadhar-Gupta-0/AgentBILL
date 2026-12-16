@@ -240,6 +240,7 @@ async function one(name: string, lane: Lane): Promise<RecordedRun> {
         toApprovalMs: r.timing.toApprovalMs,
         activeMs: r.timing.activeMs,
       },
+      report: r.output ?? null,
       notes: `From run(): ${r.usage.modelCalls} model calls, ${r.calls.length} observed tool calls, setup ${r.timing.setupMs} ms, ${r.reconnects} reconnects. requestedAmount is read from the observed native tool call.`,
     };
   } catch (e) {
