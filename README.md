@@ -1,6 +1,6 @@
 # AgentBill 2.0
 
-**Did the collections provider earn its fee, and can we release it today?** Upload one success-fee invoice. A TrueForge agent investigates the evidence, typed code computes every rupee, and a human approves the exact mock payment inside TrueForge. Synthetic data and mock payments only.
+**Did the collections provider earn its fee, and can we release it today?** Upload one success-fee invoice. A TrueForge agent investigates the evidence, typed code computes every rupee, and a human approves the exact mock payment inside TrueForge. Test invoices (no real borrower data) and mock payments only.
 
 Forge-a-thon Finale · TrueFoundry × Techfest IIT Bombay · [one-page brief](submission/brief.pdf) · [slides](submission/slides.pdf) · [declarations](submission/DECLARATIONS.md)
 
@@ -311,6 +311,35 @@ Three issues filed upstream on 15 Dec 2026 from problems we hit while building t
 
 The model never produces an amount. A vendor note is untrusted text: it reaches the model, but the amount, destination and vendor are fixed by code and compared field for field before anything is written.
 
+### The architecture in one picture
+
+```mermaid
+flowchart LR
+  A["1 · Upload<br/>one JSON or CSV file, at most 32 KB"] --> B["2 · Door check<br/>strict format check<br/>no AI, no cost"]
+  B --> C["3 · TrueForge agent<br/>9 read-only tools<br/>decides what to read"]
+  C --> D["4 · compile_review<br/>checks the reads,<br/>computes every amount"]
+  D --> E["5 · Approve once?<br/>native TrueForge approval"]
+  E --> F["6 · Mock bank<br/>re-checks, writes one receipt"]
+  classDef tf fill:#111111,color:#ffffff,stroke:#111111
+  class C,E tf
+```
+
+Dark boxes are TrueForge; the others are our code. Boxes 3 and 4 sit on the evidence connector (nine read-only tools, its own token); boxes 5 and 6 on the bank connector (the one write tool, its own token), so the part that investigates cannot reach the money. HOLD, NO_PAY and STOP end at box 4: no proposal exists, so no payment can be requested.
+
+### One run, step by step
+
+1. **Upload.** The desk sends the file (JSON, or the CSV template, which code converts to the same JSON) to `POST /api/runs` ([src/server.ts:183](src/server.ts#L183)). The server accepts at most 32,768 bytes ([src/runs/intake.ts:16](src/runs/intake.ts#L16)), only from this machine and the desk's own page origin ([src/server.ts:71](src/server.ts#L71)).
+2. **Door check.** The file is parsed strictly. If it fails, the server answers `FORMAT` with a JSON pointer to the fault. No session is created.
+3. **Setup.** A new `Audit` gets a unique run ID. For this run our code registers two MCP connectors with fresh tokens, creates a saved agent with the fixed instruction, and opens a TrueForge session ([src/forge.ts:239](src/forge.ts#L239)).
+4. **Investigation.** The model calls read tools. Each call is recorded in the run's `observed` set ([src/audit.ts:34](src/audit.ts#L34)). Tool results contain only what was asked for.
+5. **Compile.** The model calls `compile_review`. If evidence is missing it gets back the full list of what to read. Otherwise code computes the projection, the explanation with sources and, for a REVIEW, a frozen payment proposal with a digest and a 15-minute expiry ([src/audit.ts:200](src/audit.ts#L200)).
+6. **Payment request (REVIEW only).** The model calls `submit_mock_commission` with the proposal. Our guard compares it field by field with the frozen proposal ([src/forge.ts:404](src/forge.ts#L404)). A mismatch is refused before a human sees it. A match is put to the human by TrueForge, and the turn pauses.
+7. **Decision.** The controller clicks Approve once or Deny in the TrueForge session.
+8. **Bank.** On allow, the bank re-checks the proposal, digest and expiry, then writes one receipt inside a database transaction ([src/audit.ts:222](src/audit.ts#L222)). On deny, nothing is written and the run is marked denied, so any later attempt is blocked ([src/runs/store.ts:180](src/runs/store.ts#L180)).
+9. **Report.** The model writes a short final report. The desk shows the state, the figures, the sources and the receipt.
+
+For HOLD, NO_PAY and STOP, steps 6 to 8 never happen: no proposal exists, so no payment can be requested.
+
 ## Month-end close: every invoice, every agency
 
 `npm run month` closes a whole month in one TrueForge run, on the real model. It reads [eval/month/2026-12](eval/month/2026-12): nine invoices from three collection agencies, laid out as `<agency>/<invoice>.json`.
@@ -346,11 +375,11 @@ Hand-worked answers for both: [qa/recheck/README.md](qa/recheck/README.md).
 
 ## What ships today, and what does not
 
-Ships: the audit of one invoice end to end, the two-lane controller desk, native approval, the mock ledger, the offline scorer, the recorder and the report; and a read-only month-end close with per-agency scorecards.
+Ships: the audit of one invoice end to end, the two-lane controller desk, native approval, the mock ledger, the offline scorer, the recorder and the report; a read-only month-end close with per-agency scorecards; and a code-only re-check against later evidence.
 
 Known limits ([full list](docs/KNOWN-LIMITATIONS.md)):
 
-- Vendor, contract, assignment, bank and AP data share one synthetic file. No source is authenticated.
+- Vendor, contract, assignment, bank and AP data arrive in one test file (no real borrower data); connecting a lender's real systems is the pilot step. No source is authenticated.
 - Replay protection is per run. There is no cross-run duplicate-payment prevention.
 - A pending approval survives a browser reload, not a server restart.
 - Contract eligibility only. No claim that the provider caused a customer to pay.
