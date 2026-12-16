@@ -654,7 +654,12 @@ test("desk server: a CSV upload reaches the same decision and amount as the JSON
   const runs = new Runs({ runner: forgeRunner(rt.client, model(), rt.baseUrl), mode: "fixture", baseUrl: rt.baseUrl });
   const app = createApp({ runs, desk: "no-such-desk-dir" });
   await new Promise<void>((r) => app.listen(0, "127.0.0.1", r));
-  const port = (app.address() as AddressInfo).port;
+  let port = (app.address() as AddressInfo).port;
+  // The CSV upload goes to a second desk: on one desk the same invoice, once paid, is refused.
+  const runs2 = new Runs({ runner: forgeRunner(rt.client, model(), rt.baseUrl), mode: "fixture", baseUrl: rt.baseUrl });
+  const app2 = createApp({ runs: runs2, desk: "no-such-desk-dir" });
+  await new Promise<void>((r) => app2.listen(0, "127.0.0.1", r));
+  const port2 = (app2.address() as AddressInfo).port;
   const call = (method: string, path: string, body?: Uint8Array, type?: string) =>
     new Promise<{ status: number; json: any }>((res, rej) => {
       const req = request({ host: "127.0.0.1", port, method, path, headers: type ? { "Content-Type": type } : {} }, (r) => {
@@ -728,6 +733,7 @@ test("desk server: a CSV upload reaches the same decision and amount as the JSON
       const json = readFileSync("eval/cases/" + file + ".json");
       const csv = Buffer.from(render(json) as string);
       const viaJson = await upload(json, "application/json", end);
+      port = port2;
       const viaCsv = await upload(csv, "text/csv", end);
       assert.deepEqual(view(viaCsv.s), view(viaJson.s), file);
       assert.equal(viaCsv.proposed, viaJson.proposed, file);
@@ -739,8 +745,10 @@ test("desk server: a CSV upload reaches the same decision and amount as the JSON
       assert.equal("source" in viaJson.s, false);
     }
   } finally {
-    app.close();
-    app.closeAllConnections();
-    runs.close();
+    for (const [a, r] of [[app, runs], [app2, runs2]] as const) {
+      a.close();
+      a.closeAllConnections();
+      r.close();
+    }
   }
 });

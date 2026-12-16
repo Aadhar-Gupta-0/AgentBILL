@@ -1,7 +1,7 @@
 // Payment boundary tests. Synthetic SQLite and loopback endpoints only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { load, refsOf, solve, type Invoice } from "../src/policy.ts";
@@ -244,6 +244,44 @@ test("two runs with identical IDs on one ledger keep separate receipt scopes", (
     b.db.close();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("an invoice another run already paid is never paid again", () => {
+  const a = new Audit(file("02-mixed"));
+  complete(a);
+  assert.equal(a.paidElsewhere(), null);
+  a.priorPayment = () => ({ run: "earlier-run", id: "r-1" });
+  assert.deepEqual(a.paidElsewhere(), { run: "earlier-run", id: "r-1" });
+  assert.throws(() => a.post(a.review!), /BLOCKED/);
+  assert.equal(count(a), 0);
+  // Nothing paid before: the same invoice pays exactly once.
+  a.priorPayment = () => null;
+  assert.equal(a.post(a.review!).receipt!.amount, 7500);
+  assert.equal(count(a), 1);
+  a.db.close();
+});
+
+test("a session-wide approval for the payment tool is refused as a denial, never accepted", () => {
+  const src = readFileSync("src/forge.ts", "utf8");
+  const branch = src.slice(
+    src.indexOf('case "user.tool_approval_policy"'),
+    src.indexOf('case "turn.update"'),
+  );
+  assert.match(branch, /a\.denied = true;/);
+  assert.match(branch, /decided\("deny"\)/);
+  assert.doesNotMatch(branch, /decided\("allow"\)/);
+  // The guard also refuses a payment request for an invoice paid in an earlier run.
+  assert.match(
+    src,
+    /a\.paidElsewhere\(\)\s*\?\s*"invoice already paid in an earlier run"/,
+  );
+  // A denied audit can never write, whatever TrueForge then lets through.
+  const a = new Audit(file("02-mixed"));
+  complete(a);
+  a.denied = true;
+  assert.throws(() => a.post(a.review!), /BLOCKED/);
+  assert.equal(count(a), 0);
+  a.db.close();
 });
 
 test("a database fault rolls back completely and leaves the ledger usable", () => {
